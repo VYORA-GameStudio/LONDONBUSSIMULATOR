@@ -4,6 +4,8 @@
 
 ## Conectarlo, una sola vez
 
+Hazlo **después de integrar la propuesta n.º 1**: hasta entonces `main` no contiene la muestra y el primer despliegue fallaría.
+
 1. Entra en <https://vercel.com/new> con tu cuenta de GitHub.
 2. Elige `VYORA-GameStudio/LONDONBUSSIMULATOR`. Si no aparece, pulsa «Adjust GitHub App Permissions» y autoriza el repositorio.
 3. Deja los valores que propone y pulsa **Deploy**.
