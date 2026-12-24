@@ -27,6 +27,8 @@
 | M5 | Los artefactos de GitHub caducan: no sirven para distribuir mundos | **Abierto**: se decide en la Etapa 1 |
 | M6 | El repositorio público no tiene licencia | **Abierto**: decisión del usuario. Sin ella, nadie tiene permiso para reutilizarlo |
 
+**Comprobado después:** la rama `main` no está protegida en GitHub. Los controles se ejecutan y avisan, pero no impiden integrar un cambio que falle. Activarlo es un ajuste del propietario.
+
 ## Lo que la revisión confirmó
 
 - Instalación limpia, tipos y pruebas pasan; las dependencias de Python se instalan en un entorno nuevo.
@@ -37,5 +39,4 @@
 
 - Rendimiento en una GPU real, y WebGPU en pantalla.
 - `audit-pc.ps1` en un Windows real.
-- Si la rama `main` exige que CI pase: es un ajuste de GitHub que aplica el propietario.
 - El validador detecta descuidos, no ataques: alguien decidido aún podría engañarlo.

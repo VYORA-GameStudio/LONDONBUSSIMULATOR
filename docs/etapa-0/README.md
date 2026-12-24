@@ -10,7 +10,7 @@ Esto son herramientas, datos y pruebas sintéticas. **Todavía no hay mundo, aut
 |---|---|---|
 | Datos del PC y presupuestos ajustados | **Pendiente** | Necesita al usuario |
 | Prueba larga en el PC y elección de renderizador | **Pendiente** | Medidor v3 listo |
-| Rechazo de activo sin licencia, activo pesado y dependencia prohibida | Cumplido | Pruebas en `pipeline/validate/test`, ejecutadas en GitHub |
+| Rechazo de activo sin licencia, activo pesado y dependencia prohibida | **Parcial** | Las pruebas los rechazan en GitHub, pero `main` no está protegida: el fallo avisa y no bloquea |
 | LiDAR descargado y altura comprobada en edificios conocidos | **Parcial** | Descarga completa; solo dos torres contrastadas |
 | Horarios de TfL en semana normal | **Pendiente** | No antes del 11 de enero de 2027 |
 
