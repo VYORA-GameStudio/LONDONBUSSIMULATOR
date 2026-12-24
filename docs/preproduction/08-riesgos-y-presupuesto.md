@@ -7,7 +7,7 @@
 | No conocemos tu PC | Alto | Ejecutar la auditoría antes de la Etapa 0 |
 | Calidad artística del autobús hecho con scripts de Blender | Alto | Aprobación por fases; si falla la fase C, valorar modelo de reserva o ayuda de un modelador |
 | Derechos sobre el diseño del autobús, roundel y marca TfL | Alto si se publica | Sin logotipos, operador ficticio, piezas sustituibles y consulta a TfL |
-| LiDAR sin comprobar en Londres | Medio | Primera tarea de la Etapa 0; alternativa por plantas de OSM |
+| LiDAR comprobado solo en la zona piloto; no recoge remates finos | Bajo | Medir cada zona nueva; hitos modelados a mano |
 | Fachadas sin datos de aspecto | Alto | Familias modulares y revisión manual solo en las rutas |
 | Alcance: unos 45 km de recorridos por sentido | Alto | Zona piloto, luego una línea; no ampliar sin cerrar |
 | Memoria y tirones al cargar | Medio | Presupuestos, carga anticipada y pruebas de vuelta completa |

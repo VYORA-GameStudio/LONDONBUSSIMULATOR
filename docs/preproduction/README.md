@@ -1,6 +1,6 @@
 # LONDON BUS SIMULATOR — Misión 0: preproducción
 
-Fecha: 24-12-2026. Estado: **pendiente de aprobación. No se ha programado nada del juego.**
+Fecha: 24-12-2026. Estado: **aprobada el 24-12-2026.** Continúa en la [Etapa 0](../etapa-0/README.md).
 
 ## Conclusiones
 
@@ -25,7 +25,7 @@ Fecha: 24-12-2026. Estado: **pendiente de aprobación. No se ha programado nada 
 | 9 | Roadmap | Propuesto | [07](07-roadmap.md) |
 | 10–11 | Riesgos y presupuesto | Hechos | [08](08-riesgos-y-presupuesto.md) |
 
-## Decisiones que necesitan tu aprobación
+## Decisiones aprobadas
 
 1. Crear el New Routemaster propio, sin logotipos de TfL.
 2. Empezar por Trafalgar–Parliament Square y la línea 24.

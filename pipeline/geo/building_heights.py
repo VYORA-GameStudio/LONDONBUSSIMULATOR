@@ -15,6 +15,9 @@ from rasterio.merge import merge
 
 from common import PILOT, RAW, ROOT
 
+# Torres anchas de altura publicada (Wikipedia, 24-12-2026): nombre, este, norte, metros, tolerancia.
+# Se excluyen agujas y columnas finas: una malla de 1 m no las recoge.
+CONTROL = (("Victoria Tower", 530_224, 179_376, 98.5, 3), ("Elizabeth Tower", 530_270, 179_641, 96.0, 7))
 MIN_CELLS = 12  # menos celdas de 1 m no dan una altura fiable
 
 
@@ -35,6 +38,11 @@ def main():
     surface, other = raster("lidar_composite_last_return_dsm", bounds)
     assert transform == other and ground.shape == surface.shape
     above = surface - ground
+    for name, east, north, published, tolerance in CONTROL:
+        col, row = map(int, ~transform * (east, north))
+        measured = float(np.nanmax(above[row - 14:row + 14, col - 14:col + 14]))
+        print(f"control {name}: LiDAR {measured:.1f} m, publicado {published} m")
+        assert abs(measured - published) <= tolerance, "el LiDAR no coincide con la altura publicada"
     to_bng = Transformer.from_crs(4326, 27700, always_xy=True)
     zone = shapely.box(*PILOT)
     rows = []

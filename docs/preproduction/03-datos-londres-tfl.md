@@ -8,7 +8,7 @@ Consulta: 24-12-2026.
 |---|---|---|---|
 | Calles, edificios, bordillos, semáforos | OpenStreetMap, vía [Overture Maps](https://overturemaps.org) 2026-12-16 | ODbL | **Descargado y medido** |
 | Paradas, recorridos, horarios | [API de TfL](https://api.tfl.gov.uk) | Basada en OGL 2.0, con condiciones propias | **Descargado**, sin clave ni pago |
-| Altura de terreno y edificios | [LiDAR 1 m, Environment Agency](https://environment.data.gov.uk/survey) | Open Government Licence | Servicio localizado; **descarga no conseguida** (límite de peticiones) |
+| Altura de terreno y edificios | [LiDAR 1 m, Environment Agency](https://environment.data.gov.uk/survey) | Open Government Licence | **Descargado y comprobado** en la zona piloto durante la [Etapa 0](../etapa-0/README.md) |
 | Texturas | Poly Haven | CC0 | Licencia confirmada en su web |
 | Texturas | ambientCG | CC0 | Según fuente secundaria: confirmar |
 | Señales de tráfico | Department for Transport | Por confirmar | Verificar antes de usarlas |
@@ -45,7 +45,7 @@ Este es el hueco principal: **el mapa da la planta de los edificios, pero no bas
 - Hay 19.215 bordillos, 4.732 semáforos, 3.218 paradas, 2.524 farolas y 1.770 buzones, sin cobertura completa garantizada.
 - Los monumentos tienen piezas básicas, pero con datos irregulares: el Palacio de Westminster figura con 11 m de altura.
 
-**Solución propuesta para las alturas:** restar el modelo de terreno al de superficie del LiDAR oficial de 1 m y calcular la altura de cada edificio sobre su planta. El servicio respondió y describió ambas capas, pero rechazó las descargas con el error 429, también tras una pausa de cinco minutos. Por tanto, **la cobertura y la precisión en Londres están sin comprobar**; es la primera tarea de la Etapa 0. Si fallara, quedan las plantas de OSM y la estimación por tipo de edificio, marcada como `estimado`.
+**Solución para las alturas:** restar el terreno a la superficie del LiDAR oficial de 1 m y calcular la altura sobre la planta de cada edificio. En la zona piloto cubre el 97,3 % de los edificios de 30 m² o más. Resultados y límites, en [Etapa 0](../etapa-0/README.md).
 
 ## Condiciones que hay que cumplir
 
