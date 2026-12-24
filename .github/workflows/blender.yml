@@ -1,0 +1,40 @@
+name: Blender
+
+# Comprueba el flujo Blender -> GLB cuando cambian sus herramientas. No toca el juego.
+on:
+  push:
+    paths: ["tools/blender/**", ".github/workflows/blender.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blender-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/lbs-blender
+          key: blender-${{ hashFiles('tools/blender/install.sh') }}
+      - name: Librerías del sistema
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0
+      - name: Prueba
+        run: |
+          set -euo pipefail
+          BIN=$(tools/blender/install.sh)
+          "$BIN" -b --factory-startup --python-exit-code 1 --python tools/blender/smoke_test.py -- "$RUNNER_TEMP/out" | tee "$RUNNER_TEMP/log"
+          grep 'SMOKE OK' "$RUNNER_TEMP/log" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-smoke
+          path: ${{ runner.temp }}/out
+          retention-days: 7
