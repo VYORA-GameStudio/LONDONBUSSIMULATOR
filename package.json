@@ -16,8 +16,9 @@
     "bench:smoke": "node apps/bench/smoke.mjs",
     "demo:dev": "vite apps/muestra",
     "demo:build": "vite build apps/muestra",
+    "demo:web": "vite build apps/muestra --mode web",
     "demo:smoke": "node apps/muestra/smoke.mjs",
-    "check": "npm run typecheck && npm test && npm run validate && npm run bench:build && npm run demo:build"
+    "check": "npm run typecheck && npm test && npm run validate && npm run bench:build && npm run demo:build && npm run demo:web"
   },
   "dependencies": {
     "three": "0.188.0"

@@ -1,6 +1,6 @@
 /**
  * Abre la muestra compilada y captura vistas. Uso:
- * node apps/muestra/smoke.mjs [--vistas 1,3] [--luz sol] [--salida carpeta] [--motor WebGPU] [--ancho 1280] [--tiempo s] [--sin-volumenes]
+ * node apps/muestra/smoke.mjs [--vistas 1,3] [--luz sol] [--salida carpeta] [--motor WebGPU] [--url http://…] [--ancho 1280] [--tiempo s] [--sin-volumenes]
  * Falla si hay errores de consola o si no se dibuja nada. No mide rendimiento.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -19,7 +19,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 const light = option('luz', 'sol');
-await page.goto(`${pathToFileURL(resolve('apps/muestra/dist/index.html'))}#quieto=1&motor=${option('motor', 'WebGL')}&calidad=${option('calidad', 'medium')}&luz=${light}`);
+await page.goto(`${option('url', pathToFileURL(resolve('apps/muestra/dist/index.html')))}#quieto=1&motor=${option('motor', 'WebGL')}&calidad=${option('calidad', 'medium')}&luz=${light}`);
 await page.waitForFunction(() => window.muestra?.ready || !document.getElementById('load').textContent.startsWith('Cargando'), null, { timeout: 90_000 });
 if (!(await page.evaluate(() => window.muestra?.ready))) throw new Error(await page.textContent('#load'));
 if (process.argv.includes('--sin-volumenes')) await page.click('#volumes');
