@@ -3,6 +3,7 @@ import datetime
 import http.client
 import json
 import pathlib
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -35,10 +36,13 @@ def fetch(url, data=None, headers=None, timeout=90, attempts=4, wait=15):
             if error.code not in RETRY or attempt == attempts:
                 raise
             after = error.headers.get("Retry-After", "") if error.headers else ""
+            reason = f"HTTP {error.code}"
             delay = min(300, max(delay, int(after))) if after.isdigit() else delay
-        except (http.client.HTTPException, OSError):  # URLError es OSError
+        except (http.client.HTTPException, OSError) as error:  # URLError es OSError
             if attempt == attempts:
                 raise
+            reason = repr(error)
+        print(f"  intento {attempt} de {attempts}: {reason}; espera {delay} s", file=sys.stderr, flush=True)
         time.sleep(delay)
 
 

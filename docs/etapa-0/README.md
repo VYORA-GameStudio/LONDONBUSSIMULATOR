@@ -43,6 +43,8 @@ El navegador no revela la VRAM y puede redondear la RAM. Para eso está `tools/a
 
 **Reproducible:** `fetch_lidar.py` calcula las teselas que tocan, reintenta errores pasajeros, comprueba cada ZIP y compara el GeoTIFF con el [manifiesto](../../pipeline/geo/manifests/lidar-piloto.json). Termina con error si falta algo. Una tesela descargada dos veces dio un ZIP distinto con el mismo GeoTIFF dentro (igual CRC), por eso la huella es del GeoTIFF.
 
+**El servicio oficial es inestable.** En una prueba real desde un clon limpio, el servidor cortó la misma tesela cuatro veces seguidas. El script informó de 7 de 8 teselas, no guardó nada a medias y terminó con error, como debe. Completar la zona puede exigir varias ejecuciones; lo ya válido no se repite.
+
 **Fecha:** «2022» es la versión del mosaico. Los vuelos son de **diciembre de 2017 a marzo de 2021**. En el centro de la zona se solapan los de 2017-18 y diciembre de 2020, y no consta cuál aporta cada punto. Lo construido o demolido después saldrá mal.
 
 Zona piloto, ampliada 200 m al sur para no partir el Palacio de Westminster:
