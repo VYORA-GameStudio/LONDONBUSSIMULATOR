@@ -1,4 +1,4 @@
-import { Box3, BufferGeometry, CircleGeometry, Color, ExtrudeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PointLight, Shape, Vector3 } from 'three';
+import { Box3, BufferGeometry, CircleGeometry, Color, DoubleSide, ExtrudeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PointLight, Shape, Vector3 } from 'three';
 import type { Camera, Scene, Texture } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -123,7 +123,7 @@ export class World {
       if (/pintura|tactil/.test(material.name)) Object.assign(material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
       if (material.name === 'follaje') Object.assign(material, { transparent: false, alphaTest: 0.45, alphaToCoverage: true });
       if (material.name === 'vidrio') Object.assign(material, { depthWrite: false, opacity: 0.62, envMapIntensity: 1.5 });
-      if (material.name === 'asfalto') material.envMapIntensity = 0.55;
+      if (material.name === 'asfalto') material.envMapIntensity = 0.8;
       this.#original.set(material, { color: material.color.clone(), roughness: material.roughness });
       this.#materials.set(material.name, [...(this.#materials.get(material.name) ?? []), material]);
     });
@@ -142,7 +142,7 @@ export class World {
       return geometry;
     });
     const merged = mergeGeometries(parts) ?? new BufferGeometry();
-    const mesh = new Mesh(merged, new MeshStandardMaterial({ color: 0xa9abad, roughness: 1 }));
+    const mesh = new Mesh(merged, new MeshStandardMaterial({ color: 0xa9abad, roughness: 1, shadowSide: DoubleSide }));
     mesh.castShadow = mesh.receiveShadow = true;
     return mesh;
   }

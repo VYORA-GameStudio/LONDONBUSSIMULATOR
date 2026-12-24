@@ -25,7 +25,8 @@ No hay logotipos de TfL: las paradas usan una placa neutra.
 | 1, 2 | Pendientes de ti |
 | 3 | Cumplido en lo modelado; quedan frentes por construir |
 | 4 | **Sin medir.** El servidor no tiene GPU y no permite afirmar nada sobre FPS |
-| 5, 6 | Pendientes del autobús. La prueba del trazado ya comprueba que circula por la izquierda y cabe |
+| 5 | Pendiente del autobús |
+| 6 | La prueba simula diez minutos por sentido: por la izquierda, sin pisar aceras y respetando semáforos. Falta el vídeo con el autobús |
 | 7, 9 | Automáticos y en verde |
 | 8 | En verde |
 

@@ -18,7 +18,7 @@ const SUN = new Vector3(0.62, 0.62, 0.5).normalize();
 
 export const MOODS: Readonly<Record<Mood, MoodLook>> = {
   nublado: { sun: new Vector3(0.35, 1, 0.35).normalize(), sunColor: 0xe9eef5, sunIntensity: 1.1, environment: 1.15, exposure: 1.1, fog: 0xb3bac1, fogDensity: 0.0016 },
-  sol: { sun: SUN, sunColor: 0xffe7c4, sunIntensity: 6.2, environment: 0.7, exposure: 0.92, fog: 0xa9bfd6, fogDensity: 0.0009 },
+  sol: { sun: SUN, sunColor: 0xffe7c4, sunIntensity: 6.2, environment: 1.05, exposure: 0.92, fog: 0xa9bfd6, fogDensity: 0.0009 },
   noche: { sun: new Vector3(-0.4, 0.8, 0.3).normalize(), sunColor: 0x9fb4d8, sunIntensity: 0.25, environment: 2.4, exposure: 1.5, fog: 0x10131a, fogDensity: 0.003 },
 };
 
@@ -74,7 +74,7 @@ function shade(mood: Mood, d: Vector3, sun: Vector3, fbm: (x: number, y: number,
     return;
   }
   const facing = Math.max(0, d.dot(sun));
-  mix([0.1, 0.24, 0.6], [0.62, 0.76, 0.9], horizon * 0.9);
+  mix([0.14, 0.27, 0.56], [0.7, 0.79, 0.88], horizon * 0.9);
   const glow = 0.5 * facing ** 24 + 0.22 * facing ** 4;
   out[0] += glow * 1.0;
   out[1] += glow * 0.86;

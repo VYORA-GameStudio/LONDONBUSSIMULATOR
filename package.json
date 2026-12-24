@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"packages/**/*.test.ts\" \"pipeline/**/*.test.ts\"",
+    "test": "node --test \"packages/**/*.test.ts\" \"apps/**/*.test.ts\" \"pipeline/**/*.test.ts\"",
     "validate": "node pipeline/validate/cli.ts",
     "bench:dev": "vite apps/bench",
     "bench:build": "vite build apps/bench",
