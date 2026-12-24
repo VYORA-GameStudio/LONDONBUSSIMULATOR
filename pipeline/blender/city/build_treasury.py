@@ -64,8 +64,8 @@ def assemble(mats):
     return made
 
 
-def bake(made, samples):
-    """Oclusión ambiental en vértices, con todo el edificio y el suelo como obstáculos."""
+def bake(made, samples, tint=(1, 1, 1)):
+    """Oclusión ambiental en vértices, con todo el edificio y el suelo como obstáculos. `tint` da tono a la piedra."""
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device, scene.cycles.samples = "CPU", samples
@@ -88,7 +88,7 @@ def bake(made, samples):
             top = max(c.color[0] for c in corners)
             for item in corners:  # un vértice enterrado en otra pieza no debe manchar la cara visible
                 a = max(item.color[0], .55 * top, .22)
-                item.color = (.2 + .8 * a, .19 + .81 * a, .17 + .83 * a, 1)
+                item.color = (*(k * (low + (1 - low) * a) for k, low in zip(tint, (.2, .19, .17))), 1)
     bpy.data.objects.remove(floor)
 
 
@@ -124,4 +124,5 @@ def main():
     build(textures, out, True, 32)
 
 
-main()
+if __name__ == "__main__":
+    main()

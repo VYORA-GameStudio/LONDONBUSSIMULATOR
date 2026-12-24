@@ -82,5 +82,6 @@ function shade(mood: Mood, d: Vector3, sun: Vector3, fbm: (x: number, y: number,
   const cover = Math.min(1, Math.max(0, (cloud - 0.53) * 5)) * Math.min(1, up * 7);
   const inner = 0.72 + 0.55 * (1 - Math.min(1, Math.max(0, (cloud - 0.55) * 4))) + 0.5 * facing ** 6;
   for (let k = 0; k < 3; k++) out[k] = out[k]! * (1 - cover) + [1.02, 1.0, 0.98][k]! * inner * cover;
-  if (facing > 0.99985) for (let k = 0; k < 3; k++) out[k] = [420, 360, 280][k]!;
+  const disc = Math.min(1, Math.max(0, (facing - 0.9992) / 0.0007)) ** 2; // más ancho que el real: suaviza el borde
+  for (let k = 0; k < 3; k++) out[k] = out[k]! + [60, 52, 40][k]! * disc;
 }

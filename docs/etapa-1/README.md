@@ -1,6 +1,6 @@
 # Etapa 1 — Diseño: Westminster–Trafalgar Square
 
-**Propuesta pendiente de aprobación. No se ha construido nada.**
+**Dirección y criterios aprobados. 1A en construcción: no se cierra hasta que evalúes el resultado visual.** Estado en [estado-1a.md](estado-1a.md); fuentes en [referencias.md](referencias.md).
 
 ## Objetivo
 
@@ -76,7 +76,7 @@ referencias con ficha ─► Blender ─► GLB ─► optimización ─► vali
 
 ## Primer autobús
 
-**Decisión propuesta: modelo propio del New Routemaster, sin logotipos.** Una segunda búsqueda no encontró ninguno gratuito que sirva: los de New Routemaster y los Enviro400 hallados son de pago, con licencia editorial o sin licencia verificable. Detalle y candidatos en [02-autobus.md](../preproduction/02-autobus.md).
+**Decisión aprobada: modelo propio del New Routemaster, sin logotipos.** Una segunda búsqueda no encontró ninguno gratuito que sirva: los de New Routemaster y los Enviro400 hallados son de pago, con licencia editorial o sin licencia verificable. Detalle y candidatos en [02-autobus.md](../preproduction/02-autobus.md).
 
 Las medidas que bloqueaban el modelado ya están, en documentos oficiales de TfL: distancia entre ejes, voladizos, altura de escalón, neumáticos y círculo de giro.
 
@@ -117,7 +117,7 @@ Primera tarea de la etapa: programar y probar los contratos de [04-arquitectura.
 | 14 | Hitos terminados: Elizabeth Tower, Horse Guards, Nelson's Column, National Gallery y St Martin | **Tú** |
 | 15 | Cargar sectores sin parones de más de 100 ms y con memoria estable tras diez vueltas | **Tu PC** |
 
-**Dos cambios respecto al roadmap aprobado:**
+**Dos cambios respecto al roadmap, ya aprobados:**
 - *Alturas:* «LiDAR en el 95 % de los edificios» no probaba nada. Pasa a ser altura fiable o revisada en todos los que dan al recorrido.
 - *Bordillos:* no hay una fuente gratuita independiente para comprobar un error menor de 1 m. Se comprobará la coherencia (anchura, continuidad, que quepa el autobús) sin prometer esa precisión.
 
@@ -142,8 +142,3 @@ Como máximo dos perfiles a la vez, Mundo y Arte 3D, y QA al cierre.
 | Que tu PC no alcance el presupuesto | Medir antes de fijar el detalle; por eso hace falta el medidor |
 | Elegir motor tarde | Solo técnicas válidas en ambos hasta decidir |
 | Diseño del autobús protegido | Sin roundel ni logotipos; consultar a TfL antes de publicar |
-
-## Qué hace falta para empezar
-
-1. Tu aprobación de este diseño y de los dos criterios cambiados.
-2. El resultado del medidor v3 en tu PC. Los pasos 1 a 3 pueden empezar sin él; el 4 no, porque fija el detalle.

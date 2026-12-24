@@ -7,6 +7,7 @@ import { type Point2, type SectorData, Terrain, contains, groundHeight } from '#
 import streetUrl from '../../../assets-src/street/street.glb?url';
 import nearUrl from '../../../assets-src/buildings/treasury/lod0.glb?url';
 import farUrl from '../../../assets-src/buildings/treasury/lod1.glb?url';
+import towerUrl from '../../../assets-src/landmarks/elizabeth_tower.glb?url';
 import type { Mood } from './sky.ts';
 import { lightAt } from './vehicles.ts';
 
@@ -28,7 +29,7 @@ export class World {
   readonly #pool: PointLight[] = [];
   #night = false;
 
-  private constructor(scene: Scene, sector: SectorData, street: Group, near: Group, far: Group) {
+  private constructor(scene: Scene, sector: SectorData, street: Group, near: Group, far: Group, tower: Group) {
     this.#sector = sector;
     this.terrain = new Terrain(sector);
     const mark = sector.landmarks[0]!;
@@ -43,8 +44,9 @@ export class World {
     for (const node of near.children) {
       this.#swaps.push({ near: node, far: byName.get(node.name), center: new Box3().setFromObject(node).getCenter(new Vector3()) });
     }
+    scene.add(this.#clockTower(tower));
     this.#shareTextures(near, far);
-    for (const root of [street, near, far]) this.#prepare(root);
+    for (const root of [street, near, far, tower]) this.#prepare(root);
     street.traverse((o) => {
       if (o instanceof InstancedMesh && /farola/.test(`${o.name}${o.parent?.name}`) && materialName(o) === 'cristal_farola') {
         const m = new Matrix4();
@@ -68,8 +70,36 @@ export class World {
   }
 
   static async create(scene: Scene, sector: SectorData): Promise<World> {
-    const [street, near, far] = await Promise.all([load(streetUrl), load(nearUrl), load(farUrl)]);
-    return new World(scene, sector, street, near, far);
+    const [street, near, far, tower] = await Promise.all([streetUrl, nearUrl, farUrl, towerUrl].map(load)) as [Group, Group, Group, Group];
+    return new World(scene, sector, street, near, far, tower);
+  }
+
+  /** Elizabeth Tower en su sitio, con las agujas en hora de Londres. */
+  #clockTower(tower: Group): Group {
+    const { at, toward, base } = this.#sector.landmarks[1]!;
+    const root = new Group();
+    root.add(tower);
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts().map((q) => [q.type, Number(q.value)]));
+    const minutes = parts['hour']! * 60 + parts['minute']!;
+    const hands: Object3D[] = [];
+    tower.traverse((o) => /^aguja_/.test(o.name) && hands.push(o));
+    root.updateMatrixWorld(true);
+    for (const hand of hands) {
+      const [, kind, index] = hand.name.split('_');
+      const side = (Number(index) * Math.PI) / 2;
+      // eje propio en el centro de la esfera: la compresión desplaza el origen de la pieza
+      const axis = new Group();
+      axis.position.set(Math.sin(side) * 6.65, 56, Math.cos(side) * 6.65);
+      axis.rotation.order = 'YXZ';
+      axis.rotation.y = side;
+      root.add(axis);
+      axis.updateMatrixWorld(true);
+      axis.attach(hand);
+      axis.rotation.z = -(kind === 'hora' ? minutes / 720 : minutes / 60) * 2 * Math.PI;
+    }
+    root.position.set(at[0], base, at[1]);
+    root.rotation.y = Math.atan2(-(toward[1] - at[1]), toward[0] - at[0]);
+    return root;
   }
 
   /** La versión lejana se exporta sin imágenes: usa los materiales de la cercana. */
@@ -93,6 +123,7 @@ export class World {
       if (/pintura|tactil/.test(material.name)) Object.assign(material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
       if (material.name === 'follaje') Object.assign(material, { transparent: false, alphaTest: 0.45, alphaToCoverage: true });
       if (material.name === 'vidrio') Object.assign(material, { depthWrite: false, opacity: 0.62, envMapIntensity: 1.5 });
+      if (material.name === 'asfalto') material.envMapIntensity = 0.55;
       this.#original.set(material, { color: material.color.clone(), roughness: material.roughness });
       this.#materials.set(material.name, [...(this.#materials.get(material.name) ?? []), material]);
     });
@@ -151,6 +182,7 @@ export class World {
       });
     }
     each(/^cristal_farola$/, (m) => (m.emissive.set(0xffc27a), (m.emissiveIntensity = this.#night ? 9 : 0)));
+    each(/^esfera$/, (m) => (m.emissive.set(0xfff0c8), (m.emissiveIntensity = this.#night ? 1.6 : 0)));
     each(/^estor$/, (m) => (m.emissive.set(0xffb46a), (m.emissiveIntensity = this.#night ? 0.9 : 0)));
   }
 

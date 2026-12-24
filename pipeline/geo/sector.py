@@ -122,7 +122,7 @@ def main():
     whole = shapely.Polygon([(x, N0 - DN - z) for x, z in next(b for b in buildings if b["id"].startswith("43b76f03"))["outline"]])
     rest = whole.difference(front.buffer(17, cap_style="square"))
     rest = max(getattr(rest, "geoms", [rest]), key=lambda g: g.area)
-    buildings = [b for b in buildings if not b["id"].startswith("43b76f03")]
+    buildings = [b for b in buildings if not b["id"].startswith(("43b76f03", "e8b13135"))]
     buildings.append({"id": "goggs-resto", "outline": scene(rest.exterior.simplify(.15).coords[:-1]), "height": 22.4, "origin": "estimado"})
     props = []
     kinds = {"traffic_signals": "semaforo", "street_lamp": "farola", "bus_stop": "parada", "fire_hydrant": "hidrante"}
@@ -147,7 +147,8 @@ def main():
         "barriers": [{"kind": m["tipo"], "line": scene(m["linea"]), "origin": "real"} for m in config["muros"]],
         "props": props,
         "buildings": buildings,
-        "landmarks": [{"id": "goggs", "asset": "buildings/treasury", "at": scene([[132, 690.5]])[0], "toward": scene([[138.5, 787.1]])[0], "base": 5.05, "origin": "real+estimado"}],
+        "landmarks": [{"id": "goggs", "asset": "buildings/treasury", "at": scene([[132, 690.5]])[0], "toward": scene([[138.5, 787.1]])[0], "base": 5.05, "origin": "real+estimado"},
+                      {"id": "elizabeth-tower", "asset": "landmarks/elizabeth_tower", "at": scene([[271.7, 640.8]])[0], "toward": scene([[281.7, 639.9]])[0], "base": 4.4, "origin": "real+estimado"}],
         "sources": [
             {"name": "Overture Maps", "license": "ODbL-1.0", "use": "plantas, bordillos, mobiliario, ejes"},
             {"name": "Environment Agency LiDAR", "license": "OGL-UK-3.0", "use": "terreno y alturas"},

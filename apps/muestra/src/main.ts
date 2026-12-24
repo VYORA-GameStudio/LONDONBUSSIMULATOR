@@ -113,7 +113,7 @@ async function main(): Promise<void> {
     if (e.code === 'KeyH') document.body.classList.toggle('clean');
   });
   const p = Object.entries(sector.provenance).reduce((sum, [, c]) => sum + (c['real'] ?? 0), 0);
-  $('note').textContent = `Terminado: fachada de las Government Offices${buses.length ? ', autobús' : ''} y calle. En gris: ${sector.buildings.length} volúmenes con planta y altura medidas, sin modelar. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Movimiento guiado, sin física.`;
+  $('note').textContent = `Modelado: fachada de las Government Offices, Elizabeth Tower${buses.length ? ', autobús' : ''} y calle. En gris: ${sector.buildings.length} volúmenes con planta y altura medidas, sin modelar. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Movimiento guiado, sin física.`;
 
   const resize = (): void => {
     engine.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, 2) * preset.renderScale);
@@ -170,15 +170,16 @@ async function main(): Promise<void> {
   Object.assign(window, {
     muestra: {
       ready: true,
-      set: (view: number, light: Mood, time = 0) => {
+      set: (view: number, light: Mood, time = 0, draw = true) => {
         if (light !== mood) setMood(light);
         for (let t = clock; t < time; t += 0.05) for (const bus of buses) bus.update(0.05, t);
         clock = Math.max(clock, time);
         goTo(view);
         place(clock, 0.0001);
-        engine.render(scene, camera);
+        if (draw) engine.render(scene, camera);
         return engine.counts();
       },
+      pixels: (w: number, h: number) => engine.pixels?.(scene, camera, w, h),
       buses: () => buses.map((b) => [b.object.position.x, b.object.position.z, b.speed, b.doors]),
     },
   });
