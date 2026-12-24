@@ -25,7 +25,7 @@ jobs:
       - run: npm run check
       - name: Medidor en Chromium
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
           npm run bench:smoke
       - uses: actions/upload-artifact@v4
@@ -33,3 +33,16 @@ jobs:
           name: medidor-grafico
           path: apps/bench/dist/index.html
           retention-days: 30
+
+  geo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: pipeline/geo/requirements.txt
+      - run: pip install -r pipeline/geo/requirements.txt
+      - run: python pipeline/geo/test/test_geo.py

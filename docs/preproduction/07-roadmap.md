@@ -5,12 +5,14 @@ Cada etapa termina con pruebas automáticas, una prueba en tu PC y tu visto buen
 ## Etapa 0 — Cimientos y mediciones
 Estructura del repositorio, controles de calidad, fichas de licencia y comparación WebGL/WebGPU.
 - [ ] Datos reales de tu PC registrados y presupuestos ajustados.
-- [ ] Escena de carga sintética medida en tu PC durante 10 minutos, con decisión de renderizador escrita.
+- [ ] Escena de carga sintética medida en tu PC durante 10 minutos con cada motor, con decisión de renderizador escrita.
 - [ ] GitHub rechaza a propósito un activo sin licencia, uno demasiado pesado y una dependencia prohibida.
 - [ ] LiDAR descargado y altura comprobada en edificios de altura conocida.
 - [ ] Horarios de TfL descargados de nuevo en semana normal.
 
 ## Etapa 1 — Zona piloto: de Trafalgar Square a Parliament Square
+> El [diseño detallado](../etapa-1/README.md) divide esta etapa en dos y propone cambiar los criterios de bordillos y alturas. Hasta que se apruebe, rige lo de abajo.
+
 Un rectángulo de unos 600 × 1.200 m. Lo cruzan tres de las cuatro líneas y concentra los hitos más reconocibles, así que es un examen exigente en poco espacio.
 - [ ] Errores de posición de bordillos y fachadas menores de 1 m en 20 puntos de control.
 - [ ] Todos los carriles conectados; ningún hueco ni escalón mayor de 2 cm fuera de bordillos.

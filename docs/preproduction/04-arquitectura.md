@@ -22,7 +22,7 @@ Se conservan las ideas que funcionaron: paso fijo, carga por sectores en segundo
 | Tema | Decisión | Motivo |
 |---|---|---|
 | Motor | Three.js, versión exacta fijada | Requisito del proyecto |
-| Renderizador | WebGL 2 por defecto; comparar con WebGPU en la Etapa 0 | Hay [informes de WebGPURenderer más lento](https://discourse.threejs.org/t/webgpurenderer-2x-slower-cpu-and-5-10x-slower-first-frame-than-webglrenderer-on-many-mesh-scenes-r183-same-on-both-backends/91904) con muchas mallas; se decide midiendo |
+| Renderizador | **Pendiente**: WebGL 2 o WebGPU, según las mediciones en el PC del usuario | Hay [informes de WebGPURenderer más lento](https://discourse.threejs.org/t/webgpurenderer-2x-slower-cpu-and-5-10x-slower-first-frame-than-webglrenderer-on-many-mesh-scenes-r183-same-on-both-backends/91904) con muchas mallas; se decide midiendo |
 | Lenguaje | TypeScript estricto, sin framework 3D adicional | Menos dependencias |
 | Coordenadas | British National Grid (EPSG:27700), 1 unidad = 1 m, origen local en Londres | Escala 1:1 con desviación aproximada del 0,02 % y precisión suficiente en GPU |
 | Sectores | 256 × 256 m | Unos 391 para un pasillo de 150 m a cada lado de las cuatro líneas |
@@ -52,7 +52,27 @@ pipeline/
 assets-src/         originales y fichas de licencia
 ```
 
-Regla de dependencias: la simulación (`roads`, `physics`, `traffic`, `people`, `service`) **no importa Three.js**. Publica estados y `render` los dibuja. Así se prueba sin gráficos y puede moverse a un Worker. GitHub rechaza las importaciones prohibidas.
+Regla de dependencias: la simulación (`roads`, `physics`, `vehicles`, `traffic`, `people`, `service`, `environment`) **no importa Three.js**. Publica estados y `render` los dibuja. Así se prueba sin gráficos y puede moverse a un Worker. GitHub rechaza las importaciones prohibidas.
+
+## Contratos en core
+
+Diseño, aún sin programar. Resuelven relaciones que las reglas prohíben hacer directamente: cada módulo publica o lee un contrato de `core` y `apps/game` los conecta.
+
+| Contrato | Contenido | Publica → lee |
+|---|---|---|
+| `Participant` | Identificador, tipo, posición, rumbo, velocidad, caja, carril y si es el jugador | `vehicles`, `traffic`, `people` → todos ellos. Permite ceder al peatón y ver el autobús en el grafo |
+| `SurfaceState` | Adherencia y agua por tipo de suelo | `environment` → `physics`, `render`, `audio` |
+| `Snapshot` | Dos últimos estados y fracción de interpolación | Simulación → `render`, `audio`, `ui` |
+| `SectorData` | Versión de formato, origen, vía, colisión, suelo, edificios y fuentes de cada dato | `pipeline/geo` → `world`, `roads`, `physics` |
+| `LaneGraph` | Carriles con sentido, anchura, velocidad, tipo, conexiones, cesiones y semáforos | `roads` → `traffic`, `people`, `service` |
+| `ResourceOwner` | Quién usa cada recurso, su coste y cuándo liberarlo | `world`, `render` |
+| `EventBus` | Avisos con tipo: puerta abierta, colisión, parada alcanzada | Todos |
+
+Reglas comunes:
+- **Cota:** metros sobre el nivel del mar británico (ODN), sin restar nada; Y = 0 es ODN 0.
+- **Origen:** `ORIGIN` y el tamaño de sector viven en un único fichero de datos que leen TypeScript y Python.
+- **Versión:** un sector con formato distinto se rechaza; no se intenta adivinar.
+- **Cambios:** un contrato solo lo modifica Dirección, con sus pruebas.
 
 ## Flujo por fotograma
 
@@ -97,4 +117,4 @@ Regla de dependencias: la simulación (`roads`, `physics`, `traffic`, `people`, 
 
 Cada propuesta de cambio debe superar tipos, pruebas de lógica, reglas de dependencias, licencias, presupuestos de activos, recorrido automático y capturas comparadas. Los FPS se miden aparte, en tu PC.
 
-El repositorio guarda originales y scripts. Los mundos generados se publican como artefactos y no como miles de binarios en el historial.
+El repositorio guarda originales y scripts. Los mundos generados no se guardan como miles de binarios en el historial. Los artefactos de GitHub caducan, así que su distribución queda por decidir en la Etapa 1; un `.blend` tampoco puede pasar de 10 MB.

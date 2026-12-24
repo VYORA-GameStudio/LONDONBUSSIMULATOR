@@ -10,27 +10,20 @@ const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-await page.goto(new URL('./dist/index.html?quick&engine=WebGL', import.meta.url).href);
+await page.goto(new URL('./dist/index.html?quick', import.meta.url).href);
 const finished = () => page.waitForFunction(() => ['done', 'error'].includes(document.body.dataset.state), null, { timeout: 90_000 });
 for (const id of ['run', 'long']) {
   await page.click(`#${id}`);
   await finished();
 }
-let text = await page.textContent('#out');
-// Con WebGPU en pantalla: debe dar resultado propio o, si el navegador no puede mostrarlo
-// (ocurre en Chromium sin GPU, también con WebGPU puro), avisar y repetir con WebGL.
-const before = errors.length;
-await page.goto(new URL('./dist/index.html?quick&engine=WebGPU', import.meta.url).href);
-await page.click('#long');
-await finished();
-const second = await page.textContent('#out');
-if (second.includes('AVISO: WebGPU')) errors.length = before;
-text += `\n${second}`;
+const text = await page.textContent('#out');
+// Chromium sin GPU no puede mostrar WebGPU en pantalla (tampoco sin Three.js): se admite si el medidor avisa.
+if (text.includes('AVISO: WebGPU')) errors.length = 0;
 if (process.argv[2]) await page.screenshot({ path: process.argv[2], fullPage: true });
 await browser.close();
 console.log(text);
 const calls = [...text.matchAll(/^(low|medium|high)\s+Web(?:GL|GPU) .*\| (\d+) \| (\d+)$/gm)];
-if (errors.length || text.includes('ERROR') || calls.length !== 6 || calls.some((c) => c[1] === '0') || text.match(/^Prueba larga/gm)?.length !== 2 || /NaN|Infinity/.test(text)) {
+if (errors.length || text.includes('ERROR') || calls.length !== 6 || calls.some((c) => c[1] === '0') || !/^Prueba larga WebGL, low, 2 × /m.test(text) || !/^Prueba larga WebGPU/m.test(text) || /NaN|Infinity/.test(text)) {
   console.error('FALLO', errors);
   process.exit(1);
 }

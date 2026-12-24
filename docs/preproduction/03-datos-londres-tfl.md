@@ -11,7 +11,8 @@ Consulta: 24-12-2026.
 | Altura de terreno y edificios | [LiDAR 1 m, Environment Agency](https://environment.data.gov.uk/survey) | Open Government Licence | **Descargado y comprobado** en la zona piloto durante la [Etapa 0](../etapa-0/README.md) |
 | Texturas | Poly Haven | CC0 | Licencia confirmada en su web |
 | Texturas | ambientCG | CC0 | Según fuente secundaria: confirmar |
-| Señales de tráfico | Department for Transport | Por confirmar | Verificar antes de usarlas |
+| Señales de tráfico | [gov.uk](https://www.gov.uk/guidance/traffic-sign-images) | OGL, con mención «Crown copyright» | Uso gratuito si se reproducen fielmente |
+| Árboles | [London Datastore](https://data.london.gov.uk/dataset/local-authority-maintained-trees) | OGL v3 | 634 árboles municipales en la zona piloto |
 
 Geofabrik y Overpass, los servicios habituales de OSM, cortaron la conexión desde este servidor. Overture aporta los mismos datos base, aunque no todas las etiquetas. Para sentidos de giro y carriles hará falta el extracto original de OSM.
 
@@ -26,11 +27,13 @@ Geofabrik y Overpass, los servicios habituales de OSM, cortaron la conexión des
 
 Las 314 paradas en orden, con código oficial y coordenadas, están en [`data/tfl-paradas-2026-12-24.csv`](data/tfl-paradas-2026-12-24.csv). Los nombres de cabecera varían entre sentidos porque ida y vuelta usan paradas distintas.
 
-> **Estos horarios pueden ser de Navidad.** La consulta se hizo en Nochebuena: las líneas 24, 29 y 139 devolvieron un único horario «Daily» y la 29 figuraba válida solo ese día. Hay que repetir la descarga en una semana laborable normal, a partir de mediados de enero, antes de fijar horarios.
+> **Estos horarios pueden ser de Navidad.** La consulta se hizo en Nochebuena: las líneas 24, 29 y 139 devolvieron un único horario «Daily» y la 29 figuraba válida solo ese día. Hay que repetir la descarga en una semana laborable normal, a partir del 11 de enero, con `fetch_tfl.py`, antes de fijar horarios.
 
 **Calidad del trazado:** muestreado cada 10 m, el recorrido de TfL queda a 1,4–1,9 m de mediana del eje de calle más próximo, y a 4,4 m como mucho en el 95 % de los puntos. La máxima desviación es de 11,6 m. Esto indica que ambas fuentes encajan, pero no prueba que cada punto caiga en la calle correcta: hay que ajustarlo a carriles y revisarlo.
 
 ## Qué hay en los datos y qué falta
+
+Las cifras de esta sección, las longitudes, los intervalos y la calidad del trazado son **mediciones puntuales de la preproducción, sin script versionado**. Las de la zona piloto sí se regeneran con `fetch_overture.py`.
 
 Zona analizada: rectángulo que cubre las cuatro líneas, con 192.166 edificios.
 
@@ -45,7 +48,7 @@ Este es el hueco principal: **el mapa da la planta de los edificios, pero no bas
 - Hay 19.215 bordillos, 4.732 semáforos, 3.218 paradas, 2.524 farolas y 1.770 buzones, sin cobertura completa garantizada.
 - Los monumentos tienen piezas básicas, pero con datos irregulares: el Palacio de Westminster figura con 11 m de altura.
 
-**Solución para las alturas:** restar el terreno a la superficie del LiDAR oficial de 1 m y calcular la altura sobre la planta de cada edificio. En la zona piloto cubre el 97,3 % de los edificios de 30 m² o más. Resultados y límites, en [Etapa 0](../etapa-0/README.md).
+**Solución para las alturas:** restar el terreno a la superficie del LiDAR oficial de 1 m y calcular la altura sobre la planta de cada edificio. En la zona piloto la altura es fiable en el 82,7 % de los edificios de 30 m² o más; el resto se revisa. Resultados y límites, en [Etapa 0](../etapa-0/README.md).
 
 ## Condiciones que hay que cumplir
 

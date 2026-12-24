@@ -9,24 +9,48 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"  # no se sube a Git
-PILOT = (529_800, 179_500, 530_400, 180_700)  # Trafalgar–Parliament Square, EPSG:27700
+# Zonas en EPSG:27700: oeste, sur, este, norte. «piloto» incluye entero el Palacio de Westminster.
+ZONES = {"piloto": (529_800, 179_300, 530_400, 180_700)}
 AGENT = "LondonBusSimulator-pipeline/0.1"
+RETRY = (404, 429, 500, 502, 503, 504)  # el servicio LiDAR da 404 pasajeros en teselas que existen
 
 
-def fetch(url, data=None, headers=None, timeout=90):
-    """Una petición; ante 429/503 o un corte espera y repite como mucho dos veces."""
-    for attempt in range(3):
-        request = urllib.request.Request(url, data=data, headers={"User-Agent": AGENT, **(headers or {})})
+def zone(argv):
+    """Zona elegida con --zona NOMBRE (por defecto, piloto): nombre y límites."""
+    name = argv[argv.index("--zona") + 1] if "--zona" in argv else "piloto"
+    if name not in ZONES:
+        raise SystemExit(f"Zona desconocida: {name}. Hay: {', '.join(ZONES)}")
+    return name, ZONES[name]
+
+
+def fetch(url, data=None, headers=None, timeout=90, attempts=4, wait=15):
+    """Una petición; ante errores pasajeros o cortes espera cada vez más y repite."""
+    for attempt in range(1, attempts + 1):
+        delay = wait * attempt
         try:
+            request = urllib.request.Request(url, data=data, headers={"User-Agent": AGENT, **(headers or {})})
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 return response.read()
         except urllib.error.HTTPError as error:
-            if error.code not in (429, 503) or attempt == 2:
+            if error.code not in RETRY or attempt == attempts:
                 raise
-        except (http.client.IncompleteRead, ConnectionError, TimeoutError):
-            if attempt == 2:
+            after = error.headers.get("Retry-After", "") if error.headers else ""
+            delay = min(300, max(delay, int(after))) if after.isdigit() else delay
+        except (http.client.HTTPException, OSError):  # URLError es OSError
+            if attempt == attempts:
                 raise
-        time.sleep(20 * (attempt + 1))
+        time.sleep(delay)
+
+
+def write(path, data):
+    """Escritura atómica: o queda el fichero entero o no queda."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(path.name + ".part")
+    try:
+        part.write_bytes(data)
+        part.replace(path)
+    finally:
+        part.unlink(missing_ok=True)
 
 
 def record(path, **info):

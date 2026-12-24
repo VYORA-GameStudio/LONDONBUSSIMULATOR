@@ -26,6 +26,7 @@ Consulta: 24-12-2026. Los datos de Sketchfab (licencia, caras, materiales) proce
 Otras bibliotecas:
 
 - **OpenGameArt:** la búsqueda no dio ningún autobús londinense. Solo se localizó [3D Bus](https://opengameart.org/content/3d-bus) (CC0), genérico.
+- **Segunda búsqueda (24-12-2026):** solo aparecieron New Routemaster y Enviro400 de pago, uno de ellos con licencia editorial, y un [Routemaster clásico](https://blendswap.com/blend/8977) anunciado como CC BY en BlendSwap cuyo autor lo publica como no comercial en Sketchfab. Ninguno cambia la conclusión.
 - **CGTrader y Free3D:** bloquean la lectura automática y no se ha eludido el bloqueo. Aparecen dos pistas **sin verificar**: [London buses lowpoly](https://www.cgtrader.com/free-3d-models/vehicle/bus/london-buses-lowpoly-model) y [Routemaster](https://free3d.com/3d-model/routemaster-london-double-decker-bus-3154.html).
 
 **Aviso sobre «Free Standard»:** la API la resume como uso mundial, comercial o no, y en obras derivadas, «con restricciones básicas». No se pudo leer el texto completo. Hasta leerlo, esos modelos no pueden subirse a este repositorio público.
@@ -34,16 +35,27 @@ Otras bibliotecas:
 
 - Es el autobús londinense moderno más reconocible: frontal asimétrico, cristal que sigue las escaleras, tres puertas y dos escaleras.
 - Es el vehículo real de la línea 24. El 24-12-2026, los 20 vehículos en servicio que mostraba la API de TfL en las líneas 24 (13) y 17 (7) llevaban matrícula LTZ, la serie reservada a este modelo.
-- Hay medidas publicadas ([Wikipedia](https://en.wikipedia.org/wiki/New_Routemaster)).
+- Hay medidas oficiales de fabricación publicadas por TfL.
 
 | Dato | Valor |
 |---|---|
-| Largo × ancho × alto | 11,23 × 2,52 × 4,39 m |
-| Peso en vacío | 12,65 t |
-| Capacidad | 80: abajo 22 sentados, 18 de pie y 1 silla de ruedas; arriba 40 sentados |
-| Propulsión | Híbrido en serie, motor de 4,5 l y 138 kW, batería de 18 kWh |
+| Largo × ancho × alto | 11.232 × 2.520 × 4.420 mm (2.970 mm de ancho con espejos) [1, 2] |
+| Distancia entre ejes | **6.000 mm** [1, 3] |
+| Voladizo delantero / trasero | **2.611 / 2.621 mm** [1, 3] |
+| Círculo de giro | **21,8 m** [3], sin indicar si es entre paredes o bordillos |
+| Escalón, puertas 1 y 2 / 3 | 315 / 335 mm; arrodillado, 270 / 335 mm [1] |
+| Altura libre interior | Abajo 2.070 mm, arriba 1.810 mm [1] |
+| Neumáticos | Delante 315/60 R22,5; detrás 275/70 R22,5 [1] |
+| Peso en vacío | 12.000 kg [1, 2]; Wikipedia da 12,65 t |
+| Capacidad | 87: abajo 22 sentados, arriba 40 y 25 de pie, más 1 silla de ruedas [1]; Wikipedia da 80 |
+| Propulsión | Híbrido en serie [1]; motor de 4,5 l y 138 kW, batería de 18 kWh (Wikipedia) |
 
-La distancia entre ejes, los voladizos y el radio de giro **no están verificados** y hay que obtenerlos antes de modelar.
+Fuentes, consultadas el 24-12-2026:
+1. [Contrato de TfL con Wrightbus](https://content.tfl.gov.uk/new-bus-for-london-design-supply-and-maintenance-contract.pdf), especificación de fabricación, revisión D (15-3-2013), página 258 del PDF.
+2. [Especificación de renovación, TfL](https://foi.tfl.gov.uk/FOI-1423-2223/New%20Routemaster%20Technical%20Specification%20FOI.pdf).
+3. [Guía de paradas accesibles de TfL, 2017](https://content.tfl.gov.uk/bus-stop-design-guidance.pdf), página 50. Da 2.550 mm de ancho; se usan los 2.520 mm de las otras dos.
+
+**Siguen sin fuente:** reparto de peso por eje, ángulo de giro de las ruedas, relación de dirección y cotas de carrocería como pilares y ventanas. Lo último se deducirá de fotografías y se marcará `estimado`. Los documentos se citan; no se copian en el repositorio.
 
 Las otras líneas usan otros autobuses. Según Wikipedia, la 29 usa Volvo B5LH con carrocería Wright y la 139 Enviro400H MMC y Volvo B5LH. Una web de aficionados anuncia BYD BD11 eléctricos para la 29 desde el 9-1-2027. Hasta tener un segundo modelo, las cuatro líneas usarían el New Routemaster, con aviso de que es una licencia del juego.
 

@@ -8,14 +8,10 @@ const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) 
 const runButton = $<HTMLButtonElement>('run');
 const longButton = $<HTMLButtonElement>('long');
 const copyButton = $<HTMLButtonElement>('copy');
-const params = new URLSearchParams(location.search);
 /** `?quick` acorta las fases para la prueba automática. */
-const quick = params.has('quick');
+const quick = new URLSearchParams(location.search).has('quick');
 const lines: string[] = [];
 let hidden = false;
-/** `?engine=WebGPU` fuerza el motor de la prueba larga. */
-const forced = params.get('engine');
-let bestEngine: EngineName = forced === 'WebGPU' ? 'WebGPU' : 'WebGL';
 document.addEventListener('visibilitychange', () => (hidden ||= document.hidden));
 
 const status = (text: string): void => void ($('status').textContent = text);
@@ -24,15 +20,6 @@ function print(line: string): void {
   lines.push(line);
   $('out').hidden = false;
   $('out').textContent = lines.join('\n');
-}
-
-function gpuName(): string {
-  const gl = document.createElement('canvas').getContext('webgl2');
-  if (!gl) return 'sin WebGL 2';
-  const info = gl.getExtension('WEBGL_debug_renderer_info');
-  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-  gl.getExtension('WEBGL_lose_context')?.loseContext();
-  return name;
 }
 
 async function refreshRate(): Promise<number> {
@@ -50,8 +37,12 @@ async function refreshRate(): Promise<number> {
 
 async function header(): Promise<void> {
   const memory = (navigator as { deviceMemory?: number }).deviceMemory;
-  print(`LBS medidor v2 | three r${REVISION} | ${new Date().toISOString().slice(0, 10)}`);
-  print(`GPU: ${gpuName()}`);
+  print(`LBS medidor v3 | three r${REVISION} | ${new Date().toISOString().slice(0, 10)}`);
+  for (const name of ['WebGL', 'WebGPU'] as const) {
+    const engine = await createEngine(name, 16, 16);
+    print(`GPU ${name}: ${engine?.gpu ?? 'no disponible'}`);
+    engine?.dispose();
+  }
   print(`Hilos CPU: ${navigator.hardwareConcurrency} | RAM según navegador: ${memory ? `${memory} GB (puede quedarse corto)` : 'no disponible'}`);
   print(`Pantalla: ${screen.width}x${screen.height} x${devicePixelRatio} | ${(await refreshRate()).toFixed(0)} Hz`);
   print(`Navegador: ${navigator.userAgent}`);
@@ -101,6 +92,14 @@ async function measure(name: EngineName, quality: QualityName): Promise<{ total:
   }
 }
 
+/** Solo hay diferencia si supera el 10 % y también lo que varía cada motor entre rondas. */
+function compare(found: readonly { name: EngineName; ms: number; spread: number }[]): string {
+  const [a, b] = [...found].sort((x, y) => x.ms - y.ms);
+  if (!a || !b) return 'sin comparación';
+  const gap = b.ms / a.ms - 1;
+  return gap > Math.max(0.1, a.spread, b.spread) ? `${a.name} ${(gap * 100).toFixed(0)} % más rápido` : 'empate';
+}
+
 async function comparison(): Promise<void> {
   const qualities = Object.keys(QUALITY) as QualityName[];
   const samples = new Map<string, NonNullable<Awaited<ReturnType<typeof measure>>>[]>();
@@ -120,66 +119,102 @@ async function comparison(): Promise<void> {
   print('');
   print('calidad motor  | ms/imagen (= FPS máx.) | ms CPU | 1.ª imagen | dispersión | llamadas | triángulos');
   const mean = (v: number[]): number => v.reduce((a, b) => a + b, 0) / v.length;
-  const totals: Record<EngineName, number> = { WebGL: 0, WebGPU: 0 };
+  const verdicts: string[] = [];
   for (const quality of qualities) {
+    const found: { name: EngineName; ms: number; spread: number }[] = [];
     for (const name of ['WebGL', 'WebGPU'] as const) {
       const s = samples.get(`${quality} ${name}`);
       if (!s) {
-        totals[name] = Number.POSITIVE_INFINITY;
         print(`${quality.padEnd(7)} ${name.padEnd(6)} | no disponible`);
         continue;
       }
       const ms = mean(s.map((x) => x.total));
-      totals[name] += ms;
       const spread = (Math.max(...s.map((x) => x.total)) - Math.min(...s.map((x) => x.total))) / ms;
+      found.push({ name, ms, spread });
       print(`${quality.padEnd(7)} ${name.padEnd(6)} | ${ms.toFixed(2)} (= ${(1000 / ms).toFixed(0)}) | ${mean(s.map((x) => x.cpu)).toFixed(2)} | ${mean(s.map((x) => x.first)).toFixed(0)} ms | ${(spread * 100).toFixed(0)} % | ${s[0]!.calls} | ${s[0]!.triangles}`);
     }
+    verdicts.push(`${quality} ${compare(found)}`);
   }
-  if (!forced) bestEngine = totals.WebGPU < totals.WebGL ? 'WebGPU' : 'WebGL';
+  print(`Diferencia: ${verdicts.join(' | ')}`);
 }
 
-async function endurance(name: EngineName, quality: QualityName, seconds: number): Promise<void> {
+interface Endurance {
+  readonly times: number[];
+  readonly heap: number;
+}
+
+async function endurance(name: EngineName, quality: QualityName, seconds: number, label: string): Promise<Endurance | null> {
   const engine = await createEngine(name, ...resolution(quality));
-  if (!engine) return;
+  if (!engine) return null;
   const load = buildLoad(QUALITY[quality]);
   $('view').replaceChildren(engine.canvas);
-  const heap = (): number => ((performance as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? Number.NaN) / 1024 ** 2;
   const times: number[] = [];
-  let heapStart = Number.NaN;
   let begin = 0;
   let last = 0;
   let pending = 0;
-  await new Promise<void>((done, fail) => {
-    const step = (t: number): void => {
-      begin ||= t;
-      // Dos fotogramas en vuelo como máximo; si la GPU no llega, este hueco cuenta como retraso.
-      if (pending >= 2) {
-        requestAnimationFrame(step);
-        return;
-      }
-      const elapsed = (t - begin) / 1000;
-      if (elapsed > Math.min(5, seconds / 4) && last) {
-        if (Number.isNaN(heapStart)) heapStart = heap();
-        times.push(t - last);
-      }
-      last = t;
-      load.move(elapsed);
-      engine.onscreen(load.scene, load.camera);
-      pending++;
-      engine.presented().then(() => pending--, fail);
-      if (Math.floor(elapsed) % 5 === 0) status(`Prueba larga: ${name}, calidad ${quality}. Faltan ${Math.max(0, Math.ceil((seconds - elapsed) / 60))} min…`);
-      if (elapsed < seconds) requestAnimationFrame(step);
-      else done();
-    };
-    requestAnimationFrame(step);
-  });
-  await engine.presented();
-  const half = Math.floor(times.length / 2);
-  const fps = (v: number[]): string => (1000 / (v.reduce((a, b) => a + b, 0) / v.length)).toFixed(1);
+  try {
+    await new Promise<void>((done, fail) => {
+      const step = (t: number): void => {
+        begin ||= t;
+        // Dos fotogramas en vuelo como máximo; si la GPU no llega, este hueco cuenta como retraso.
+        if (pending >= 2) {
+          requestAnimationFrame(step);
+          return;
+        }
+        const elapsed = (t - begin) / 1000;
+        if (elapsed > Math.min(5, seconds / 4) && last) times.push(t - last);
+        last = t;
+        load.move(elapsed);
+        try {
+          engine.onscreen(load.scene, load.camera);
+        } catch (error) {
+          fail(error);
+          return;
+        }
+        pending++;
+        engine.presented().then(() => pending--, fail);
+        if (Math.floor(elapsed) % 5 === 0) status(`${label}: ${name}, calidad ${quality}. Quedan ${Math.max(0, Math.ceil((seconds - elapsed) / 60))} min de este bloque…`);
+        if (elapsed < seconds) requestAnimationFrame(step);
+        else done();
+      };
+      requestAnimationFrame(step);
+    });
+    await engine.presented();
+    return { times, heap: ((performance as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0) / 1024 ** 2 };
+  } finally {
+    load.dispose();
+    engine.dispose();
+  }
+}
+
+/** Diez minutos por motor en orden WebGL, WebGPU, WebGPU, WebGL: el calor acumulado afecta a ambos por igual. */
+async function longTest(): Promise<void> {
+  const seconds = quick ? 4 : 300;
+  const order: EngineName[] = ['WebGL', 'WebGPU', 'WebGPU', 'WebGL'];
+  const blocks: Record<EngineName, Endurance[]> = { WebGL: [], WebGPU: [] };
+  const failed = new Set<EngineName>();
   print('');
-  print(`Prueba larga ${seconds} s, ${name}, ${quality}: ${fps(times)} FPS | 1 % peor ${lowFps(times).toFixed(1)} FPS | mitades ${fps(times.slice(0, half))} / ${fps(times.slice(half))} | parones > 100 ms: ${times.filter((t) => t > 100).length} | memoria JS ${heapStart.toFixed(0)} → ${heap().toFixed(0)} MB`);
-  load.dispose();
-  engine.dispose();
+  for (const [i, name] of order.entries()) {
+    if (failed.has(name)) continue;
+    try {
+      const result = await endurance(name, 'low', seconds, `Bloque ${i + 1} de 4`);
+      if (result) blocks[name].push(result);
+      else failed.add(name);
+    } catch (error) {
+      failed.add(name);
+      print(`AVISO: ${name} ha fallado al mostrar en pantalla (${String(error)}).`);
+    }
+  }
+  const fps = (v: number[]): string => (1000 / (v.reduce((a, b) => a + b, 0) / v.length)).toFixed(1);
+  for (const name of ['WebGL', 'WebGPU'] as const) {
+    const done = blocks[name];
+    const times = done.flatMap((b) => b.times);
+    if (!times.length) {
+      print(`Prueba larga ${name}: sin resultado`);
+      continue;
+    }
+    print(`Prueba larga ${name}, low, ${done.length} × ${seconds} s: ${fps(times)} FPS | 1 % peor ${lowFps(times).toFixed(1)} FPS | bloques ${done.map((b) => fps(b.times)).join(' / ')} | parones > 100 ms: ${times.filter((t) => t > 100).length} | memoria JS ${done.map((b) => b.heap.toFixed(0)).join(' / ')} MB`);
+  }
 }
 
 async function guarded(task: () => Promise<void>): Promise<void> {
@@ -197,21 +232,13 @@ async function guarded(task: () => Promise<void>): Promise<void> {
     status('Algo ha fallado. Copia el resultado igualmente: el error ayuda.');
     document.body.dataset['state'] = 'error';
   } finally {
+    $('view').replaceChildren();
     runButton.disabled = longButton.disabled = copyButton.disabled = false;
   }
 }
 
 runButton.onclick = () => void guarded(comparison);
-longButton.onclick = () => void guarded(async () => {
-  const seconds = quick ? 6 : 600;
-  try {
-    await endurance(bestEngine, 'low', seconds);
-  } catch (error) {
-    if (bestEngine === 'WebGL') throw error;
-    print(`AVISO: WebGPU ha fallado al mostrar en pantalla (${String(error)}). Se repite con WebGL.`);
-    await endurance('WebGL', 'low', seconds);
-  }
-});
+longButton.onclick = () => void guarded(longTest);
 copyButton.onclick = async () => {
   try {
     await navigator.clipboard.writeText(lines.join('\n'));

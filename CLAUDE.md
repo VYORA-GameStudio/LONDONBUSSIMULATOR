@@ -13,10 +13,11 @@ Simulador con Three.js y Blender. Plan en `docs/preproduction/`; estado en `docs
 ## Comandos
 - `npm run check`: tipos, pruebas, validación y compilación del medidor.
 - `npm run bench:smoke`: prueba del medidor en Chromium (necesita Playwright).
+- `python pipeline/geo/test/test_geo.py`: pruebas de los datos, sin red.
 - `tools/blender/install.sh`: Blender 5.2.6 LTS verificado.
-- `pipeline/geo/`: `pip install -r requirements.txt` y después `fetch_lidar.py`, `fetch_buildings.py`, `building_heights.py`.
+- `pipeline/geo/`: `pip install -r requirements.txt` y después `fetch_lidar.py`, `fetch_overture.py`, `building_heights.py`.
 
 ## Arquitectura
-Los módulos de `packages/` se importan como `#nombre`. Las dependencias permitidas están en `pipeline/validate/rules.ts`; la simulación no importa Three.js.
+Los módulos de `packages/` se importan como `#nombre`. Las dependencias permitidas están en `pipeline/validate/rules.ts`; la simulación no importa Three.js. El renderizador (WebGL o WebGPU) está pendiente de las mediciones del usuario: nada de sombreadores propios hasta entonces.
 
 La sesión principal es Dirección: posee `packages/core`, `packages/config`, `apps/` y `docs/`. Hay cinco perfiles en `.claude/agents/`; como máximo tres a la vez y solo si la tarea lo justifica.
