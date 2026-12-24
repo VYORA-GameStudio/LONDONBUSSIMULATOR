@@ -39,8 +39,9 @@ def main():
     assert transform == other and ground.shape == surface.shape
     above = surface - ground
     for name, east, north, published, tolerance in CONTROL:
-        col, row = map(int, ~transform * (east, north))
-        measured = float(np.nanmax(above[row - 14:row + 14, col - 14:col + 14]))
+        window = (east - 14, north - 14, east + 14, north + 14)  # puede quedar fuera de la zona
+        height = raster("lidar_composite_last_return_dsm", window)[0] - raster("lidar_composite_dtm", window)[0]
+        measured = float(np.nanmax(height))
         print(f"control {name}: LiDAR {measured:.1f} m, publicado {published} m")
         assert abs(measured - published) <= tolerance, "el LiDAR no coincide con la altura publicada"
     to_bng = Transformer.from_crs(4326, 27700, always_xy=True)

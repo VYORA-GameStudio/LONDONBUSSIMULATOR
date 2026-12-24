@@ -59,4 +59,5 @@ Conclusiones:
 - En torres anchas el dato es bueno. En remates finos se queda corto, y la columna de Nelson no aparece. Los hitos se modelan a mano con medidas publicadas.
 - **Las alturas de OSM/Overture no son fiables aquí**: el tejado LiDAR queda 6 m por encima de mediana (41 edificios comparables), con casos de 20 m frente a 40. Tendrá prioridad el LiDAR.
 - La altura de cada edificio es el percentil 90 de sus celdas: representa el tejado, no la cornisa. Falta separar ambas para dibujar bien las fachadas.
+- El rectángulo piloto deja fuera la mitad sur del Palacio de Westminster, con Victoria Tower. Se ampliará al empezar la Etapa 1 para que el edificio esté completo.
 - Comprobado solo en la zona piloto, no en las cuatro líneas.
