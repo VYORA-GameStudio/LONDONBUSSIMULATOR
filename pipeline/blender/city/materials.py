@@ -1,0 +1,64 @@
+"""Materiales PBR estándar compartidos (válidos en WebGL y WebGPU, sin sombreadores propios)."""
+import os
+
+import bpy
+
+from mesh import UV_SPAN
+
+STONES = ("piedra_lisa", "piedra_sillar", "piedra_rustica", "piedra_vermiculada")
+GROUND = ("asfalto", "losa", "granito_claro", "tactil")
+
+PLAIN = {  # color lineal, metal, rugosidad
+    "marco": ((.030, .014, .010), 0, .45), "interior": ((.012, .013, .015), 0, .9), "estor": ((.42, .39, .33), 0, .9),
+    "plomo": ((.16, .17, .18), .3, .55), "roble": ((.028, .010, .005), 0, .32), "hierro": ((.02, .02, .022), .8, .4), "granito": ((.10, .10, .095), 0, .5), "blanco": ((.75, .75, .73), 0, .4),
+    "pintura_blanca": ((.62, .62, .58), 0, .7), "pintura_amarilla": ((.62, .36, .03), 0, .7), "pintura_roja": ((.33, .03, .025), 0, .75),
+    "negro": ((.012, .012, .013), .2, .32), "dorado": ((.75, .5, .16), 1, .3), "gris": ((.35, .36, .37), .5, .4), "lente": ((.02, .02, .02), 0, .15),
+    "cristal_farola": ((.8, .78, .7), 0, .25), "rojo_senal": ((.55, .02, .02), 0, .35), "boton": ((.8, .55, .02), 0, .4),
+}
+
+
+def materials(folder, textured=STONES):
+    out = {}
+    for name in textured:
+        mat = bpy.data.materials.new(name)
+        mat.use_nodes = True
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        shader = nodes["Principled BSDF"]
+        uv, mapping = nodes.new("ShaderNodeUVMap"), nodes.new("ShaderNodeMapping")
+        uv.uv_map = "UVMap"
+        mapping.inputs["Scale"].default_value = (UV_SPAN / 4, UV_SPAN / 4, 1)  # la textura cubre 4 m
+        links.new(uv.outputs[0], mapping.inputs[0])
+
+        def image(kind, data=False):
+            node = nodes.new("ShaderNodeTexImage")
+            node.image = bpy.data.images.load(os.path.join(folder, f"{name}_{kind}.jpg"))
+            node.image.colorspace_settings.name = "Non-Color" if data else "sRGB"
+            links.new(mapping.outputs[0], node.inputs[0])
+            return node
+        color, tint, mix = image("color"), nodes.new("ShaderNodeVertexColor"), nodes.new("ShaderNodeMix")
+        tint.layer_name = "Oclusion"
+        mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+        mix.inputs["Factor"].default_value = 1
+        links.new(color.outputs[0], mix.inputs[6])
+        links.new(tint.outputs[0], mix.inputs[7])
+        links.new(mix.outputs[2], shader.inputs["Base Color"])
+        split, normal = nodes.new("ShaderNodeSeparateColor"), nodes.new("ShaderNodeNormalMap")
+        links.new(image("rugosidad", True).outputs[0], split.inputs[0])
+        links.new(split.outputs["Green"], shader.inputs["Roughness"])
+        links.new(image("normal", True).outputs[0], normal.inputs["Color"])
+        links.new(normal.outputs[0], shader.inputs["Normal"])
+        out[name] = mat
+    for name, (color, metal, rough) in PLAIN.items():
+        mat = bpy.data.materials.new(name)
+        mat.use_nodes = True
+        shader = mat.node_tree.nodes["Principled BSDF"]
+        shader.inputs["Base Color"].default_value = (*color, 1)
+        shader.inputs["Metallic"].default_value, shader.inputs["Roughness"].default_value = metal, rough
+        out[name] = mat
+    glass = bpy.data.materials.new("vidrio")
+    glass.use_nodes = True
+    shader = glass.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Base Color"].default_value = (.03, .04, .045, 1)
+    shader.inputs["Roughness"].default_value, shader.inputs["Alpha"].default_value = .04, .5
+    out["vidrio"] = glass
+    return out

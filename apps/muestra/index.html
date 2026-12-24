@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muestra Parliament Street</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#14171c;color:#e8eaed;font:15px/1.45 system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.panel{position:fixed;background:#101318d9;border-radius:10px;padding:10px 12px}
+#top{left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+#info{left:12px;bottom:12px;font-size:13px;color:#c3c9d1;max-width:460px}
+#info b{color:#fff}
+#stats{right:12px;bottom:12px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre;color:#c3c9d1}
+button,select{font:inherit;padding:7px 11px;border:0;border-radius:7px;background:#2c333e;color:#e8eaed;cursor:pointer}
+button[aria-pressed=true]{background:#c8202c;color:#fff}
+button:focus-visible,select:focus-visible{outline:2px solid #fff}
+.sep{width:1px;background:#3a424e;margin:0 4px}
+#load{inset:0;margin:auto;width:min(420px,90%);height:max-content;text-align:center}
+.clean #top,.clean #info,.clean #stats{display:none}
+@media (max-width:700px){#stats{display:none}#info{font-size:12px}}
+</style>
+</head>
+<body>
+<div id="top" class="panel" hidden>
+  <button data-mood="nublado">Nublado</button><button data-mood="sol">Sol</button><button data-mood="noche">Noche mojada</button>
+  <span class="sep"></span><span id="views" style="display:flex;flex-wrap:wrap;gap:6px"></span>
+  <span class="sep"></span>
+  <button id="volumes" aria-pressed="true">Volúmenes sin construir</button>
+  <select id="quality" aria-label="Calidad"><option value="low">Calidad baja</option><option value="medium">Calidad media</option><option value="high">Calidad alta</option></select>
+  <select id="engine" aria-label="Motor"><option value="WebGL">WebGL</option><option value="WebGPU">WebGPU</option></select>
+</div>
+<div id="info" class="panel" hidden><b>W A S D</b> andar · <b>arrastrar</b> mirar · <b>Mayús</b> correr · <b>V</b> volar (E/Q sube y baja) · <b>1–9, 0</b> vistas · <b>B</b> seguir al autobús · <b>H</b> ocultar panel<br><span id="note"></span></div>
+<div id="stats" class="panel" hidden></div>
+<div id="load" class="panel" role="status">Cargando…</div>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

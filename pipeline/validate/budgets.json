@@ -1,8 +1,10 @@
 [
-  { "prefix": "assets-src/buses/player/exterior", "maxTriangles": 80000, "maxMB": 8 },
-  { "prefix": "assets-src/buses/player/interior", "maxTriangles": 100000, "maxMB": 8 },
-  { "prefix": "assets-src/buses/lod1", "maxTriangles": 25000, "maxMB": 3 },
-  { "prefix": "assets-src/landmarks", "maxTriangles": 60000, "maxMB": 6 },
-  { "prefix": "assets-src/facades", "maxTriangles": 4000, "maxMB": 1 },
-  { "prefix": "assets-src/props", "maxTriangles": 5000, "maxMB": 1 }
+  {"prefix": "assets-src/buses/player/exterior", "maxTriangles": 80000, "maxMB": 8},
+  {"prefix": "assets-src/buses/player/interior", "maxTriangles": 100000, "maxMB": 8},
+  {"prefix": "assets-src/buses/lod1", "maxTriangles": 25000, "maxMB": 3},
+  {"prefix": "assets-src/landmarks", "maxTriangles": 60000, "maxMB": 6},
+  {"prefix": "assets-src/facades", "maxTriangles": 4000, "maxMB": 1},
+  {"prefix": "assets-src/props", "maxTriangles": 5000, "maxMB": 1},
+  {"prefix": "assets-src/buildings", "maxTriangles": 330000, "maxMB": 10},
+  {"prefix": "assets-src/street", "maxTriangles": 650000, "maxMB": 9}
 ]

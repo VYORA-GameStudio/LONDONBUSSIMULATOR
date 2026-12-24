@@ -1,0 +1,192 @@
+import { Box3, BufferGeometry, CircleGeometry, Color, ExtrudeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PointLight, Shape, Vector3 } from 'three';
+import type { Camera, Scene, Texture } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { type Point2, type SectorData, Terrain, contains, groundHeight } from '#core';
+import streetUrl from '../../../assets-src/street/street.glb?url';
+import nearUrl from '../../../assets-src/buildings/treasury/lod0.glb?url';
+import farUrl from '../../../assets-src/buildings/treasury/lod1.glb?url';
+import type { Mood } from './sky.ts';
+import { lightAt } from './vehicles.ts';
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+export const load = async (url: string): Promise<Group> => (await loader.loadAsync(url)).scene;
+
+const LENS_Z = [3.18, 2.86, 2.54] as const;
+const LENS_ON = [0xff2a1c, 0xffa21a, 0x19e07c] as const;
+
+export class World {
+  readonly terrain: Terrain;
+  readonly volumes: Mesh;
+  readonly #sector: SectorData;
+  readonly #materials = new Map<string, MeshStandardMaterial[]>();
+  readonly #original = new Map<MeshStandardMaterial, { color: Color; roughness: number }>();
+  readonly #swaps: { near: Object3D; far: Object3D | undefined; center: Vector3 }[] = [];
+  readonly #lenses: InstancedMesh;
+  readonly #lamps: Vector3[] = [];
+  readonly #pool: PointLight[] = [];
+  #night = false;
+
+  private constructor(scene: Scene, sector: SectorData, street: Group, near: Group, far: Group) {
+    this.#sector = sector;
+    this.terrain = new Terrain(sector);
+    const mark = sector.landmarks[0]!;
+    // el glTF de la fachada usa X a lo largo (sur a norte) y Z hacia la calle
+    const pivot = new Group();
+    pivot.position.set(mark.at[0], mark.base, mark.at[1]);
+    pivot.rotation.y = Math.atan2(-(mark.toward[1] - mark.at[1]), mark.toward[0] - mark.at[0]);
+    pivot.add(near, far);
+    scene.add(street, pivot);
+    pivot.updateMatrixWorld(true);
+    const byName = new Map(far.children.map((o) => [o.name, o]));
+    for (const node of near.children) {
+      this.#swaps.push({ near: node, far: byName.get(node.name), center: new Box3().setFromObject(node).getCenter(new Vector3()) });
+    }
+    this.#shareTextures(near, far);
+    for (const root of [street, near, far]) this.#prepare(root);
+    street.traverse((o) => {
+      if (o instanceof InstancedMesh && /farola/.test(`${o.name}${o.parent?.name}`) && materialName(o) === 'cristal_farola') {
+        const m = new Matrix4();
+        o.geometry.computeBoundingBox(); // la compresión cambia la escala local: se usa el centro del farol
+        const lantern = o.geometry.boundingBox!.getCenter(new Vector3());
+        for (let i = 0; i < o.count; i++) {
+          o.getMatrixAt(i, m);
+          this.#lamps.push(lantern.clone().applyMatrix4(m.premultiply(o.matrixWorld)));
+        }
+      }
+    });
+    for (let i = 0; i < 8; i++) {
+      const light = new PointLight(0xffc48a, 0, 42, 1.7);
+      this.#pool.push(light);
+      scene.add(light);
+    }
+    this.volumes = this.#buildVolumes();
+    scene.add(this.volumes);
+    this.#lenses = this.#buildLenses();
+    scene.add(this.#lenses);
+  }
+
+  static async create(scene: Scene, sector: SectorData): Promise<World> {
+    const [street, near, far] = await Promise.all([load(streetUrl), load(nearUrl), load(farUrl)]);
+    return new World(scene, sector, street, near, far);
+  }
+
+  /** La versión lejana se exporta sin imágenes: usa los materiales de la cercana. */
+  #shareTextures(near: Group, far: Group): void {
+    const known = new Map<string, MeshStandardMaterial>();
+    near.traverse((o) => o instanceof Mesh && known.set(materialName(o), o.material as MeshStandardMaterial));
+    far.traverse((o) => {
+      if (o instanceof Mesh) o.material = known.get(materialName(o)) ?? o.material;
+    });
+  }
+
+  #prepare(root: Object3D): void {
+    root.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      const material = o.material as MeshStandardMaterial;
+      const flat = /pintura|tactil|asfalto|losa/.test(material.name);
+      o.castShadow = !flat && material.name !== 'vidrio';
+      o.receiveShadow = true;
+      if (this.#original.has(material)) return;
+      for (const map of [material.map, material.normalMap, material.roughnessMap] as (Texture | null)[]) if (map) map.anisotropy = 8;
+      if (/pintura|tactil/.test(material.name)) Object.assign(material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+      if (material.name === 'follaje') Object.assign(material, { transparent: false, alphaTest: 0.45, alphaToCoverage: true });
+      if (material.name === 'vidrio') Object.assign(material, { depthWrite: false, opacity: 0.62, envMapIntensity: 1.5 });
+      this.#original.set(material, { color: material.color.clone(), roughness: material.roughness });
+      this.#materials.set(material.name, [...(this.#materials.get(material.name) ?? []), material]);
+    });
+  }
+
+  /** Edificios aún sin modelar: planta y altura medidas, sin pretender ser fachadas. */
+  #buildVolumes(): Mesh {
+    const parts = this.#sector.buildings.map((b) => {
+      const shape = new Shape();
+      b.outline.forEach(([x, z], i) => (i ? shape.lineTo(x, -z) : shape.moveTo(x, -z)));
+      const geometry = new ExtrudeGeometry(shape, { depth: b.height + 1.5, bevelEnabled: false });
+      geometry.rotateX(-Math.PI / 2);
+      const [x, z] = b.outline[0]!;
+      geometry.translate(0, groundHeight(this.#sector.ground, x, z) - 1.5, 0);
+      geometry.deleteAttribute('uv');
+      return geometry;
+    });
+    const merged = mergeGeometries(parts) ?? new BufferGeometry();
+    const mesh = new Mesh(merged, new MeshStandardMaterial({ color: 0xa9abad, roughness: 1 }));
+    mesh.castShadow = mesh.receiveShadow = true;
+    return mesh;
+  }
+
+  #buildLenses(): InstancedMesh {
+    const geometry = new CircleGeometry(0.104, 18);
+    const mesh = new InstancedMesh(geometry, new MeshBasicMaterial({ toneMapped: false }), this.#sector.signals.length * 3);
+    const o = new Object3D();
+    this.#sector.signals.forEach((s, i) => {
+      const south = s.faces === 'S';
+      const [x, z] = s.at;
+      LENS_Z.forEach((y, k) => {
+        o.position.set(x, this.terrain.height(x, z) + y, z + (south ? 0.289 : -0.289));
+        o.rotation.y = south ? 0 : Math.PI;
+        o.updateMatrix();
+        mesh.setMatrixAt(i * 3 + k, o.matrix);
+        mesh.setColorAt(i * 3 + k, new Color(0x050505));
+      });
+    });
+    mesh.frustumCulled = false;
+    return mesh;
+  }
+
+  setMood(mood: Mood): void {
+    this.#night = mood === 'noche';
+    for (const [material, base] of this.#original) {
+      material.color.copy(base.color);
+      material.roughness = base.roughness;
+    }
+    const each = (pattern: RegExp, change: (m: MeshStandardMaterial) => void): void => {
+      for (const [name, list] of this.#materials) if (pattern.test(name)) list.forEach(change);
+    };
+    if (this.#night) {
+      each(/asfalto|losa|granito_claro|tactil|pintura/, (m) => {
+        m.color.multiplyScalar(0.6);
+        m.roughness *= m.name === 'asfalto' ? 0.24 : 0.34;
+      });
+    }
+    each(/^cristal_farola$/, (m) => (m.emissive.set(0xffc27a), (m.emissiveIntensity = this.#night ? 9 : 0)));
+    each(/^estor$/, (m) => (m.emissive.set(0xffb46a), (m.emissiveIntensity = this.#night ? 0.9 : 0)));
+  }
+
+  /** Nivel de detalle, semáforos y farolas cercanas. */
+  update(camera: Camera, time: number, detailRadius: number): void {
+    for (const { near, far, center } of this.#swaps) {
+      const close = Math.hypot(center.x - camera.position.x, center.z - camera.position.z) < detailRadius || !far;
+      near.visible = close;
+      if (far) far.visible = !close;
+    }
+    this.#sector.signals.forEach((s, i) => {
+      const light = lightAt(s.crossing, time);
+      const on = [light.startsWith('rojo'), light.endsWith('ámbar'), light === 'verde'];
+      on.forEach((lit, k) => this.#lenses.setColorAt(i * 3 + k, COLOR.set(lit ? LENS_ON[k]! : 0x070707)));
+    });
+    this.#lenses.instanceColor!.needsUpdate = true;
+    const nearest = this.#night ? [...this.#lamps].sort((a, b) => a.distanceToSquared(camera.position) - b.distanceToSquared(camera.position)) : [];
+    this.#pool.forEach((light, i) => {
+      const at = nearest[i];
+      light.intensity = at ? 150 : 0;
+      if (at) light.position.copy(at);
+    });
+  }
+
+  /** Dentro de un edificio o de la fachada terminada. */
+  blocked = (x: number, z: number): boolean => {
+    const { at, toward } = this.#sector.landmarks[0]!;
+    const length = Math.hypot(toward[0] - at[0], toward[1] - at[1]);
+    const [ux, uz] = [(toward[0] - at[0]) / length, (toward[1] - at[1]) / length];
+    const [px, pz] = [x - at[0], z - at[1]];
+    const [u, out] = [px * ux + pz * uz, px * -uz + pz * ux];
+    if (u > -0.6 && u < length + 0.6 && out < 0.9 && out > -20) return true;
+    return this.volumes.visible && this.#sector.buildings.some((b) => near(b.outline, x, z) && contains(b.outline, x, z));
+  };
+}
+
+const COLOR = new Color();
+const near = (outline: readonly Point2[], x: number, z: number): boolean => Math.abs(outline[0]![0] - x) < 260 && Math.abs(outline[0]![1] - z) < 260;
+const materialName = (o: Mesh): string => (o.material as MeshStandardMaterial).name;

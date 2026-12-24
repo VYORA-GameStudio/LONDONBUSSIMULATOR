@@ -14,7 +14,7 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["node", "@webgpu/types"]
+    "types": ["node", "@webgpu/types", "vite/client"]
   },
   "include": ["packages", "apps", "pipeline"]
 }

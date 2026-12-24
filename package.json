@@ -14,15 +14,22 @@
     "bench:dev": "vite apps/bench",
     "bench:build": "vite build apps/bench",
     "bench:smoke": "node apps/bench/smoke.mjs",
-    "check": "npm run typecheck && npm test && npm run validate && npm run bench:build"
+    "demo:dev": "vite apps/muestra",
+    "demo:build": "vite build apps/muestra",
+    "demo:smoke": "node apps/muestra/smoke.mjs",
+    "check": "npm run typecheck && npm test && npm run validate && npm run bench:build && npm run demo:build"
   },
   "dependencies": {
     "three": "0.188.0"
   },
   "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
     "@types/node": "22.20.7",
     "@types/three": "0.188.0",
     "@webgpu/types": "0.1.74",
+    "meshoptimizer": "1.3.0",
     "rolldown": "1.6.0",
     "typescript": "7.1.2",
     "vite": "8.4.6",
