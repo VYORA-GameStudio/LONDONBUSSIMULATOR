@@ -1,0 +1,34 @@
+{
+  "name": "london-bus-simulator",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Simulador de autobuses de Londres con Three.js",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"packages/**/*.test.ts\" \"pipeline/**/*.test.ts\"",
+    "validate": "node pipeline/validate/cli.ts",
+    "bench:dev": "vite apps/bench",
+    "bench:build": "vite build apps/bench",
+    "bench:smoke": "node apps/bench/smoke.mjs",
+    "check": "npm run typecheck && npm test && npm run validate && npm run bench:build"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/three": "0.188.0",
+    "@webgpu/types": "0.1.74",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vite-plugin-singlefile": "2.3.4"
+  },
+  "imports": {
+    "#core": "./packages/core/src/index.ts",
+    "#config": "./packages/config/src/index.ts"
+  }
+}

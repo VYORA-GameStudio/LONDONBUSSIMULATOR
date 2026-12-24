@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medidor gráfico — London Bus Simulator</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#14171c;color:#e8eaed;font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:32px 20px}
+h1{font-size:26px;margin:0 0 4px}p{color:#b4bac3;margin:8px 0}
+button{font:inherit;font-weight:600;padding:12px 18px;margin:12px 8px 12px 0;border:0;border-radius:8px;background:#c8202c;color:#fff;cursor:pointer}
+button.alt{background:#343b46}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #fff}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px}
+pre{background:#0c0e11;padding:14px;border-radius:8px;white-space:pre-wrap;user-select:all}
+</style>
+</head>
+<body>
+<main>
+<h1>Medidor gráfico</h1>
+<p>Dibuja una escena artificial, no el juego. Cierra otros programas y deja esta ventana visible hasta que termine. Nada sale de tu ordenador: solo se comparte lo que tú copies.</p>
+<button id="run">1. Medir (unos 2 minutos)</button>
+<button id="long" class="alt">2. Prueba de 10 minutos</button>
+<button id="copy" class="alt" disabled>Copiar resultado</button>
+<p id="status" role="status">Listo.</p>
+<div id="view"></div>
+<pre id="out" hidden></pre>
+</main>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

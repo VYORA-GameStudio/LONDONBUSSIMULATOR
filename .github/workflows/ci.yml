@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Medidor en Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          npm run bench:smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medidor-grafico
+          path: apps/bench/dist/index.html
+          retention-days: 30

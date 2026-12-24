@@ -1,0 +1,9 @@
+{
+  "title": "Paradas de autobús de las líneas 17, 24, 29 y 139",
+  "author": "Transport for London",
+  "source": "https://api.tfl.gov.uk",
+  "license": "LicenseRef-TfL-Open-Data",
+  "checkedOn": "2026-12-24",
+  "attribution": "Powered by TfL Open Data. Contains OS data © Crown copyright and database rights",
+  "notes": "Condiciones conocidas por un resumen; falta leer la página completa antes de publicar el juego."
+}
