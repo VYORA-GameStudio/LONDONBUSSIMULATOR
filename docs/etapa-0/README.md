@@ -33,7 +33,8 @@ Uso: abrir el HTML en Chrome o Edge, pulsar «1. Medir», después «2. Prueba d
 Límites conocidos:
 - La escena es más simple que el juego: un resultado justo significa que el juego no cabrá.
 - Los tiempos obtenidos en este servidor, sin GPU, no dicen nada del rendimiento real y no se usan.
-- En el navegador sin GPU, WebGPU no llegó a mostrarse en pantalla, aunque sí dibujó correctamente en memoria. Hay que confirmarlo en el PC.
+- En Chromium sin GPU, WebGPU dibuja en memoria pero falla al mostrar en pantalla, incluso sin Three.js. La prueba larga con WebGPU solo puede comprobarse en el PC; si falla, el medidor avisa y la repite con WebGL.
+- La versión 1 contaba fotogramas enviados y no terminados en la prueba larga de WebGPU. **Sus resultados no valen**; usar la versión 2.
 - El navegador no revela la VRAM y puede redondear la RAM. Para eso está `tools/audit/audit-pc.ps1`.
 
 ## Alturas con LiDAR

@@ -11,6 +11,11 @@ export interface Engine {
   onscreen(scene: Scene, camera: Camera): void;
   /** Espera a que la GPU termine lo enviado. */
   finish(): Promise<void>;
+  /**
+   * Fin del último fotograma en pantalla. WebGPU no frena por sí solo el envío: sin esperar,
+   * se contarían fotogramas encolados que aún no se han dibujado.
+   */
+  presented(): Promise<void>;
   counts(): { calls: number; triangles: number };
   dispose(): void;
 }
@@ -33,6 +38,8 @@ function webgl(width: number, height: number): Engine {
     onscreen: (scene, camera) => renderer.render(scene, camera),
     // Leer un píxel obliga a terminar; es lo único fiable en WebGL.
     finish: async () => void renderer.readRenderTargetPixels(target, 0, 0, 1, 1, pixel),
+    // En WebGL el navegador ya limita los fotogramas pendientes.
+    presented: () => Promise.resolve(),
     counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
     dispose() {
       target.dispose();
@@ -69,6 +76,7 @@ async function webgpu(width: number, height: number): Promise<Engine | null> {
     },
     onscreen: (scene, camera) => void renderer.render(scene, camera),
     finish: () => device.queue.onSubmittedWorkDone().then(() => undefined),
+    presented: () => device.queue.onSubmittedWorkDone().then(() => undefined),
     counts: () => ({ calls: renderer.info.render.drawCalls, triangles: renderer.info.render.triangles }),
     dispose() {
       target.dispose();
