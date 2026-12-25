@@ -18,6 +18,7 @@
     "demo:build": "vite build apps/muestra",
     "demo:web": "vite build apps/muestra --mode web",
     "demo:smoke": "node apps/muestra/smoke.mjs",
+    "demo:smoke:movil": "node apps/muestra/smoke-movil.mjs",
     "check": "npm run typecheck && npm test && npm run validate && npm run bench:build && npm run demo:build && npm run demo:web"
   },
   "dependencies": {

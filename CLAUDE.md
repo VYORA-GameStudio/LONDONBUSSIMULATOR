@@ -7,6 +7,7 @@ Simulador con Three.js y Blender. Plan en `docs/preproduction/`; estado en `docs
 - No inventar datos reales. No integrar activos sin ficha `<activo>.license.json`.
 - El repositorio es público: ni datos personales ni modelos sin permiso de redistribución.
 - Ramas y propuestas de cambio; nunca integración automática. El usuario aprueba.
+- PC y móvil. En el móvil, solo calidad media y a pantalla completa en horizontal; la interfaz se diseña primero para él.
 - Una etapa no se cierra sin prueba en el PC del usuario.
 - Documentación y mensajes en español.
 
@@ -14,6 +15,7 @@ Simulador con Three.js y Blender. Plan en `docs/preproduction/`; estado en `docs
 - `npm run check`: tipos, pruebas, validación y compilación del medidor.
 - `npm run bench:smoke`: prueba del medidor en Chromium (necesita Playwright).
 - `npm run demo:dev` y `npm run demo:smoke`: muestra visual de la Etapa 1A (`apps/muestra`).
+- `npm run demo:smoke:movil`: prueba táctil en un móvil emulado, tras `npm run demo:web`.
 - `pipeline/geo/sector.py`: genera el sector; los ajustes a mano van en `parliament_street.json`.
 - `pipeline/blender/build_city.sh <python> <blender> [treasury|tower|east|foreign_office|cabinet_office|defence|banqueting_house|horse_guards|monuments|facade|street|all]`: reconstruye los activos de ciudad.
 - `python pipeline/geo/test/test_geo.py`: pruebas de los datos, sin red.

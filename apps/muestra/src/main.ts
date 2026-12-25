@@ -1,10 +1,11 @@
-import { DirectionalLight, FogExp2, PerspectiveCamera, Raycaster, Scene, Vector3 } from 'three';
+import { DefaultLoadingManager, DirectionalLight, FogExp2, PerspectiveCamera, Raycaster, Scene, Vector3 } from 'three';
 import type { DataTexture } from 'three';
-import { QUALITY, type QualityName } from '#config';
+import { QUALITY, allowedQuality, isMobile, nextScale } from '#config';
 import { parseSector } from '#core';
 import raw from '../../../assets-src/sectors/parliament-street.json';
 import { BusModel } from './bus.ts';
 import { type EngineName, createEngine } from './engine.ts';
+import { MobileUi } from './mobile.ts';
 import { MOODS, type Mood, createSky } from './sky.ts';
 import { GuidedBus } from './vehicles.ts';
 import { VIEWS } from './views.ts';
@@ -13,19 +14,36 @@ import { World } from './world.ts';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const params = new URLSearchParams(location.hash.slice(1));
-const quality = (params.get('calidad') ?? 'medium') as QualityName;
-const preset = QUALITY[quality] ?? QUALITY.medium;
+const mobile = isMobile({ coarse: matchMedia('(pointer: coarse)').matches, hover: matchMedia('(hover: hover)').matches, forced: params.get('movil') });
+const quality = allowedQuality(mobile, params.get('calidad'));
+const preset = QUALITY[quality];
 /** Alrededor de la cámara; más lejos se usa la versión sin talla menuda. */
-const DETAIL = { low: 45, medium: 80, high: 140 }[quality] ?? 80;
-const SHADOW = { low: 45, medium: 60, high: 75 }[quality] ?? 60;
+const DETAIL = { low: 45, medium: 80, high: 140 }[quality];
+const SHADOW = { low: 45, medium: 60, high: 75 }[quality];
 
 function setHash(key: string, value: string): void {
   params.set(key, value);
   history.replaceState(null, '', `#${params}`);
 }
 
+function fail(reason: string): void {
+  $('gate').hidden = true;
+  $('load').hidden = false;
+  $('load').textContent = `No se puede continuar: ${reason}`;
+}
+
+/** Instalable en el móvil; solo por HTTP, porque un fichero suelto no puede leer su manifiesto. */
+function installable(): void {
+  if (!location.protocol.startsWith('http')) return;
+  for (const [rel, href] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icono-192.png']] as const) document.head.append(Object.assign(document.createElement('link'), { rel, href }));
+}
+
 async function main(): Promise<void> {
-  const engine = await createEngine((params.get('motor') ?? 'WebGL') as EngineName);
+  document.body.classList.add(mobile ? 'tactil' : 'raton');
+  installable();
+  DefaultLoadingManager.onProgress = (_, done, total) => ($('load').textContent = `Cargando Londres… ${done} de ${total}`);
+  const engine = await createEngine((mobile ? 'WebGL' : (params.get('motor') ?? 'WebGL')) as EngineName);
+  engine.canvas.addEventListener('webglcontextlost', () => fail('el dispositivo se ha quedado sin memoria gráfica. Recarga la página.'));
   document.body.prepend(engine.canvas);
   const scene = new Scene();
   const camera = new PerspectiveCamera(55, 1, 0.1, 1500);
@@ -70,10 +88,12 @@ async function main(): Promise<void> {
   const buses = fleet.map((b) => b.guide);
 
   let follow = false;
+  let current = 0;
   const goTo = (i: number): void => {
     const v = VIEWS[i];
     if (!v) return;
     follow = false;
+    current = i;
     const y = v.y ?? world.terrain.height(v.x, v.z) + 1.65;
     const [dx, dy, dz] = [v.to[0] - v.x, v.to[1] - y, v.to[2] - v.z];
     walker.place(v.x, v.y, v.z, Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz)), v.fov);
@@ -100,6 +120,7 @@ async function main(): Promise<void> {
   }
   addEventListener('keydown', (e) => {
     if (/^Digit\d$/.test(e.code)) goTo((Number(e.code.slice(5)) + 9) % 10);
+    if (mobile) return; // en el móvil mandan los botones
     if (e.code === 'KeyV') walker.flying = !walker.flying;
     if (e.code === 'KeyB') follow = !follow;
     if (e.code === 'KeyH') document.body.classList.toggle('clean');
@@ -107,8 +128,10 @@ async function main(): Promise<void> {
   const p = Object.entries(sector.provenance).reduce((sum, [, c]) => sum + (c['real'] ?? 0), 0);
   $('note').textContent = `Modelado: los frentes de Parliament Street y de la Cabinet Office, el Ministerio de Defensa, Banqueting House, Horse Guards, seis monumentos, Elizabeth Tower, autobús y calle. Las casas corrientes (${sector.buildings.filter((b) => !b.pending).length}) comparten una misma fachada con distinto tono: planta real, aspecto no. Los volúmenes lisos son monumentos pendientes. La composición de varias casas de la acera este es estimada, y el letrero del pub, ficticio. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Autobuses guiados por el carril, sin física; interior provisional.`;
 
+  const ui = mobile ? new MobileUi(walker, { view: (step) => goTo((current + step + VIEWS.length) % VIEWS.length), follow: () => (follow = !follow) }) : null;
+  let scale = 1;
   const resize = (): void => {
-    engine.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, 2) * preset.renderScale);
+    engine.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, 2) * preset.renderScale * scale);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
   };
@@ -143,19 +166,29 @@ async function main(): Promise<void> {
   let clock = 0;
   let frames = 0;
   let since = last;
+  let drawn = 0;
   const frame = (now: number): void => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    requestAnimationFrame(frame);
+    if (ui && !ui.playing) return void ([frames, since] = [0, now]); // en vertical o en la entrada no gasta batería
     clock += dt;
     place(clock, dt);
+    if (ui) {
+      engine.shadows?.(drawn++ % 2 === 0);
+      ui.sync(follow ? 'Siguiendo al autobús' : VIEWS[current]!.name, follow);
+    }
     engine.render(scene, camera);
     frames++;
-    if (now - since > 500) {
+    if (ui && now - since > 1500) {
+      const next = nextScale(scale, (frames * 1000) / (now - since));
+      if (next !== scale) (scale = next), resize();
+    }
+    if (now - since > (ui ? 1500 : 500)) {
       const { calls, triangles } = engine.counts();
       $('stats').textContent = `${((frames * 1000) / (now - since)).toFixed(0)} FPS  ${engine.name}\n${calls} llamadas\n${(triangles / 1e6).toFixed(2)} M triángulos`;
       [frames, since] = [0, now];
     }
-    requestAnimationFrame(frame);
   };
   for (const id of ['top', 'info', 'stats']) $(id).hidden = false;
   $('load').hidden = true;
@@ -188,6 +221,7 @@ async function main(): Promise<void> {
         const [hit] = new Raycaster(w, new Vector3(0, -1, 0), 0, 3).intersectObjects(world.road);
         return hit ? hit.distance - 0.475 : NaN;
       })),
+      device: () => ({ mobile, quality, scale, playing: ui?.playing ?? true, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: walker.yaw, fov: camera.fov, follow }),
       pixels: (w: number, h: number) => engine.pixels?.(scene, camera, w, h),
       buses: () => buses.map((b) => [b.object.position.x, b.object.position.z, b.speed, b.doors]),
     },
@@ -196,7 +230,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  $('load').hidden = false;
-  $('load').textContent = `No se ha podido iniciar: ${error instanceof Error ? error.message : String(error)}`;
+  fail(error instanceof Error ? error.message : String(error));
   console.error(error);
 });
