@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { Path, SECTOR_FORMAT, Terrain, contains, parseSector } from '#core';
+
+const raw = JSON.parse(readFileSync(new URL('../../../assets-src/sectors/parliament-street.json', import.meta.url), 'utf8')) as Record<string, unknown>;
+const sector = parseSector(raw);
+const terrain = new Terrain(sector);
+
+test('un sector con otro formato, sin vía o con carriles rotos se rechaza', () => {
+  assert.throws(() => parseSector({ ...raw, format: SECTOR_FORMAT + 1 }), /formato/);
+  assert.throws(() => parseSector({ ...raw, lanes: [] }), /lanes/);
+  assert.throws(() => parseSector({ ...raw, lanes: [{ ...sector.lanes[0], left: 'X9' }] }), /X9/);
+  assert.throws(() => parseSector({ ...raw, ground: { ...sector.ground, heights: [1] } }), /terreno/);
+  assert.throws(() => parseSector(null), /objeto/);
+});
+
+test('se circula por la izquierda', () => {
+  const axisX = (z: number): number => new Path(sector.axis).at(new Path(sector.axis).crossingZ(z)!)[0];
+  for (const lane of sector.lanes) {
+    const path = new Path(lane.points);
+    const s = path.crossingZ(200)!;
+    const [x] = path.at(s);
+    const north = path.at(s + 1)[1] < path.at(s)[1];
+    assert.equal(x < axisX(200), north, `carril ${lane.id}`); // hacia el norte, la izquierda es el oeste
+  }
+});
+
+test('el autobús cabe en sus carriles sin pisar ninguna acera ni isleta', () => {
+  const half = 2.52 / 2;
+  for (const id of ['N0', 'S0']) {
+    const path = new Path(sector.lanes.find((l) => l.id === id)!.points);
+    for (let s = 2.621; s < path.length - 8.7; s += 0.5) {
+      const rear = path.at(s);
+      const front = path.at(s + 6);
+      const [ux, uz] = [(front[0] - rear[0]) / 6, (front[1] - rear[1]) / 6];
+      for (let along = -2.621; along <= 8.611; along += 0.7) {
+        for (const side of [-half, half]) {
+          const [x, z] = [rear[0] + ux * along - uz * side, rear[1] + uz * along + ux * side];
+          assert.ok(!terrain.onPavement(x, z), `${id}: invade la acera en (${x.toFixed(1)}, ${z.toFixed(1)})`);
+        }
+      }
+    }
+  }
+});
+
+test('el suelo no tiene escalones de más de 2 cm fuera de los bordillos', () => {
+  for (let x = 140; x < 180; x += 1.3) {
+    for (let z = 70; z < 330; z += 3.7) {
+      if (terrain.kerbDistance(x, z) < 0.3) continue;
+      const step = Math.abs(terrain.height(x + 0.1, z) - terrain.height(x, z));
+      assert.ok(step < 0.02, `escalón de ${step.toFixed(3)} m en (${x}, ${z})`);
+    }
+  }
+});
+
+test('Path y contains', () => {
+  const path = new Path([[0, 0], [3, 4], [3, 10]]);
+  assert.equal(path.length, 11);
+  assert.deepEqual(path.at(5), [3, 4]);
+  assert.deepEqual(path.at(99), [3, 10]);
+  assert.equal(path.crossingZ(7), 8);
+  assert.equal(path.crossingZ(50), null);
+  assert.ok(contains([[0, 0], [2, 0], [2, 2], [0, 2]], 1, 1));
+  assert.ok(!contains([[0, 0], [2, 0], [2, 2], [0, 2]], 3, 1));
+});

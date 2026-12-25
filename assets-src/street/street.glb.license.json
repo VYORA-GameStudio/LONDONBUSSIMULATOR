@@ -1,0 +1,8 @@
+{
+  "title": "Parliament Street",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-24",
+  "notes": "Modelado y texturas propios. Trazado derivado de Overture/OpenStreetMap (© colaboradores de OpenStreetMap, ODbL) y rasante de LiDAR de la Environment Agency (OGL v3)."
+}

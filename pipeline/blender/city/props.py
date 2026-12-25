@@ -1,0 +1,110 @@
+"""Mobiliario urbano propio: farola, semáforo, bolardo, muro de seguridad, valla y poste de parada (sin marcas)."""
+import math
+
+import parts as p
+from mesh import Mesh
+from parts import STONE
+
+BLACK, GOLD, GREY, LENS, LAMP, RED = "negro", "dorado", "gris", "lente", "cristal_farola", "rojo_senal"
+
+
+def lamp():
+    """Farola de fundición con farol acristalado, 8,2 m."""
+    m = Mesh()
+    m.lathe([(.3, 0), (.3, .12), (.25, .16), (.24, .5), (.27, .56), (.22, .62), (.19, .7), (.18, 1.3), (.21, 1.36), (.21, 1.42), (.13, 1.5), (.1, 1.7)], (0, 0), BLACK, 16)
+    m.lathe([(.1, 1.7), (.115, 1.74), (.115, 1.8), (.085, 1.86), (.075, 4.2), (.095, 4.24), (.095, 4.32), (.07, 4.38), (.055, 6.7)], (0, 0), BLACK, 14)
+    m.lathe([(.118, 1.74), (.13, 1.77), (.118, 1.8)], (0, 0), GOLD, 14)
+    m.lathe([(.055, 6.7), (.12, 6.76), (.12, 6.82), (.06, 6.9), (.07, 7.02), (.17, 7.12), (.19, 7.16)], (0, 0), GOLD, 14)
+    m.lathe([(.19, 7.16), (.31, 7.85)], (0, 0), LAMP, 8, flat=True)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        c, s = math.cos(a), math.sin(a)
+        m.tube([(.195 * c, .195 * s, 7.15), (.32 * c, .32 * s, 7.86)], .013, BLACK, 4)
+        m.tube([(.35 * c, .35 * s, 7.88), (.35 * c, .35 * s, 8.0)], .018, GOLD, 4)
+    m.lathe([(.32, 7.84), (.37, 7.88), (.36, 7.93), (.24, 8.06), (.13, 8.16), (.15, 8.2), (.07, 8.27), (.04, 8.36), (.055, 8.42), (.005, 8.52)], (0, 0), BLACK, 16)
+    m.tube([(-.42, 0, 6.45), (.42, 0, 6.45)], .022, BLACK, 6)
+    for s in (-1, 1):
+        p_ = [(s * .06, 0, 6.05), (s * .2, 0, 6.12), (s * .3, 0, 6.28), (s * .4, 0, 6.42)]
+        m.tube(p_, .016, BLACK, 5)
+        m.lathe([(.005, 6.41), (.035, 6.45), (.005, 6.49)], (s * .43, 0), GOLD, 8)
+    return m
+
+
+def signal():
+    """Semáforo británico de tres luces y silueta peatonal; mira hacia -Y."""
+    m = Mesh()
+    m.lathe([(.075, 0), (.075, .02), (.057, .03), (.057, 3.55), (.03, 3.6), (.002, 3.62)], (0, 0), BLACK, 14)
+    m.lathe([(.0585, 1.65), (.0585, 1.8)], (0, 0), "blanco", 14)
+    y = -.12
+    # pantalla con borde blanco, caja, viseras y lentes
+    m.box(-.29, .29, y - .012, y, 2.22, 3.5, BLACK)
+    for a, b, c, d in ((-.29, .29, 3.455, 3.5), (-.29, .29, 2.22, 2.265), (-.29, -.245, 2.265, 3.455), (.245, .29, 2.265, 3.455)):
+        m.box(a, b, y - .018, y - .012, c, d, "blanco", "b")
+    m.box(-.15, .15, y - .16, y + .07, 2.36, 3.36, BLACK)
+    for z in (3.18, 2.86, 2.54):
+        ring = [(.108 * math.cos(2 * math.pi * k / 18), .108 * math.sin(2 * math.pi * k / 18)) for k in range(18)]
+        m.face([(a, y - .165, z + b) for a, b in ring], LENS)
+        rows = []
+        for depth in (0.0, 1.0):  # visera: tubo con el vientre recortado
+            rows.append([(.122 * math.cos(q), y - .16 - depth * (.06 + .15 * max(0, .35 + .65 * math.sin(q))), z + .122 * math.sin(q)) for q in (2 * math.pi * k / 18 for k in range(18))])
+        m.grid(rows, BLACK, close=True)
+        m.grid([[(x * .97, yy, z + (zz - z) * .97) for x, yy, zz in r] for r in rows], BLACK, close=True, flip=True)
+    for z in (2.42, 3.3):
+        m.box(-.03, .03, y, .06, z - .03, z + .03, BLACK)
+    # pulsador para peatones
+    m.box(-.075, .075, -.15, -.05, .95, 1.22, GREY)
+    m.box(-.055, .055, -.158, -.15, 1.11, 1.2, BLACK, "b")
+    m.box(-.022, .022, -.17, -.15, 1.0, 1.045, "boton", "b")
+    return m
+
+
+def bollard():
+    m = Mesh()
+    m.lathe([(.14, 0), (.14, .06), (.115, .1), (.105, .16), (.1, .62), (.125, .65), (.125, .7), (.1, .73), (.095, .82), (.13, .86), (.135, .9), (.115, .97), (.06, 1.02), (.002, 1.035)], (0, 0), BLACK, 14)
+    m.lathe([(.127, .66), (.127, .69)], (0, 0), "blanco", 14)
+    return m
+
+
+def wall_module(length):
+    """Muro bajo de seguridad en piedra con balaustres, como el de la acera real (diseño estimado)."""
+    m, h, n = Mesh(), 1.05, max(1, round(length / .3))
+    line = [(0, .2), (0, -.2), (length, -.2), (length, .2), (0, .2)]
+    m.sweep([(.05, -.3), (.05, .22), (0, .27), (0, .3), (-.2, .3)], line[:-1], STONE, closed=True)
+    for i in range(n):
+        p.baluster(m, length * (i + .5) / n, 0, .3, h - .22, 8)
+    m.sweep([(-.2, h - .22), (0, h - .22), (.05, h - .17), (.05, h - .05), (0, h), (-.2, h + .02)], line[:-1], STONE, closed=True)
+    for x in (.18, length - .18):
+        m.box(x - .18, x + .18, -.16, .16, .3, h - .22, STONE, "td")
+    return m
+
+
+def fence_module(length):
+    """Valla peatonal negra de barrotes, 1 m."""
+    m = Mesh()
+    m.box(-.025, .025, -.025, .025, 0, 1.05, BLACK, "d")
+    for z in (.12, .98):
+        m.box(.025, length - .025, -.018, .018, z - .018, z + .018, BLACK, "lr")
+    n = max(1, round(length / .12))
+    for i in range(1, n):
+        x = length * i / n
+        m.box(x - .006, x + .006, -.006, .006, .13, .97, BLACK, "td")
+    return m
+
+
+def bus_stop():
+    """Poste de parada con bandera ficticia: ni roundel ni nombres de operador."""
+    m = Mesh()
+    m.lathe([(.06, 0), (.045, .03), (.045, 3.3), (.03, 3.34), (.002, 3.35)], (0, 0), GREY, 12)
+    m.box(.06, .62, -.02, .02, 2.72, 3.22, RED)
+    m.box(.06, .62, -.022, .022, 2.5, 2.7, "blanco")
+    m.box(.12, .56, -.024, .024, 2.93, 3.01, "blanco")
+    m.box(-.2, .2, -.075, -.045, 1.15, 1.85, GREY)
+    m.box(-.17, .17, -.08, -.075, 1.19, 1.81, "blanco", "b")
+    return m
+
+
+def litter_bin():
+    m = Mesh()
+    m.lathe([(.27, 0), (.27, .08), (.25, .1), (.25, .85), (.28, .88), (.28, .95), (.2, .97), (.2, .8)], (0, 0), BLACK, 18)
+    m.lathe([(.252, .7), (.252, .74)], (0, 0), GOLD, 18)
+    return m

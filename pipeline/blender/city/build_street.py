@@ -1,0 +1,233 @@
+"""Monta la calle del sector y exporta .blend y GLB.
+
+Uso: blender -b --factory-startup --python-exit-code 1 -P build_street.py -- <sector.json> <texturas> <salida>
+"""
+import math
+import os
+import random
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Matrix
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import props  # noqa: E402
+import street  # noqa: E402
+import tree  # noqa: E402
+from materials import GROUND, STONES, materials  # noqa: E402
+from mesh import Mesh, place  # noqa: E402
+
+WHITE, YELLOW, RED = "pintura_blanca", "pintura_amarilla", "pintura_roja"
+
+
+def markings(s):
+    m = Mesh()
+    paint = street.Paint(s, m)
+    lanes = {lane["id"]: [(x, street.NORTH - z) for x, z in lane["points"]] for lane in s.data["lanes"]}
+    crossings = [(y, x) for y, x in s.crossings]
+    gaps = [(y - 6.2, y + 6.2) for y, _ in crossings] + [(655, 713), (781, 802), (903, 921)]
+    axis = [(x, street.NORTH - z) for x, z in s.data["axis"]]
+    zigzag = [(y - 18, y + 18) for y, _ in crossings[2:]]
+    paint.dashed(axis, .12, 4, 2, WHITE, gaps + zigzag)
+    for y, _ in crossings[2:]:
+        zig(paint, axis, y, WHITE)
+    for name in ("N0", "N1", "S0", "S1"):
+        points = lanes[name]
+        side = -1.55  # borde derecho del carril en el sentido de la marcha
+        line = street.offset(street.resample(points, 1), side)
+        if name == "N0":
+            paint.dashed(line, .25, 1000, 0, WHITE, gaps + [(740, 772), (921, 1080), (560, 712)])
+        else:
+            paint.dashed(line, .1, 2, 4, WHITE, [(y - 6.2, y + 6.2) for y, _ in crossings] + [(560, 690), (782, 801)])
+    # pasos: tacos blancos a ambos lados y línea de detención
+    for n, (y, (x0, x1)) in enumerate(crossings):
+        middle = np.interp(y, [p[1] for p in axis], [p[0] for p in axis]) if n > 1 else None
+        for dy in (-1.6, 1.6):
+            x = x0 + .3
+            while x < x1 - .3:
+                paint.quad([(x, y + dy - .05), (x + .1, y + dy - .05), (x + .1, y + dy + .05), (x, y + dy + .05)], WHITE)
+                x += .42
+        north = (x0 + .4, x1 - .3 if n == 0 else middle - .15 if middle else None)
+        south = (x0 + .4 if n == 1 else middle + .15 if middle else None, x1 - .4)
+        if north[1]:
+            paint.ribbon(street.resample([(north[0], y - 3.1), (north[1], y - 3.1)], 1), .2, WHITE)
+        if south[0]:
+            paint.ribbon(street.resample([(south[0], y + 3.1), (south[1], y + 3.1)], 1), .2, WHITE)
+    # doble línea amarilla junto a los bordillos de la avenida
+    for kerb, _ in s.blocks:
+        run = [p for p in kerb if 100 < p[0] < 215 and 676 < p[1] < 1079]
+        if len(run) < 4:
+            continue
+        probe = np.array([street.offset(run, .5)[len(run) // 2]])
+        side = -1 if any(street.inside(k + r, probe)[0] for k, r in s.blocks) else 1
+        for d in (.22, .37):
+            paint.dashed(street.offset(run, side * d), .075, 1000, 0, YELLOW, [(y - 5, y + 5) for y, _ in crossings] + [(748, 776), (822, 850)])
+    # dársenas pintadas y rótulos de calzada
+    for lane, a, b, heading in (("N0", 749, 775, 1), ("S0", 823, 849, -1)):
+        near, far = street.offset(lanes[lane], 1.5), street.offset(lanes[lane], -1.45)
+        cut = lambda line: [p for p in street.resample(line, .5) if a <= p[1] <= b]  # noqa: E731
+        paint.dashed(cut(far), .1, .6, .6, YELLOW)
+        paint.dashed(cut(near), .1, .6, .6, YELLOW)
+        for end in (0, -1):
+            paint.ribbon(street.resample([cut(near)[end], cut(far)[end]][::1 if (end == 0) == (heading > 0) else -1], 1), .2, YELLOW)
+        x = np.interp((a + b) / 2, *zip(*sorted((p[1], p[0]) for p in street.resample(lanes[lane], .5))))
+        paint.text("BUS STOP", x, (a + b) / 2, heading, 2.6, 2.75, YELLOW)
+    for y in (722, 868):
+        x = np.interp(y, *zip(*sorted((p[1], p[0]) for p in street.resample(lanes["N0"], .5))))
+        paint.text("BUS", x, y, 1, 2.6, 1.9, WHITE)
+        paint.text("LANE", x, y + 4.4, 1, 2.6, 2.2, WHITE)
+    # losa táctil en los rebajes
+    for y, (x0, x1) in crossings:
+        for x, sign in ((x0, -1), (x1, 1)):
+            a, b = x + sign * .34, x + sign * 1.54
+            if (abs(x - 151.7) < .1 or abs(x - 155.8) < .1):
+                continue
+            for i in range(4):
+                for j in range(3):
+                    u, v = sorted((a + (b - a) * j / 3, a + (b - a) * (j + 1) / 3))
+                    w, z = y - 1.2 + .6 * i, y - .6 + .6 * i
+                    paint.quad([(u, w), (v, w), (v, z), (u, z)], "tactil", .006, s.pavement)
+    return m
+
+
+def zig(paint, axis, y, mat):
+    """Zigzag de aproximación al paso, a ambos lados."""
+    for sign in (-1, 1):
+        line, lo, hi = [], *sorted((y + sign * 6, y + sign * 18))
+        run = [p for p in street.resample(axis, .5) if lo <= p[1] <= hi]
+        for i in range(0, len(run) - 4, 4):
+            a, b = run[i], run[i + 4]
+            k = .14 if (i // 4) % 2 else -.14
+            line += [(a[0] + k, a[1]), (b[0] + k, b[1] - .4)]
+        paint.ribbon(line, .1, mat)
+
+
+def along(line, step):
+    """Puntos y rumbos repartidos por igual en una línea."""
+    total = sum(math.dist(a, b) for a, b in zip(line, line[1:]))
+    n = max(1, round(total / step))
+    fine = street.resample(line, .1)
+    return [(fine[round(i * (len(fine) - 1) / n)], fine[min(len(fine) - 1, round((i + 1) * (len(fine) - 1) / n))]) for i in range(n)], fine
+
+
+def furnish(s, mats, col):
+    shared, count = {}, {}
+
+    def put(name, build, x, y, angle=0.0, scale=(1, 1, 1), z=None):
+        if name not in shared:
+            shared[name] = build().data(name, mats)
+            shared[name].color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
+        h = s.pavement([(x, y)])[0] if z is None else z
+        place(f"{name}_{count.setdefault(name, 0)}", shared[name], col, Matrix.Translation((x, y, h)) @ Matrix.Rotation(angle, 4, "Z") @ Matrix.Diagonal((*scale, 1)))
+        count[name] += 1
+    for b in s.data["barriers"]:
+        line = [(x, street.NORTH - z) for x, z in b["line"]]
+        if b["kind"] == "bolardos":
+            pairs, fine = along(line, 1.5)
+            for a, _ in pairs:
+                put("bolardo", props.bollard, *a)
+            put("bolardo", props.bollard, *fine[-1])
+        else:
+            for a, c in along(line, 2.4)[0]:
+                put("muro", lambda: props.wall_module(2.4), *a, math.atan2(c[1] - a[1], c[0] - a[0]), (math.dist(a, c) / 2.4, 1, 1), min(s.pavement([a])[0], s.pavement([c])[0]))
+    for isle, data in zip(s.islands, s.data["islands"]):
+        if data["fence"]:
+            inner = street.offset(isle, .42 * (1 if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(isle, isle[1:] + isle[:1])) > 0 else -1), True)
+            for a, c in along(inner + inner[:1], 2.0)[0]:
+                if not any(abs((a[1] + c[1]) / 2 - y) < 2.4 for y, _ in s.crossings):
+                    put("valla", lambda: props.fence_module(2.0), *a, math.atan2(c[1] - a[1], c[0] - a[0]), (math.dist(a, c) / 2, 1, 1))
+    for q in s.data["signals"]:
+        put("semaforo", props.signal, q["at"][0], street.NORTH - q["at"][1], 0 if q["faces"] == "S" else math.pi)
+    lamps = [p["at"] for p in s.data["props"] if p["kind"] == "farola" and 120 < p["at"][0] < 200]
+    lamps = [q for i, q in enumerate(lamps) if all(math.dist(q, r) > 3 for r in lamps[:i])]
+    for x, z in lamps:
+        put("farola", props.lamp, x, street.NORTH - z, math.pi / 2)
+    for y in (712, 752, 782, 822, 852, 882, 925, 960, 990):  # acera oeste sin farolas en los datos: ritmo estimado
+        kerb = min((p for k, _ in s.blocks for p in k if 135 < p[0] < 153), key=lambda p: abs(p[1] - y))
+        put("farola", props.lamp, kerb[0] - .75, y, math.pi / 2)
+    for q in s.data["props"]:
+        x, y = q["at"][0], street.NORTH - q["at"][1]
+        if q["kind"] == "parada" and 140 < x < 180:
+            put("parada", props.bus_stop, x, y, math.pi if x < 160 else 0)
+            put("papelera", props.litter_bin, x + (-.4 if x < 160 else .4), y + 3.2)
+    variants = []
+    leaf = foliage(mats)
+    for seed in (4, 9, 21):
+        wood, leaves, middle = tree.tree(seed)
+        a = wood.data(f"tronco_{seed}", {"corteza": mats["corteza"]})
+        a.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
+        variants.append((a, tree.leaf_mesh(leaves, middle, leaf)))
+    rng = random.Random(3)
+    for i, q in enumerate([p for p in s.data["props"] if p["kind"] == "arbol" and p["at"][0] > 118]):
+        x, y, k = q["at"][0], street.NORTH - q["at"][1], rng.uniform(.8, 1.1)
+        where = Matrix.Translation((x, y, s.pavement([(x, y)])[0])) @ Matrix.Rotation(rng.uniform(0, 6.28), 4, "Z") @ Matrix.Scale(k, 4)
+        for mesh in variants[i % 3]:
+            place(f"arbol_{i}_{mesh.name[:4]}", mesh, col, where)
+    print("MOBILIARIO", count, "arboles", i + 1)
+
+
+def foliage(mats):
+    mat = bpy.data.materials.new("follaje")
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    shader, image = nodes["Principled BSDF"], nodes.new("ShaderNodeTexImage")
+    image.image = bpy.data.images.load(os.path.join(TEXTURES, "follaje.png"))
+    links.new(image.outputs[0], shader.inputs["Base Color"])
+    cut = nodes.new("ShaderNodeMath")
+    cut.operation, cut.inputs[1].default_value = "GREATER_THAN", .45
+    links.new(image.outputs[1], cut.inputs[0])
+    links.new(cut.outputs[0], shader.inputs["Alpha"])
+    shader.inputs["Roughness"].default_value = .7
+    mats["follaje"] = mat
+    bark = bpy.data.materials.new("corteza")
+    bark.use_nodes = True
+    bark.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.17, .15, .11, 1)
+    bark.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .9
+    mats["corteza"] = bark
+    return mat
+
+
+def tint(mesh, s):
+    """Color por vértice de la calzada y la acera: cuneta sucia y rodadas."""
+    xy = np.array([v.co[:2] for v in mesh.vertices])
+    d = s.edge(xy)
+    layer = mesh.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
+    shade = np.clip(.72 + .28 * np.clip(d / 1.2, 0, 1), 0, 1)
+    loops = np.empty(len(mesh.loops), int)
+    mesh.loops.foreach_get("vertex_index", loops)
+    c = shade[loops]
+    layer.data.foreach_set("color", np.c_[c, c * .995, c * .98, np.ones_like(c)].ravel())
+
+
+def main():
+    global TEXTURES
+    path, TEXTURES, out = sys.argv[sys.argv.index("--") + 1:][:3]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    s, col = street.Sector(path), bpy.context.scene.collection
+    mats = materials(TEXTURES, GROUND + STONES[:1])
+    ground = Mesh()
+    street.surfaces(s, ground)
+    data = ground.data("suelo", mats)
+    tint(data, s)
+    place("suelo", data, col)
+    paint = markings(s).data("marcas", mats)
+    paint.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
+    place("marcas", paint, col)
+    furnish(s, mats, col)
+    root = bpy.data.objects.new("calle", None)
+    root.location.y = -street.NORTH
+    for obj in list(col.objects):
+        obj.parent = root
+    col.objects.link(root)
+    total = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in col.objects if o.data)
+    print("TRIANGULOS en escena", total, "suelo", len(data.polygons))
+    os.makedirs(out, exist_ok=True)
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.file.pack_all()
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(out, "street.blend")), compress=True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out, "street.glb"), export_format="GLB", export_tangents=False, export_gpu_instances=True,
+                              export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_yup=True)
+
+
+main()

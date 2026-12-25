@@ -1,0 +1,8 @@
+node_modules/
+dist/
+data/raw/
+data/build/
+*.blend1
+__pycache__/
+.claude/worktrees/
+dist-web/

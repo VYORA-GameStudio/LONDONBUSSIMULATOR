@@ -1,0 +1,26 @@
+# LONDON BUS SIMULATOR
+
+Simulador con Three.js y Blender. Plan en `docs/preproduction/`; estado en `docs/etapa-1/estado-1a.md`.
+
+## Reglas
+- Coste cero: ni API, ni servicios, ni activos de pago. No usar Git LFS.
+- No inventar datos reales. No integrar activos sin ficha `<activo>.license.json`.
+- El repositorio es público: ni datos personales ni modelos sin permiso de redistribución.
+- Ramas y propuestas de cambio; nunca integración automática. El usuario aprueba.
+- Una etapa no se cierra sin prueba en el PC del usuario.
+- Documentación y mensajes en español.
+
+## Comandos
+- `npm run check`: tipos, pruebas, validación y compilación del medidor.
+- `npm run bench:smoke`: prueba del medidor en Chromium (necesita Playwright).
+- `npm run demo:dev` y `npm run demo:smoke`: muestra visual de la Etapa 1A (`apps/muestra`).
+- `pipeline/geo/sector.py`: genera el sector; los ajustes a mano van en `parliament_street.json`.
+- `pipeline/blender/build_city.sh <python> <blender> [treasury|tower|street|all]`: reconstruye los activos de ciudad.
+- `python pipeline/geo/test/test_geo.py`: pruebas de los datos, sin red.
+- `tools/blender/install.sh`: Blender 5.2.6 LTS verificado.
+- `pipeline/geo/`: `pip install -r requirements.txt` y después `fetch_lidar.py`, `fetch_overture.py`, `building_heights.py`.
+
+## Arquitectura
+Los módulos de `packages/` se importan como `#nombre`. Las dependencias permitidas están en `pipeline/validate/rules.ts`; la simulación no importa Three.js. El renderizador (WebGL o WebGPU) está pendiente de las mediciones del usuario: nada de sombreadores propios hasta entonces.
+
+La sesión principal es Dirección: posee `packages/core`, `packages/config`, `apps/` y `docs/`. Hay cinco perfiles en `.claude/agents/`; como máximo tres a la vez y solo si la tarea lo justifica.
