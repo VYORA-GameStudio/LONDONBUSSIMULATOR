@@ -16,6 +16,7 @@ GROUND = ("asfalto", "losa", "grava", "granito_claro", "tactil", "cesped")
 
 PLAIN = {  # color lineal, metal, rugosidad
     "acero_blanco": ((.74, .76, .78), 0, .38), "luz_noria": ((.74, .76, .78), 0, .38),
+    "azulejo": ((.72, .73, .71), 0, .28), "panel_gris": ((.42, .44, .45), 0, .5), "panel_rojo": ((.5, .05, .04), 0, .5), "panel_amarillo": ((.75, .45, .04), 0, .5), "panel_azul": ((.04, .16, .42), 0, .5), "agua_estanque": ((.03, .06, .07), 0, .08),
     "bronce": ((.13, .098, .070), .45, .48), "bronce_negro": ((.070, .068, .072), .4, .48),
     "bandera_azul": ((.006, .012, .09), 0, .8), "bandera_roja": ((.50, .008, .016), 0, .8), "bandera_blanca": ((.72, .72, .70), 0, .8), "bandera_celeste": ((.10, .32, .50), 0, .8),
     "cobre": ((.20, .40, .30), 0, .7), "verdin": ((.36, .46, .39), 0, .85),

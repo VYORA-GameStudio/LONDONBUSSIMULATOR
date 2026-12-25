@@ -187,3 +187,12 @@ Planta y niveles: partes 3D de OpenStreetMap, vía Overture: reloj entre 48,5 y 
 - **Documentado:** Ralph Knott, inaugurado el 17 de julio de 1922; barroco eduardiano, media luna con columnas hacia el río y aguja central ([Survey of London](https://www.british-history.ac.uk/node/99594), [Wikipedia](https://en.wikipedia.org/wiki/County_Hall,_London)). El texto completo del Survey no se pudo leer desde aquí.
 - **Medido:** plantas del edificio y de la terraza, de Overture; aleros, cumbrera, posición de 28 chimeneas, patios, sala del consejo, terraza y aguja (58 m), del LiDAR.
 - **Estimado:** ancho y dibujo de los vanos, orden de las columnas y dónde se repiten fuera de la media luna, buhardillas, material y color del tejado, frente de la terraza y remate de la aguja. **No se ha podido contrastar con fotos.** La talla de C. H. Mabey no está.
+
+## Hospital St Thomas'
+
+- **Documentado, Ala Sur:** Henry Currey, 1868-1871. Ladrillo rojo de Fareham con piedra de Portland y pizarra; frente al río con los extremos de tres pabellones unidos por columnatas toscanas pareadas; torres con pilastras almohadilladas, compuestas pareadas en la tercera planta y cupulines octogonales; logia central de tres vanos; costados de trece vanos con mansarda y buhardillas de ladrillo con frontón ([ficha 1358293](https://historicengland.org.uk/listing/the-list/list-entry/1358293), leída solo en extractos).
+- **Documentado, Bloque 9:** hacia 1870, ladrillo rojo, esquinas y balaustrada de piedra, torre con paños hundidos y remate de piedra con cubierta de plomo ([ficha 1080373](https://historicengland.org.uk/listing/the-list/list-entry/1080373), en extractos).
+- **Documentado, alas modernas:** Ala Norte de trece plantas y azulejo blanco, de Yorke Rosenberg Mardall ([Wikipedia](https://en.wikipedia.org/wiki/St_Thomas%27_Hospital)); Evelina de siete plantas, con terracota y atrio de cristal abovedado ([Building](https://www.building.co.uk/the-project/3074032.article), en extracto).
+- **Medido:** plantas de Overture; torres y cupulines (34,5 m), cubiertas, volúmenes y curva de la bóveda del Evelina, del LiDAR.
+- **Estimado:** tamaño y dibujo de las ventanas, molduras, cuerpos de los patios, torretas de ventilación y todo el despiece, los colores y las galerías interiores de las alas modernas. **No se ha podido contrastar con fotos.**
+- **Fuente del jardín:** «Revolving Torsion», de Naum Gabo († 1977), tiene derechos de autor. En su posición real hay un estanque con un surtidor neutro; el tamaño del estanque es estimado.
