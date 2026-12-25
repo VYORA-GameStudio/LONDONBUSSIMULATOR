@@ -241,7 +241,10 @@ Doce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos autores
 - **Estimado:** número y sitio de puertas y ventanas en las caras que no salen en el grabado, dibujo de tejas y tallas, colores. Faltan el jardín y las plantas trepadoras.
 - Hasta ahora la casita figuraba por error en el código como «la pasarela del lago».
 
-## Blue Bridge, para cuando se amplíe la zona
+## Blue Bridge y St James's Park
 
-- Está hacia (529 527, 179 805), unos 300 m al oeste del límite actual. De 1957, hormigón pretensado de Eric Bedford y Francis Walley (Ministry of Works), con barandilla azul.
-- Tres vanos de 10,67, 21,34 y 10,67 m, 4,1 m de ancho y 356 mm de canto en el centro, según un [blog de ingeniería](http://happypontist.blogspot.com/2015/05/london-bridges-41-st-jamess-park.html); sin contrastar con otra fuente. El LiDAR da unos 40 m entre orillas.
+- **Documentado:** puente peatonal de 1957 del Ministry of Works, hecho con cemento y árido blancos y barandilla azul; sustituyó al colgante de 1857. Tres vanos de 10,67, 21,34 y 10,67 m, dos vigas juntas con cartelas, 4,1 m de ancho y 356 mm de canto en el centro, según [The Happy Pontist](http://happypontist.blogspot.com/2015/05/london-bridges-41-st-jamess-park.html). El LiDAR confirma el largo entre orillas (unos 42 m) y el ancho (4,1 a 4,4 m).
+- **Autoría sin cerrar:** unas fuentes nombran a Eric Bedford y a Francis Walley, y otras, solo a la oficina de ingeniería del ministerio. No está protegido: tiene certificado de inmunidad hasta enero de 2030 ([ficha 1492476](https://historicengland.org.uk/listing/the-list/list-entry/1492476), leída en extracto).
+- **Medido con LiDAR:** situación, corregida 2,2 m respecto a Overture, y rasante: 2,74 m en las orillas y 3,06 m en el centro.
+- **Estimado:** canto sobre las pilas, forma de las pilas y estribos, dibujo de la barandilla y tono exacto del azul. No se ha podido ver ninguna foto con licencia comprobada.
+- **Parque:** de Overture salen orillas, caminos, césped, verjas, árboles y la posición de los bancos. Estimados: el modelo de banco y hacia dónde mira, el pavimento de los caminos, el borde vertical del lago, el tono rojo de The Mall y parte de sus farolas. No se pintan marcas en The Mall porque no hay datos.

@@ -22,6 +22,8 @@ OUT = ROOT / "assets-src" / "sectors" / "parliament-street.json"
 FORMAT, CELL = 1, 10
 AREA = (-170, 340, 720, 1151)  # zona con suelo: de St James's Park a la orilla de Lambeth
 FAR = (-360, 190, 790, 1400)  # edificios que se ven más allá
+PARK, WEST, MARGIN = "St. James's Park", -530, 45  # el parque se suma entero al suelo, con sus dos avenidas; se camina hasta WEST, pasado el Blue Bridge
+GROUND = (-780, 340, 720, 1201)  # rejilla del terreno
 E0, N0, DN = 530_000, 180_000, 179_000
 PHASES = {"lateral": "side", "peatones": "walk", "peatones-lateral": "walk-side", "peatones-todo": "walk-all"}  # fases del cruce de Horse Guards Avenue
 LANE = 3.1  # Whitehall se estrecha a 18,5 m al norte: seis carriles de 3,1 m
@@ -149,13 +151,16 @@ WHOLE = ("43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5",
          "38a99856", "80df7839", "adbe5ea0",  # County Hall con su terraza y Old War Office
          "d711565b", "0d66f518", "123e5f89", "d1032f3a", "0d3016a5", "23166628", "5db66eb3", "a4e59ecb", "50c8443b", "e3b44eb9", "75783360")  # hospital St Thomas'
 # monumentos que tendrán modelo propio: hasta entonces, volumen liso y no la fachada corriente
-PENDING = {}
+PENDING = {"2f30b3f5": "Palacio de Buckingham"}
 PASSAGE = [(94.4, -93.9), (57.4, -85.2)]  # nave central de Horse Guards, abierta de Whitehall a la explanada
-SKIP = ("London Eye", "31a19235")  # activos propios que no son un volumen: la noria y Duck Island Cottage
+SKIP = ("London Eye", "31a19235", "Victoria Memorial", "Art and Science", "Naval and Military Power")  # la noria y Duck Island Cottage ya son activos; el Victoria Memorial no es un edificio
 # Duck Island Cottage, en (este, norte): pabellones corregidos con LiDAR y eje y semiancho de la galería sobre el canal
 COTTAGE = [[(-127.09, 890.36), (-125.2, 893.2), (-120.18, 889.74), (-121.99, 887), (-123.3, 885.21), (-125.48, 886.65), (-124.26, 888.49)], [(-117.09, 884.09), (-119.68, 880.17), (-115.47, 877.39), (-112.87, 881.31), (-114.46, 882.35), (-112.97, 884.61), (-114.34, 885.52), (-115.84, 883.27)]]
-DECKS = [([(-121.09, 888.37), (-115.08, 884.4)], 1.36)]
-DECK_LEVEL = 2.45
+DECKS = [([(-121.09, 888.37), (-115.08, 884.4)], 1.36, [2.45])]
+# Blue Bridge: apoyos extremos en planta, y rasante del LiDAR cada 3,04 m con 3 m de estribo a cada lado, que enlazan con el suelo suavizado
+BLUE = [(-481.15, 822.73), (-466.43, 782.67)]
+RISE = [2.615, 2.77, 2.86, 2.925, 2.98, 3.015, 3.04, 3.053, 3.057, 3.053, 3.04, 3.015, 2.98, 2.925, 2.86, 2.81, 2.81]
+DECKS.append(([(-482.19, 825.54), (-465.39, 779.86)], 2.05, RISE))
 EAST = ("0633de32", "dccaee7a", "cd6ee9df", "7a00d152", "c0fe1c26", "2f8b9151")
 # cuerpos lisos tras las fachadas de la acera este: norte, sur, oeste, este y altura (bajo el antepecho)
 BODIES = [(116.2, 134.7, 188, 198, 13.6), (131.6, 152, 203.9, 222, 17.6), (159.2, 166.1, 183.6, 196, 12), (166.3, 180.7, 183.4, 197, 16.4), (184.1, 195.9, 183.2, 194.5, 16), (196.1, 206.8, 183, 194.2, 17.3),
@@ -190,9 +195,14 @@ def without_modelled(buildings):
 def main():
     config = json.loads((HERE / "parliament_street.json").read_text())
     cross = config["cruce"]
-    old, box = shapely.box(*config["limites"]), shapely.box(*AREA)
+    old, core = shapely.box(*config["limites"]), shapely.box(*AREA)
+    park = max((g for r, s in layer("land_use", core) if (r["names"] or {}).get("primary") == PARK for g in around.polygons(s)), key=lambda g: g.area)
+    strip = park.buffer(MARGIN).intersection(shapely.box(GROUND[0] + 8, GROUND[1], AREA[0], GROUND[3] - 1))
+    strip = shapely.Polygon(max(around.polygons(strip), key=lambda g: g.area).exterior).simplify(.5)
+    box = shapely.union_all([core, strip])  # todo el suelo modelado
+    box = shapely.Polygon(box.exterior)
     heights = {r["id"]: r for r in json.loads((ROOT / "data" / "build" / "heights-westminster.json").read_text())}
-    wide = shapely.box(*FAR)
+    wide = shapely.union_all([shapely.box(*FAR), strip.buffer(170)])
     buildings = []
     for row, shape in layer("building", wide):
         if (row["names"] or {}).get("primary") in SKIP or row["id"][:8] in SKIP:
@@ -215,13 +225,13 @@ def main():
             b["pending"] = PENDING[b["id"][:8]]
     flip = lambda shape: shapely.transform(shape, lambda q: np.c_[q[:, 0], N0 - DN - q[:, 1]])  # noqa: E731
     solid = flip(shapely.union_all([shapely.Polygon(s).buffer(0) for s in [*solids, *(b["outline"] for b in buildings)]]))
-    pools = around.water(layer, shapely.box(-395, 155, 795, 1445))
+    pools = around.water(layer, shapely.box(-800, 155, 795, 1445))
     wet = shapely.union_all([g for _, g in pools])
     land = box.difference(wet.difference(around.landing(around.BRIDGE_HALF)))
     road, axes, _ = around.carriageway(config, layer, box, solid, wet)
     tracks = around.cycleways(layer, box)
     road, splits = around.rework(road, tracks, solid)
-    paint = around.strokes(road, tracks, splits, layer, box)
+    paint = around.strokes(road, tracks, splits, layer, core)
     props = []
     kinds = {"traffic_signals": "semaforo", "street_lamp": "farola", "bus_stop": "parada", "fire_hydrant": "hidrante"}
     drowned = wet.union(around.bridge_deck(16))  # las farolas del puente van en su modelo
@@ -233,11 +243,17 @@ def main():
     props += [{"kind": "farola", "at": scene([p])[0], "origin": "estimado"} for p in around.lamps(road, land, solid.union(around.GATE), known)]
     inland = box.buffer(-1)
     props += [{"kind": "delfin", "at": scene([p])[0], "origin": "estimado"} for p in around.dolphins(pools, solid) if inland.contains(shapely.Point(p))]
-    decks = [shapely.LineString(line).buffer(half, cap_style="flat") for line, half in DECKS]
+    decks = [shapely.LineString(line).buffer(half, cap_style="flat") for line, half, _ in DECKS]
     clear = shapely.union_all([solid.buffer(.8), *(g.buffer(1) for g in decks), road.difference(around.KEEP), wet])
     for row, shape in layer("land", box):
         if row["class"] == "tree" and shape.geom_type == "Point" and not shape.within(clear):
             props.append({"kind": "arbol", "at": scene(shape.coords)[0], "origin": "real"})
+    paths = shapely.union_all([s for r, s in layer("segment", box) if r["class"] in ("footway", "path", "pedestrian")])
+    for row, shape in layer("infrastructure", strip):
+        if row["class"] == "bench" and shape.geom_type == "Point" and not shape.within(clear):
+            near = shapely.ops.nearest_points(shape, paths)[1]  # el banco mira al camino más cercano
+            turn = round(float(np.degrees(np.arctan2(near.x - shape.x, shape.y - near.y))))
+            props.append({"kind": "banco", "at": scene(shape.coords)[0], "turn": turn, "origin": "real+estimado"})
     walls = flip(shapely.union_all([shapely.Polygon(s) for s in solids]).buffer(3.4, join_style="mitre"))
     kept = []
     for row, shape in layer("land_use", old):  # césped de la calle ajustada: se conserva
@@ -250,11 +266,13 @@ def main():
     plots = around.blocks(road, land)
     blocks = [{"id": f"manzana-{i}", **area(g), "origin": "real+estimado"} for i, g in enumerate(plots)]
     parade = shapely.Polygon(around.PARADE).intersection(box).difference(shapely.union_all([road.buffer(.4), solid.buffer(.5), *lawns]))
-    x0, y0, x1, y1 = AREA
+    x0, y0, x1, y1 = WEST, AREA[1], AREA[2], GROUND[3] - 1
+    mall = shapely.union_all([s for r, s in layer("segment", box) if (r["names"] or {}).get("primary") == "The Mall" and r["class"] in around.WIDTH]).buffer(16)
     data = {
         "format": FORMAT, "id": "parliament-street", "crs": "EPSG:27700", "originEasting": E0, "originNorthing": N0,
         "bounds": [x0, N0 - DN - y1, x1, N0 - DN - y0],
-        "ground": ground(AREA, wet),
+        "outline": ring(box.exterior),
+        "ground": ground(GROUND, wet),
         "blocks": blocks,
         "islands": [{"outline": scene(i["borde"]), "fence": i.get("valla", False), "origin": i["origen"]} for i in config["isletas"]],
         "axis": scene(config["eje"]),
@@ -268,10 +286,11 @@ def main():
         + [{"kind": kind, "line": scene(g.coords), "origin": "real"} for kind, g in around.fences(layer, box, road, solid, wet)],
         "marks": [{"kind": "eje", "line": scene(g.coords)} for g in axes] + [{"kind": kind, "line": scene(g.coords)} for kind, g in paint]
         + [{"kind": kind, "line": scene(q)} for kind, group in (("paso", cross["pasos"]), ("alto", cross["altos"]), ("eje", [cross["eje"]])) for q in group],
+        "red": [area(g) for g in around.polygons(road.intersection(mall).simplify(.1), 50)],
         "gravel": [area(g) for g in around.polygons(parade, 100)],
         "water": [{"kind": kind, **area(g), "level": 3.15 if kind == "river" else 1.46, "origin": "real"} for kind, g in pools],
         "bridge": scene(around.BRIDGE[1:3]),
-        "decks": [{**area(g), "level": DECK_LEVEL, "origin": "real+estimado"} for g in decks],
+        "decks": [{**area(g), "axis": scene(line), "levels": levels, "origin": "real+estimado"} for g, (line, _, levels) in zip(decks, DECKS)],
         "props": props,
         "greens": greens,
         "monuments": [{"id": q["id"], "at": scene([q["en"]])[0], "turn": q["giro"], "origin": q["origen"]} for q in config["monumentos"]],
@@ -289,6 +308,7 @@ def main():
                       *({"id": name.replace("_", "-"), "asset": f"buildings/{name}", "at": [600, 600], "toward": [700, 600], "base": 5.0, "origin": "real+estimado"} for name in ("st_thomas", "st_thomas_modern")),
                       {"id": "statues", "asset": "buildings/statues", "at": [0, 0], "toward": [100, 0], "base": 0, "origin": "real+estimado"},
                       {"id": "duck-island", "asset": "buildings/duck_island", "at": [-121.84, 112.76], "toward": [-38.44, 167.96], "base": 2.35, "origin": "real+estimado"},
+                      {"id": "blue-bridge", "asset": "buildings/blue_bridge", "at": scene(BLUE)[0], "toward": scene(BLUE)[1], "base": 0, "origin": "real+estimado"},
                       {"id": "london-eye", "asset": "landmarks/london_eye", "at": [602.3, 57.2], "toward": [612.56, -42.27], "base": 0, "origin": "real+estimado"},
                       {"id": "cabinet-office", "asset": "buildings/cabinet_office", "at": FRONTS["cabinet-office"][1], "toward": FRONTS["cabinet-office"][2], "base": 3.95, "origin": "real+estimado"},
                       {"id": "defence", "asset": "buildings/defence", "at": [200.5, -88.3], "toward": [208.4, 72.6], "base": 4.2, "origin": "real+estimado"},

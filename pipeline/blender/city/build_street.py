@@ -17,8 +17,10 @@ import street  # noqa: E402
 from materials import GROUND, STONES, materials  # noqa: E402
 from mesh import Mesh, place  # noqa: E402
 
+PARK = -170  # al oeste, el suelo va en park.glb
 JUNCTION = (1070, 1127)  # interior del cruce de Horse Guards Avenue, entre líneas de detención
-WHITE, YELLOW, RED = "pintura_blanca", "pintura_amarilla", "pintura_roja"
+RED = (1, .43, .34)  # el asfalto de The Mall lleva óxido de hierro; tono estimado
+WHITE, YELLOW, LINE = "pintura_blanca", "pintura_amarilla", "pintura_roja"
 
 
 def markings(s):
@@ -164,7 +166,7 @@ def cover(paint, s, line):
 
 STROKES = {
     "eje": stroke(.12, 4, 2, WHITE), "carril": stroke(.1, 2, 4, WHITE), "bici_eje": stroke(.08, 1, 1.5, WHITE), "continua": stroke(.15, 1e4, 0, WHITE), "alto": stroke(.3, 1e4, 0, WHITE),
-    "roja": lambda paint, s, line: len(line) > 1 and paint.ribbon(line, .075, RED), "paso": walk, "bici": bicycle, "sumidero": grate, "registro": cover,
+    "roja": lambda paint, s, line: len(line) > 1 and paint.ribbon(line, .075, LINE), "paso": walk, "bici": bicycle, "sumidero": grate, "registro": cover,
 }
 
 
@@ -238,14 +240,14 @@ def lawns(s):
 def quays(s):
     """Muros de ribera: paramento de granito hasta el agua y, en el Támesis, pretil corrido."""
     m = Mesh()
-    x0, z0, x1, z1 = s.data["bounds"]
+    border = [(x, street.NORTH - z) for x, z in s.data["outline"]]
     solids = [[(x, street.NORTH - z) for x, z in q] for q in s.data["solids"]]
     for q in s.data["water"]:
         for k, source in enumerate([q["outline"], *q.get("holes", [])]):
             line = street.resample([(x, street.NORTH - z) for x, z in source + source[:1]], 5)
             line = line if (street.signed(line[:-1]) > 0) == (k == 0) else line[::-1]  # agua a la izquierda, tierra a la derecha
             p = np.array(line)
-            ok = (p[:, 0] >= x0) & (p[:, 0] <= x1) & (street.NORTH - p[:, 1] >= z0) & (street.NORTH - p[:, 1] <= z1)
+            ok = street.inside(border, p)
             back = np.array(street.offset(line, -1.2))
             top = s.pavement(back)
             river = q["kind"] == "river"
@@ -325,10 +327,17 @@ def tint(mesh, s):
     d = s.edge(xy)
     layer = mesh.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
     shade = np.clip(.72 + .28 * np.clip(d / 1.2, 0, 1), 0, 1)
+    tone = np.tile((1, .995, .98), (len(mesh.loops), 1))
+    road = [i for i, m in enumerate(mesh.materials) if m.name == "asfalto"]
+    middle = np.array([p.center[:2] for p in mesh.polygons])
+    red = np.any([street.within(q, middle) for q in s.red], axis=0)
+    for poly in mesh.polygons:
+        if red[poly.index] and poly.material_index in road:
+            tone[list(poly.loop_indices)] = RED
     loops = np.empty(len(mesh.loops), int)
     mesh.loops.foreach_get("vertex_index", loops)
     c = shade[loops]
-    layer.data.foreach_set("color", np.c_[c, c * .995, c * .98, np.ones_like(c)].ravel())
+    layer.data.foreach_set("color", np.c_[c[:, None] * tone, np.ones_like(c)].ravel())
 
 
 def main():
@@ -339,18 +348,17 @@ def main():
     mats = materials(TEXTURES, GROUND + STONES[:1])
     ground = Mesh()
     street.surfaces(s, ground)
-    data = ground.data("suelo", mats)
-    tint(data, s)
-    place("suelo", data, col)
-    green = lawns(s).data("cesped", mats)
-    green.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
-    place("cesped", green, col)
-    wall = quays(s).data("riberas", mats)
-    wall.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
-    place("riberas", wall, col)
-    paint = markings(s).data("marcas", mats)
-    paint.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
-    place("marcas", paint, col)
+    for name, whole in (("suelo", ground), ("cesped", lawns(s)), ("riberas", quays(s)), ("marcas", markings(s))):
+        for suffix, keep in (("", lambda x, _: x >= PARK), ("_parque", lambda x, _: x < PARK)):
+            part = whole.part(keep)
+            if not part.faces:
+                continue
+            data = part.data(name + suffix, mats)
+            if name == "suelo":
+                tint(data, s)
+            else:
+                data.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
+            place(name + suffix, data, col)
     furnish(s, mats, col)
     root = bpy.data.objects.new("calle", None)
     root.location.y = -street.NORTH
@@ -358,13 +366,25 @@ def main():
         obj.parent = root
     col.objects.link(root)
     total = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in col.objects if o.data)
-    print("TRIANGULOS en escena", total, "suelo", len(data.polygons))
+    print("TRIANGULOS en escena", total)
     os.makedirs(out, exist_ok=True)
     bpy.context.preferences.filepaths.save_version = 0
+    for file in ("street", "park"):  # el parque va aparte: así ninguno de los dos pasa del límite de tamaño
+        for obj in col.objects:
+            obj.select_set(obj == root or obj.name.endswith("_parque") == (file == "park"))
+        bpy.ops.export_scene.gltf(filepath=os.path.join(out, f"{file}.glb"), export_format="GLB", export_tangents=False, export_gpu_instances=True, use_selection=True,
+                                  export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_yup=True)
     bpy.ops.file.pack_all()
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(out, "street.blend")), compress=True)
-    bpy.ops.export_scene.gltf(filepath=os.path.join(out, "street.glb"), export_format="GLB", export_tangents=False, export_gpu_instances=True,
-                              export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_yup=True)
+    everything = os.path.abspath(os.path.join(out, "todo.blend"))
+    bpy.ops.wm.save_as_mainfile(filepath=everything)
+    for file in ("street", "park"):
+        bpy.ops.wm.open_mainfile(filepath=everything)
+        for obj in list(bpy.data.objects):
+            if obj.data and obj.name.endswith("_parque") != (file == "park"):
+                bpy.data.objects.remove(obj)
+        bpy.ops.outliner.orphans_purge(do_recursive=True)
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.dirname(everything), f"{file}.blend"), compress=True)
+    os.remove(everything)
 
 
 main()

@@ -13,6 +13,7 @@ BRICK = "ladrillo_rojo"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import abbey as ab  # noqa: E402
 import banqueting  # noqa: E402
+import blue_bridge as blue  # noqa: E402
 import bridge  # noqa: E402
 import county  # noqa: E402
 import defence as d  # noqa: E402
@@ -178,16 +179,16 @@ treasury_south, treasury_west, treasury_towers, treasury_courts = goggs.south, g
 westminster_bridge, foreign_office_rest, downing_street = bridge.build, fco_rest.build, downing.build
 county_hall, old_war_office = county.build, war_office.build
 st_thomas, st_thomas_modern = thomas.south_wing, thomas.modern
-duck_island = duck.build
+duck_island, blue_bridge = duck.build, blue.build
 
 # caliza de Anston, más dorada que la de Portland; el sillar medieval es más claro
 HONEY = {STONE: (1, .78, .51), WALL: (1, .82, .60), RUSTIC: (1, .80, .56)}
 GOGGS = ("treasury_south", "treasury_west", "treasury_towers", "treasury_courts", "foreign_office_rest")
-AREAS = {**{name: (-20, 120, -30, 240) for name in GOGGS}, "westminster_bridge": (-20, 270, -40, 40), "downing_street": (-10, 150, -40, 60), "county_hall": (0, 140, -130, 116), "old_war_office": (15, 170, 5, 150), "st_thomas": (-50, 70, -250, 85), "st_thomas_modern": (-10, 175, -45, 240), "duck_island": (-25, 35, -20, 40), "parliament": (-20, 160, -270, 60), "parliament_towers": (-20, 160, -270, 60), "westminster_hall": (-40, 80, -140, 40), "abbey": (-20, 190, -70, 60), "st_margarets": (-20, 70, -40, 40)}
+AREAS = {**{name: (-20, 120, -30, 240) for name in GOGGS}, "westminster_bridge": (-20, 270, -40, 40), "blue_bridge": (-10, 55, -12, 12), "downing_street": (-10, 150, -40, 60), "county_hall": (0, 140, -130, 116), "old_war_office": (15, 170, 5, 150), "st_thomas": (-50, 70, -250, 85), "st_thomas_modern": (-10, 175, -45, 240), "duck_island": (-25, 35, -20, 40), "parliament": (-20, 160, -270, 60), "parliament_towers": (-20, 160, -270, 60), "westminster_hall": (-40, 80, -140, 40), "abbey": (-20, 190, -70, 60), "st_margarets": (-20, 70, -40, 40)}
 GREY = {STONE: (1, .92, .77), WALL: (1, .88, .70), RUSTIC: (1, .88, .70)}  # caliza de Reigate y Portland, remendada
 
 WHITE = {STONE: (1, .97, .90), WALL: (1, .95, .86), RUSTIC: (1, .95, .86)}  # caliza de Portland
-TONES = {**{name: {} for name in GOGGS}, "westminster_bridge": {STONE: (.62, .63, .64), WALL: (.55, .56, .57)}, "abbey": GREY, "st_margarets": WHITE, "downing_street": TINTS, "duck_island": TINTS, "county_hall": {**WHITE, "teja": TINTS["teja"]}, "old_war_office": WHITE, "st_thomas": {**WHITE, BRICK: TINTS[BRICK]}, "st_thomas_modern": {**WHITE, "terracota_roja": TINTS["terracota_roja"]}}
+TONES = {**{name: {} for name in GOGGS}, "blue_bridge": {STONE: (.93, .96, 1)}, "westminster_bridge": {STONE: (.62, .63, .64), WALL: (.55, .56, .57)}, "abbey": GREY, "st_margarets": WHITE, "downing_street": TINTS, "duck_island": TINTS, "county_hall": {**WHITE, "teja": TINTS["teja"]}, "old_war_office": WHITE, "st_thomas": {**WHITE, BRICK: TINTS[BRICK]}, "st_thomas_modern": {**WHITE, "terracota_roja": TINTS["terracota_roja"]}}
 
 
 def build(kind, textures, out, far, samples):

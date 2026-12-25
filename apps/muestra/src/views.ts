@@ -104,5 +104,12 @@ export const VIEWS: readonly View[] = [
   { name: 'Porche y galería de Duck Island', x: -108.91, y: null, z: 112.44, to: [-117.56, 4, 114.63], fov: 66 },
   { name: 'Dentro de la galería de troncos', x: -117.15, y: null, z: 114.55, to: [-122.68, 3.6, 110.4], fov: 74 },
   { name: 'Duck Island Cottage desde el terraplén', x: -109, y: null, z: 95, to: [-117.5, 3.6, 113.5], fov: 58 },
+  { name: 'Blue Bridge desde la orilla', x: -426, y: null, z: 206, to: [-466, 4.2, 199], fov: 62 },
+  { name: 'Sobre el Blue Bridge, hacia Whitehall', x: -473, y: null, z: 199.5, to: [-118, 14, 60], fov: 58 },
+  { name: 'Sobre el Blue Bridge, hacia el palacio', x: -473, y: null, z: 199.5, to: [-760, 8, 320], fov: 58 },
+  { name: 'Cruzando el Blue Bridge', x: -467, y: null, z: 217, to: [-481, 4, 177], fov: 66 },
+  { name: 'Bancos junto al lago', x: -224, y: null, z: 20, to: [-262, 3, 62], fov: 62 },
+  { name: 'The Mall', x: -300, y: null, z: -121.5, to: [-560, 7, 60], fov: 60 },
+  { name: "St James's Park a vista de pájaro", x: -250, y: 95, z: 330, to: [-450, 0, 150], fov: 55 },
   { name: 'La zona entera a vista de pájaro', x: 420, y: 230, z: 600, to: [185, 0, 300], fov: 50 },
 ];
