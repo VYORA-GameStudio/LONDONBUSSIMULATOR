@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reconstruye los activos de la muestra desde cero: texturas, .blend, GLB comprimidos.
-# Uso: pipeline/blender/build_city.sh <python con numpy y Pillow> <blender> [treasury|tower|east|foreign_office|cabinet_office|defence|banqueting_house|horse_guards|parliament|parliament_towers|westminster_hall|abbey|st_margarets|treasury_south|treasury_west|treasury_towers|treasury_courts|foreign_office_rest|westminster_bridge|downing_street|county_hall|old_war_office|st_thomas|st_thomas_modern|london_eye|monuments|facade|street|pieces|all]
+# Uso: pipeline/blender/build_city.sh <python con numpy y Pillow> <blender> [treasury|tower|east|foreign_office|cabinet_office|defence|banqueting_house|horse_guards|parliament|parliament_towers|westminster_hall|abbey|st_margarets|treasury_south|treasury_west|treasury_towers|treasury_courts|foreign_office_rest|westminster_bridge|downing_street|county_hall|old_war_office|st_thomas|st_thomas_modern|london_eye|monuments|statues|facade|street|pieces|all]
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 python=$1 blender=$2 what=${3:-all} city=pipeline/blender/city tmp=data/build/city
@@ -44,12 +44,20 @@ if [[ $what == all || $what == london_eye ]]; then
   node pipeline/blender/pack.ts "$tmp/eye/london_eye.glb" assets-src/landmarks/london_eye.glb
   cp "$tmp/eye/london_eye.blend" assets-src/landmarks/
 fi
-if [[ $what == all || $what == monuments ]]; then
-  "$python" $city/stone.py "$tmp/tex"
-  run $city/build_monuments.py -- assets-src/sectors/parliament-street.json "$tmp/tex" "$tmp/monuments"
-  node pipeline/blender/pack.ts "$tmp/monuments/monuments.glb" assets-src/landmarks/monuments.glb
-  cp "$tmp/monuments/monuments.blend" assets-src/landmarks/
-fi
+for set in monuments statues; do
+  if [[ $what == all || $what == "$set" ]]; then
+    "$python" $city/stone.py "$tmp/tex"
+    run $city/build_monuments.py -- assets-src/sectors/parliament-street.json "$tmp/tex" "$tmp/$set" $set
+    if [[ $set == monuments ]]; then
+      node pipeline/blender/pack.ts "$tmp/$set/monuments.glb" assets-src/landmarks/monuments.glb
+      cp "$tmp/$set/monuments.blend" assets-src/landmarks/
+    else
+      mkdir -p assets-src/buildings/statues
+      for l in 0 1; do node pipeline/blender/pack.ts "$tmp/$set/lod$l.glb" "assets-src/buildings/statues/lod$l.glb" piedra_lisa; done  # esa imagen ya viaja en otro bloque
+      cp "$tmp/$set/statues.blend" assets-src/buildings/statues/
+    fi
+  fi
+done
 if [[ $what == all || $what == facade ]]; then
   run $city/build_facade.py -- "$tmp/facade"
   mkdir -p assets-src/facades

@@ -97,7 +97,7 @@ Fotos frontales de esta acera permitirían corregirla.
 | [Horse Guards](https://en.wikipedia.org/wiki/Horse_Guards_(building)) | Texto | Autores, fechas y diámetro de la esfera (7 pies y 5 pulgadas) |
 | [Fotografía aérea 45152987](https://commons.wikimedia.org/wiki/File:Horseguards_Building,_London_MOD_45152987.jpg) del Ministerio de Defensa (OGL) | Fotografía | Vanos, torres, torrecilla, garitas, verja y bolardos |
 
-**Estimado:** las alturas intermedias (proporcionadas sobre las fotos), el costado norte y el frente este de Banqueting House, y el frente a la Parade, los flancos y el interior del pasadizo de Horse Guards. Las armas reales del frontón son un relieve esquemático. En Horse Guards Avenue, los bordillos son estimados al este de la isleta de Spencer Compton. Las estatuas de Spencer Compton y del duque de Cambridge aún no están: sus isletas aparecen vacías.
+**Estimado:** las alturas intermedias (proporcionadas sobre las fotos), el costado norte y el frente este de Banqueting House, y el frente a la Parade, los flancos y el interior del pasadizo de Horse Guards. Las armas reales del frontón son un relieve esquemático. En Horse Guards Avenue, los bordillos son estimados al este de la isleta de Spencer Compton. Las estatuas de Spencer Compton y del duque de Cambridge están en «Estatuas».
 
 ## Ministerio de Defensa
 
@@ -198,3 +198,25 @@ Planta y niveles: partes 3D de OpenStreetMap, vía Overture: reloj entre 48,5 y 
 - **Medido:** plantas de Overture; torres y cupulines (34,5 m), cubiertas, volúmenes y curva de la bóveda del Evelina, del LiDAR.
 - **Estimado:** tamaño y dibujo de las ventanas, molduras, cuerpos de los patios y torretas de ventilación del Ala Sur, que en las fotos solo sale de lejos; frentes no fotografiados, el despiece del Ala Este y las galerías interiores del Evelina.
 - **Fuente del jardín:** «Revolving Torsion», de Naum Gabo († 1977), tiene derechos de autor. En su posición real hay un estanque con un surtidor neutro; el tamaño del estanque es estimado.
+
+## Estatuas
+
+Doce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos autores murieron hace más de 70 años, y tres figuras neutras. No se usó ninguna foto. Las fichas de Historic England y parte de los artículos solo se han leído en extracto de buscador.
+
+| Estatua | Fuente | Documentado | Posición |
+|---|---|---|---|
+| Boudica (Thornycroft, 1902) | [Wikipedia](https://en.wikipedia.org/wiki/Boadicea_and_Her_Daughters), [1237737](https://historicengland.org.uk/listing/the-list/list-entry/1237737) | De pie, con lanza y la otra mano alzada; dos hijas; caballos encabritados sin riendas; guadañas en las ruedas | LiDAR: huella y altura |
+| Ricardo I (Marochetti) | [Wikipedia](https://en.wikipedia.org/wiki/Richard_Coeur_de_Lion_(statue)) | 9 m; yelmo coronado, cota, sobreveste, espada en alto; relieves a los lados; mira al sur | LiDAR |
+| Cromwell (Hamo Thornycroft, 1899) | [Wikipedia](https://en.wikipedia.org/wiki/Statue_of_Oliver_Cromwell,_Westminster) | Descubierto, con espada y biblia; león al pie | LiDAR; altura total estimada |
+| Duque de Cambridge (Jones, 1907) | [Wikipedia](https://en.wikipedia.org/wiki/Equestrian_statue_of_the_Duke_of_Cambridge), [1066108](https://historicengland.org.uk/listing/the-list/list-entry/1066108) | 7,6 m; mariscal, bastón y riendas; relieves | Centro de su isleta; orientación estimada |
+| Duque de Devonshire (Hampton, 1911) | [Wikipedia](https://en.wikipedia.org/wiki/Statue_of_the_Duke_of_Devonshire,_Whitehall), [1224271](https://historicengland.org.uk/listing/the-list/list-entry/1224271) | Unos 4 m sobre 5 m; manto de la Jarretera, barba | Centro de su isleta |
+| Robert Clayton (Gibbons) | [Wikipedia](https://en.wikipedia.org/wiki/Statue_of_Robert_Clayton), [Fundación GSTT](https://gsttfoundation.org.uk/our-work/arts-and-heritage/our-collection/statues/) | Mármol, togado, peluca y rollo | Estimada con LiDAR |
+| Canning (Westmacott) | [Wikipedia](https://en.wikipedia.org/wiki/Statue_of_George_Canning,_Parliament_Square), [1226371](https://historicengland.org.uk/listing/the-list/list-entry/1226371) | 3,56 m sobre 4,4 m de granito | Coordenada de la ficha |
+| Lincoln (Saint-Gaudens, copia de 1920) | [1265875](https://historicengland.org.uk/listing/the-list/list-entry/1265875) | De pie ante un sillón | Estimada |
+| Derby (Noble, 1874) | [1226372](https://historicengland.org.uk/listing/the-list/list-entry/1226372) | Granito con cuatro relieves de bronce | Coordenada de la ficha |
+| Disraeli (Raggi, 1883) | [1226370](https://historicengland.org.uk/listing/the-list/list-entry/1226370) | Manto; granito rojo | Coordenada de la ficha |
+| Palmerston (Woolner, 1876) | [1265876](https://historicengland.org.uk/listing/the-list/list-entry/1265876) | Pedestal de granito | Estimada |
+| Peel (Noble) | [1265874](https://historicengland.org.uk/listing/the-list/list-entry/1265874) | Granito rojo pulido | Estimada |
+| Churchill, Smuts y Seacole | [1392374](https://historicengland.org.uk/listing/the-list/list-entry/1392374), [1226373](https://historicengland.org.uk/listing/the-list/list-entry/1226373), [Wikipedia](https://en.wikipedia.org/wiki/Statue_of_Mary_Seacole) | Solo sitio y nombre; **figuras neutras** | Smuts, de la ficha; las otras, estimadas |
+
+**Estimado:** postura exacta, pliegues, rasgos, molduras e inscripciones de los pedestales. Los relieves son grupos esquemáticos, no las escenas reales. A Clayton le faltan los querubines del pedestal, y a Seacole, el disco posterior. **Sin colocar**, por no tener posición fiable: Lloyd George, Mandela, Gandhi y Millicent Fawcett.

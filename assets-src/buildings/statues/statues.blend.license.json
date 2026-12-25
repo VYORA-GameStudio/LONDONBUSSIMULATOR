@@ -1,0 +1,8 @@
+{
+  "title": "Estatuas de Westminster",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-25",
+  "notes": "Modelos propios hechos por script con pipeline/blender/city/statues.py. Obras sin derechos vigentes: Devonshire (Hampton, m. 1929), Cambridge (Jones, m. 1938), Boudica (Thornycroft, m. 1885), Ricardo I (Marochetti, m. 1867), Cromwell (Hamo Thornycroft, m. 1925), Clayton (Gibbons, m. 1721), Canning (Westmacott, m. 1856), Lincoln (Saint-Gaudens, m. 1907), Derby y Peel (Noble, m. 1876), Disraeli (Raggi, m. 1907) y Palmerston (Woolner, m. 1892). Churchill, Smuts y Seacole tienen derechos de autor: solo sitio y nombre, con figuras neutras de diseño propio. Posiciones: Overture/OpenStreetMap (ODbL), fichas de Historic England y LiDAR de la Environment Agency (OGL v3); posturas y molduras, estimadas (docs/etapa-1/referencias.md)."
+}

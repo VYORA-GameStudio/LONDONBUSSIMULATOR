@@ -1,4 +1,6 @@
 """Escultura por volúmenes fundidos: elipsoides, miembros y telas con pliegues, convertidos en malla con OpenVDB."""
+from contextlib import contextmanager
+
 import numpy as np
 import openvdb
 
@@ -20,6 +22,18 @@ class Clay:
         t = np.clip(.5 + .5 * (self.d - d) / k, 0, 1)
         self.d = self.d * (1 - t) + d * t - k * t * (1 - t)
 
+    @contextmanager
+    def seen(self, at=(0, 0, 0), turn=0.0, pitch=0.0):
+        """Modela en otro sistema: origen en `at`, girado `turn` sobre Z y con el morro (+X local) levantado `pitch`."""
+        old = self.x, self.y, self.z
+        x, y, z = self.x - at[0], self.y - at[1], self.z - at[2]
+        ca, sa = np.cos(turn), np.sin(turn)
+        x, y = x * ca + y * sa, y * ca - x * sa
+        ca, sa = np.cos(pitch), np.sin(pitch)
+        self.x, self.y, self.z = x * ca + z * sa, y, z * ca - x * sa
+        yield self
+        self.x, self.y, self.z = old
+
     def ball(self, c, r, k=.03, turn=0.0, tilt=0.0):
         """Elipsoide de semiejes `r`; `turn` gira sobre Z y `tilt` inclina en el plano X-Z local."""
         x, y, z = self.x - c[0], self.y - c[1], self.z - c[2]
@@ -30,6 +44,14 @@ class Clay:
         q = np.sqrt((x / r[0]) ** 2 + (y / r[1]) ** 2 + (z / r[2]) ** 2)
         g = np.sqrt((x / r[0] ** 2) ** 2 + (y / r[1] ** 2) ** 2 + (z / r[2] ** 2) ** 2)
         self.join(q * (q - 1) / np.maximum(g, 1e-6), k)
+
+    def carve(self, c, r, k=.01):
+        """Vacía un elipsoide."""
+        body, self.d = self.d, np.full(self.d.shape, 9.0)
+        self.ball(c, r, 0)
+        hole, self.d = -self.d, body
+        t = np.clip(.5 - .5 * (self.d - hole) / k, 0, 1)
+        self.d = self.d * (1 - t) + hole * t + k * t * (1 - t)
 
     def limb(self, points, radii, k=.03):
         """Miembro de tramos cónicos."""
