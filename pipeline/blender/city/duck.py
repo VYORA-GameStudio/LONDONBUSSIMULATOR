@@ -210,7 +210,7 @@ def island():
     """Pabellón de la isla, la vivienda del guarda: cuerpo principal y ala con piñón hacia el lago."""
     m, rng = Mesh(), random.Random(1841)
     m.add(body(6.1, 3.3, RIDGE, rng, [(1.5, 1.0, "v")], [(1.7, .85, "p")], [(1.2, 1.0, "v"), (3.1, .85, "p"), (4.8, 1.0, "v")], [(1.65, 1.2, "v")]), shift(-6.1, -.3))
-    m.add(body(3.8, 2.6, 3.75, rng, [(1.1, .8, "v")], None, [(1.1, .8, "v")], [(1.3, 1.3, "v")], (True, False), 2.2), spin(-.1, -2.5, 90))
+    m.add(body(3.8, 2.6, 3.75, rng, [(1.1, .8, "v")], None, [(1.1, .8, "v")], [(1.3, 1.3, "v")], (True, False), 2.2), spin(-.5, -2.5, 90))
     stack(m, -3.6, 1.35, 3.4, 4.75)
     return m
 
