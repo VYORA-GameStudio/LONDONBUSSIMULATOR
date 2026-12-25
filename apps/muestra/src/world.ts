@@ -69,6 +69,10 @@ export class World {
       this.#pool.push(light);
       scene.add(light);
     }
+    // más allá del sector no hay calles modeladas: un plano neutro evita que los edificios lejanos floten
+    const plain = new Mesh(new CircleGeometry(1500, 48).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0x8b8a84, roughness: 1 }));
+    plain.position.set(160, 2.6, 160);
+    scene.add(plain);
     this.volumes = this.#buildVolumes(facade);
     scene.add(this.volumes);
     this.#lenses = this.#buildLenses();

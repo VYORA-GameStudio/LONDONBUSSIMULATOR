@@ -18,7 +18,7 @@ const blocks = sector.landmarks.map((m) => m.asset).filter((a) => a.startsWith('
 const TEXTURED = /^(piedra|ladrillo|pizarra|terracota|arenisca)/;
 
 test('los edificios llevan coordenadas de textura aunque la imagen viaje en otro activo', () => {
-  assert.equal(blocks.length, 5);
+  assert.equal(blocks.length, 7);
   for (const block of blocks) for (const level of ['lod0', 'lod1']) {
     const g = read(`${block}/${level}.glb`);
     for (const { attributes, material } of g.meshes.flatMap((m) => m.primitives)) {
@@ -32,6 +32,14 @@ test('cada imagen que falta en un bloque está en otro', () => {
   const near = blocks.flatMap((b) => read(`${b}/lod0.glb`).materials);
   const owned = new Set(near.filter((m) => m.pbrMetallicRoughness?.baseColorTexture).map((m) => m.name));
   for (const m of near.filter((q) => TEXTURED.test(q.name))) assert.ok(owned.has(m.name) || owned.has(m.extras?.mapa ?? ''), `${m.name}: ningún bloque trae su imagen`);
+});
+
+test('la compresión conserva cada piedra y la pizarra con su nombre', () => {
+  const names = (path: string): string[] => read(path).materials.map((m) => m.name);
+  for (const level of ['lod0', 'lod1']) {
+    for (const name of ['piedra_lisa', 'piedra_sillar', 'piedra_rustica', 'pizarra']) assert.ok(names(`buildings/horse_guards/${level}.glb`).includes(name), `${level}: ${name}`);
+    assert.ok(names(`buildings/foreign_office/${level}.glb`).includes('piedra_sillar') || names(`buildings/foreign_office/${level}.glb`).includes('piedra_lisa'), level);
+  }
 });
 
 test('los dos niveles de detalle tienen las mismas piezas', () => {

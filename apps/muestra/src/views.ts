@@ -33,4 +33,9 @@ export const VIEWS: readonly View[] = [
   { name: 'Mujeres de la II Guerra Mundial', x: 147.2, y: null, z: 50.5, to: [154, 7.6, 44.2], fov: 60 },
   { name: 'Conde Haig', x: 139.8, y: null, z: -28, to: [146, 7.8, -36], fov: 58 },
   { name: 'Mariscales de Raleigh Green', x: 169.5, y: null, z: 33, to: [180, 7.6, 43], fov: 58 },
+  { name: 'Banqueting House', x: 133, y: null, z: -42, to: [157, 14, -64], fov: 68 },
+  { name: 'Órdenes de Banqueting House', x: 144.5, y: 13, z: -78, to: [155, 14.8, -72], fov: 62 },
+  { name: 'Horse Guards', x: 137, y: null, z: -103.7, to: [92, 13.5, -93.3], fov: 62 },
+  { name: 'Patio de Horse Guards', x: 107, y: null, z: -96.8, to: [84, 15, -91.4], fov: 72 },
+  { name: 'Whitehall norte a vista de pájaro', x: 141, y: 36, z: -106, to: [92, 10, -90], fov: 58 },
 ];

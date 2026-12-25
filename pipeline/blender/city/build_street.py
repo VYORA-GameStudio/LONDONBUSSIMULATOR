@@ -30,9 +30,10 @@ def markings(s):
     gaps = [(y - 6.2, y + 6.2) for y, _ in crossings] + [(655, 713), (781, 802), (903, 921)]
     axis = [(x, street.NORTH - z) for x, z in s.data["axis"]]
     zigzag = [(y - 18, y + 18) for y, _ in crossings[2:]]
-    isles = [(min(p[1] for p in i) - 7, max(p[1] for p in i) + 7) for i in s.islands[3:]]
-    paint.dashed(axis, .12, 4, 2, WHITE, gaps + zigzag + isles)
-    for (lo, hi), isle in zip(isles, s.islands[3:]):  # cebreado de aproximación a las isletas de los monumentos
+    isles = [(min(p[1] for p in i) - 7, max(p[1] for p in i) + 7) for i in s.islands[3:6]]
+    refuges = [(min(p[1] for p in i) - 1.5, max(p[1] for p in i) + 1.5) for i in s.islands[6:10]]
+    paint.dashed(axis, .12, 4, 2, WHITE, gaps + zigzag + isles + refuges + [(1087, 1107)])
+    for (lo, hi), isle in zip(isles, s.islands[3:6]):  # cebreado de aproximación a las isletas de los monumentos
         wide = max(p[0] for p in isle) - min(p[0] for p in isle)
         for end, sign in ((lo + 7, -1), (hi - 7, 1)):
             at = lambda t: float(np.interp(end + sign * t, [p[1] for p in axis], [p[0] for p in axis]))  # noqa: E731
@@ -48,7 +49,7 @@ def markings(s):
         side = -1.55  # borde derecho del carril en el sentido de la marcha
         line = street.offset(street.resample(points, 1), side)
         if name == "N0":
-            paint.dashed(line, .25, 1000, 0, WHITE, gaps + [(740, 772), (921, 1080), (560, 712)])
+            paint.dashed(line, .25, 1000, 0, WHITE, gaps + [(740, 772), (921, 1152), (560, 712)])
         else:
             paint.dashed(line, .1, 2, 4, WHITE, [(y - 6.2, y + 6.2) for y, _ in crossings] + [(560, 690), (782, 801)] + (isles if name[1] == "1" else []))
     # pasos: tacos blancos a ambos lados y línea de detención
@@ -67,13 +68,13 @@ def markings(s):
             paint.ribbon(street.resample([(south[0], y + 3.1), (south[1], y + 3.1)], 1), .2, WHITE)
     # doble línea amarilla junto a los bordillos de la avenida
     for kerb, _ in s.blocks:
-        run = [p for p in kerb if 100 < p[0] < 215 and 676 < p[1] < 1079]
+        run = [p for p in kerb if 100 < p[0] < 215 and 676 < p[1] < 1149]
         if len(run) < 4:
             continue
         probe = np.array([street.offset(run, .5)[len(run) // 2]])
         side = -1 if any(street.inside(k + r, probe)[0] for k, r in s.blocks) else 1
         for d in (.22, .37):
-            paint.dashed(street.offset(run, side * d), .075, 1000, 0, YELLOW, [(y - 5, y + 5) for y, _ in crossings] + [(748, 776), (822, 850)])
+            paint.dashed(street.offset(run, side * d), .075, 1000, 0, YELLOW, [(y - 5, y + 5) for y, _ in crossings] + [(748, 776), (822, 850), (1084, 1096.5)])
     # dársenas pintadas y rótulos de calzada
     for lane, a, b, heading in (("N0", 749, 775, 1), ("S0", 823, 849, -1)):
         near, far = street.offset(lanes[lane], 1.5), street.offset(lanes[lane], -1.45)
@@ -178,8 +179,8 @@ def furnish(s, mats, col):
     lamps = [q for i, q in enumerate(lamps) if all(math.dist(q, r) > 3 for r in lamps[:i])]
     for x, z in lamps:
         put("farola", props.lamp, x, street.NORTH - z, math.pi / 2)
-    for y in (712, 752, 782, 822, 852, 882, 925, 960, 990):  # acera oeste sin farolas en los datos: ritmo estimado
-        kerb = min((p for k, _ in s.blocks for p in k if 135 < p[0] < 153), key=lambda p: abs(p[1] - y))
+    for y in (712, 752, 782, 822, 852, 882, 925, 960, 990, 1026, 1060, 1082, 1114, 1140):  # acera oeste sin farolas en los datos: ritmo estimado
+        kerb = min((p for k, _ in s.blocks for p in k if 100 < p[0] < 153), key=lambda p: abs(p[1] - y))
         put("farola", props.lamp, kerb[0] - .75, y, math.pi / 2)
     for q in s.data["props"]:
         x, y = q["at"][0], street.NORTH - q["at"][1]

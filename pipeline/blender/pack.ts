@@ -18,7 +18,7 @@ for (const material of shared ? doc.getRoot().listMaterials() : []) {
   material.setBaseColorTexture(null).setNormalTexture(null).setMetallicRoughnessTexture(null).setExtras({ mapa: image });
 }
 await doc.transform(
-  dedup(),
+  dedup({ keepUniqueNames: true }), // dos materiales sin imagen se distinguen solo por el nombre
   prune({ keepLeaves: true, keepAttributes: true }), // las UV hacen falta aunque la imagen viaje en otro activo
   weld(),
   // 14 bits: 0,7 cm en un módulo de 100 m. Las UV van en metros y se repiten: necesitan los 16 bits.

@@ -14,9 +14,12 @@
 | Acera este: números 34 a 54, 85, Richmond Terrace y Richmond House | Diecisiete frentes distintos en dos niveles, **aprobados el 25-12-2026**. Qué es estimado: [referencias.md](referencias.md) |
 | Ministerio de Defensa | Edificio completo en dos niveles, pendiente de tu aprobación. Flanco sur y frente del río, estimados |
 | Cenotafio y estatua del conde Haig | Modelados, pendientes de tu aprobación |
-| Mujeres de la II Guerra Mundial, Slim, Alanbrooke y Montgomery | En su sitio y con su nombre, **con figuras neutras**: ver «Antes de publicar» |
+| Mujeres de la II Guerra Mundial, Slim, Alanbrooke y Montgomery | En su sitio y con su nombre, **con figuras neutras por decisión tuya del 25-12-2026** |
 | Casas corrientes | Comparten una sola fachada con distinto tono, por decisión tuya del 25-12-2026. Planta real; aspecto, no |
-| Banqueting House, Horse Guards, Parlamento, Westminster Hall, St Margaret's, 10 Downing Street y Old War Office | **Volúmenes lisos sin modelar**: son monumentos y no deben llevar la fachada corriente |
+| Banqueting House | Modelada en dos niveles, pendiente de tu aprobación. Costado norte y frente este, estimados |
+| Horse Guards | Modelado en dos niveles, con patio, torrecilla del reloj y garitas, pendiente de tu aprobación. El frente a Horse Guards Parade va simplificado |
+| Whitehall entre Haig y Horse Guards | Calle prolongada 70 m, solo para dar frente a esos dos edificios. Bordillos e isletas de Whitehall reales; marcas, farolas y bolardos nuevos, estimados. Falta el paso de peatones con semáforo que hay junto a Horse Guards Avenue |
+| Parlamento, Westminster Hall, St Margaret's, 10 Downing Street y Old War Office | **Volúmenes lisos sin modelar**: son monumentos y no deben llevar la fachada corriente |
 | Autobús New Routemaster | Exterior propio en dos niveles de detalle, **aprobado por ti el 25-12-2026**. Circula guiado, para en su parada y abre puertas. Interior provisional. Detalle en [autobus.md](autobus.md) |
 
 ## Qué es real y qué no
@@ -39,7 +42,7 @@ No hay logotipos de TfL: las paradas usan una placa neutra.
 
 ## Probado sin GPU
 
-Las 23 vistas se dibujan en WebGL sin errores, con un máximo de 2,56 millones de triángulos y unas 1.400 llamadas; con las fachadas anteriores eran 2,3 millones y 1.100. **El coste ha vuelto a subir y hay que medirlo en tu PC.** Las vistas nuevas se han probado también de noche (20 y 22), en nublado (19) y en WebGPU (19 y 20). El motor sigue sin decidir.
+Las 29 vistas (0 a 28) se dibujan en WebGL sin errores, con un máximo de 2,66 millones de triángulos y unas 1.600 llamadas. **El coste ha vuelto a subir y hay que medirlo en tu PC.** Las vistas nuevas se han probado también de noche (24, 26 y 27), en nublado (24 a 26) y en WebGPU (24 y 26). El motor sigue sin decidir.
 
 ## Antes de publicar
 

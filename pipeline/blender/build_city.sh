@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reconstruye los activos de la muestra desde cero: texturas, .blend, GLB comprimidos.
-# Uso: pipeline/blender/build_city.sh <python con numpy y Pillow> <blender> [treasury|tower|east|foreign_office|cabinet_office|defence|monuments|facade|street|all]
+# Uso: pipeline/blender/build_city.sh <python con numpy y Pillow> <blender> [treasury|tower|east|foreign_office|cabinet_office|defence|banqueting_house|horse_guards|monuments|facade|street|all]
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 python=$1 blender=$2 what=${3:-all} city=pipeline/blender/city tmp=data/build/city
@@ -21,7 +21,7 @@ if [[ $what == all || $what == east ]]; then
   for l in 0 1; do node pipeline/blender/pack.ts "$tmp/east/lod$l.glb" assets-src/buildings/east/lod$l.glb piedra_lisa,piedra_sillar,piedra_rustica,piedra_vermiculada; done
   cp "$tmp/east/east_north.blend" "$tmp/east/east_south.blend" assets-src/buildings/east/
 fi
-for block in foreign_office cabinet_office defence; do
+for block in foreign_office cabinet_office defence banqueting_house horse_guards; do
   if [[ $what == all || $what == "$block" ]]; then
     "$python" $city/stone.py "$tmp/tex"
     run $city/build_west.py -- "$tmp/tex" "$tmp/$block" $block
