@@ -53,8 +53,8 @@ def headlamp(sg, bezel, detail):
     du = np.sign(S.base(s + 0.01, v) @ u - S.base(s - 0.01, v) @ u)
     q = np.stack([s + du * 0.196 * np.cos(t), v + 0.196 * np.sin(t)], -1)
     surf = lambda k, h: S.base(s + (q[:, 0] - s) * k, v + (q[:, 1] - v) * k) + S.normal(s + (q[:, 0] - s) * k, v + (q[:, 1] - v) * k) * h
-    L = [surf(1.0, -0.004), surf(0.97, 0.010) * 0.7 + ring(0.182, 0) * 0.3, surf(0.90, 0.02) * 0.25 + ring(0.170, 0.006) * 0.75, ring(0.152, 0.006), ring(0.146, 0.0), ring(0.142, -0.012), ring(0.141, -0.013), ring(0.060, -0.020), ring(0.052, -0.012), ring(0.046, -0.012)]
-    mats = [bezel, bezel, bezel, "rubber", "metal", "metal", "metal", "metal", "metal"]
+    L = [surf(1.0, -0.004), surf(0.97, 0.010) * 0.7 + ring(0.182, 0) * 0.3, surf(0.90, 0.02) * 0.25 + ring(0.170, 0.006) * 0.75, ring(0.152, 0.006), ring(0.148, 0.0), ring(0.145, -0.012), ring(0.139, -0.009), ring(0.066, -0.014), ring(0.056, 0.004), ring(0.043, -0.012)]
+    mats = [bezel, bezel, bezel, "rubber", "rubber", "metal", "metal", "metal", "metal"]
     body, head, drl, lens = Mesh(), Mesh(), Mesh(), Mesh()
 
     def loft(m, rows, ms):
@@ -68,11 +68,11 @@ def headlamp(sg, bezel, detail):
         m.add(V, f, [ms[i] for i in range(len(rows) - 1) for _ in range(k)])
 
     loft(body, L, mats)
-    loft(head, [ring(0.046, -0.012), ring(0.030, -0.004), ring(1e-4, 0.0)], ["light_head"] * 2)
+    loft(head, [ring(0.044, -0.012), ring(0.030, -0.001), ring(1e-4, 0.004)], ["light_head"] * 2)
     if detail:
         for i in range(8):
             a = 2 * np.pi * (i + 0.5) / 8
-            cc = c - ax * 0.0165 + 0.102 * (np.cos(a) * u + np.sin(a) * w)
+            cc = c - ax * 0.0105 + 0.102 * (np.cos(a) * u + np.sin(a) * w)
             tt = np.linspace(0, 2 * np.pi, 10, endpoint=False)
             rr = lambda r, d: cc + ax * d + r * (np.cos(tt)[:, None] * u + np.sin(tt)[:, None] * w)
             V = np.vstack([rr(0.0175, 0.0), rr(0.0145, 0.008), [cc + ax * 0.0105]])
@@ -80,6 +80,11 @@ def headlamp(sg, bezel, detail):
             if np.cross(V[1] - V[0], V[11] - V[0]) @ ax < 0:
                 f = [x[::-1] for x in f]
             drl.add(V, f, "light_drl")
+            V = np.vstack([rr(0.0245, 0.0005), rr(0.0170, 0.0015)])
+            f = [(j, (j + 1) % 10, 10 + (j + 1) % 10, 10 + j) for j in range(10)]
+            if np.cross(V[1] - V[0], V[11] - V[0]) @ ax < 0:
+                f = [x[::-1] for x in f]
+            body.add(V, f, "rubber")
         loft(lens, [ring(0.145, 0.001), ring(0.10, 0.010), ring(0.05, 0.0135), ring(1e-4, 0.0145)], ["lens"] * 3)
     else:
         loft(drl, [ring(0.115, -0.0145), ring(0.085, -0.0155)], ["light_drl"])

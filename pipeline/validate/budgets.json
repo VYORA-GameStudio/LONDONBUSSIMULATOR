@@ -1,6 +1,27 @@
 [
-  { "prefix": "assets-src/buses/player/exterior", "maxTriangles": 80000, "maxMB": 8 },
+  {
+    "prefix": "assets-src/buses/player/exterior", "maxTriangles": 80000, "maxMB": 8,
+    "requiredNodes": [
+      "body", "glass", "door_front", "door_front_a", "door_front_b", "door_middle_a",
+      "door_middle_b", "door_rear", "door_rear_a", "door_rear_b", "wheel_FL", "wheel_FR",
+      "wheel_RL", "wheel_RR", "steer_FL", "steer_FR", "wiper_L", "wiper_R",
+      "mirror_L", "mirror_R", "blind_front", "blind_side", "blind_rear", "light_head_L",
+      "light_head_R", "light_drl", "light_ind_L", "light_ind_R", "light_tail", "light_reverse",
+      "light_brake_high", "light_fog_rear", "light_saloon", "step_1", "step_2", "step_3"
+    ]
+  },
   { "prefix": "assets-src/buses/player/interior", "maxTriangles": 100000, "maxMB": 8 },
+  {
+    "prefix": "assets-src/buses/lod1/exterior", "maxTriangles": 25000, "maxMB": 3,
+    "requiredNodes": [
+      "body", "glass", "door_front", "door_front_a", "door_front_b", "door_middle_a",
+      "door_middle_b", "door_rear", "door_rear_a", "door_rear_b", "wheel_FL", "wheel_FR",
+      "wheel_RL", "wheel_RR", "steer_FL", "steer_FR", "wiper_L", "wiper_R",
+      "mirror_L", "mirror_R", "blind_front", "blind_side", "blind_rear", "light_head_L",
+      "light_head_R", "light_drl", "light_ind_L", "light_ind_R", "light_tail", "light_reverse",
+      "light_brake_high", "light_fog_rear", "light_saloon", "step_1", "step_2", "step_3"
+    ]
+  },
   { "prefix": "assets-src/buses/lod1", "maxTriangles": 25000, "maxMB": 3 },
   { "prefix": "assets-src/landmarks", "maxTriangles": 60000, "maxMB": 6 },
   { "prefix": "assets-src/facades", "maxTriangles": 4000, "maxMB": 1 },

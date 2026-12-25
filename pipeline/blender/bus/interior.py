@@ -10,15 +10,20 @@ from shell import lining_mesh
 
 LOW, UP = 0.335, 2.515  # suelos; 0,335 es el escalón oficial de la puerta 3
 SLAB = 0.105
+WELL = 0.66  # semilongitud del paso de rueda
 
 
 def deck(m, z, mat, y0, y1, x0=-9, x1=9, up=True, inset=0.07):
-    """Losa horizontal recortada por la planta de la carrocería a esa altura."""
-    ys = np.unique(np.r_[np.linspace(y0, y1, 3 if y1 < 6.9 and y0 > -0.9 else 10)])
+    """Losa horizontal recortada por la planta de la carrocería y por los pasos de rueda."""
+    cuts = [c for a in (0.0, S.WHEELBASE) for c in (a - WELL, a - WELL + 1e-4, a + WELL, a + WELL + 1e-4) if z < 1 and y0 < c < y1]
+    ys = np.unique(np.r_[np.linspace(y0, y1, 3 if y1 < 6.9 and y0 > -0.9 else 10), cuts])
     v = float(S.v_of_z(z))
     s = np.linspace(S.S_REAR_C, S.S_FRONT_C, 900)
     P = S.base(s, np.full_like(s, v))
     half = np.interp(ys, P[:, 1], P[:, 0]) - inset
+    for a, w in ((0.0, 0.57), (S.WHEELBASE, 0.67)):
+        if z < 1:
+            half[(ys > a - WELL) & (ys < a + WELL)] = w
     V, f = [], []
     for y, h in zip(ys, half):
         V += [(max(x0, -h), y, z), (min(x1, h), y, z)]
@@ -36,15 +41,13 @@ def seat(m, x, y, z, back=1, driver=False):
     m.rbox((x - w, b0, z + 0.42), (x + w, b1, z + (1.18 if driver else 0.98)), "seat", 0.035)
 
 
-def stairs(m, steps, w, mat="floor"):
-    """`steps`: [(centro, dirección de avance, z)] -> huella y contrahuella."""
+def stairs(m, steps, w, side="wine"):
+    """`steps`: [(centro, dirección de avance, z, huella, contrahuella)] como cajas macizas."""
     for c, d, z, run, rise in steps:
-        c, d = np.array(c), np.array(d)
-        e = np.array([-d[1], d[0]])
-        p = [c - d * run / 2 - e * w / 2, c + d * run / 2 - e * w / 2, c + d * run / 2 + e * w / 2, c - d * run / 2 + e * w / 2]
-        V = [(*q, z) for q in p] + [(*p[0], z - rise), (*p[3], z - rise)]
-        m.add(V, [(0, 1, 2, 3)], mat)
-        m.add([V[0], V[3], V[5], V[4]], [(0, 1, 2, 3)], "trim")
+        hx, hy = (run / 2, w / 2) if abs(d[0]) > 0.5 else (w / 2, run / 2)
+        lo, hi = (c[0] - hx, c[1] - hy, z - rise - 0.06), (c[0] + hx, c[1] + hy, z)
+        m.box(lo, (hi[0], hi[1], z - 0.012), side)
+        m.box((lo[0], lo[1], z - 0.012), hi, "floor")
 
 
 def build(B, regions, detail=True):
@@ -85,14 +88,20 @@ def build(B, regions, detail=True):
         low = [(x, y, 1) for y in (1.30, 2.12) for x in cols] + [(x, -0.62, 1) for x in cols] + [(x, 0.55, -1) for x in cols]
         low += [(0.98, 2.95, 1), (0.53, 2.95, 1), (0.98, 3.75, 1), (0.53, 3.75, 1), (-0.98, 5.08, 1), (-0.53, 5.08, 1)]
         for x, y, b in low[:22]:
-            seat(m, x, y, LOW + (0.38 if abs(y) < 0.7 else ped if y < 2.5 else 0), b)
-        for x0, x1 in ((-1.18, -0.30), (0.30, 1.18)):
-            m.box((x0, -0.98, LOW), (x1, 2.45, LOW + ped), "floor")
+            seat(m, x, y, LOW + (0.79 - 0.36 if abs(y) < 0.7 else ped if y < 2.5 else 0), b)
+        for sg in (-1, 1):  # tarimas y cajones de los pasos de rueda
+            b = lambda x0, x1, y0, y1, z0, z1, mat: m.box((min(sg * x0, sg * x1), y0, z0), (max(sg * x0, sg * x1), y1, z1), mat)
+            b(0.30, 1.18, WELL, 2.45, LOW, LOW + ped, "floor")
+            b(0.30, 0.55, -WELL, WELL, LOW, LOW + 0.38, "floor")
+            b(0.30, 1.20, -WELL - 0.02, WELL + 0.02, 1.115, 1.13, "wine")
+            b(0.555, 0.575, -WELL, WELL, LOW, 1.12, "wine")
+            b(0.655, 0.675, S.WHEELBASE - WELL, S.WHEELBASE + WELL, LOW, 1.12, "wine")
+            b(0.66, 1.20, S.WHEELBASE - WELL, S.WHEELBASE + WELL, 1.115, 1.13, "wine")
     # puesto de conducción, a la derecha
     seat(m, 0.62, 7.22, LOW + 0.18, 1, True)
     m.box((0.36, 6.95, LOW), (0.88, 7.45, LOW + 0.5), "dark")
     m.box((0.14, 6.86, LOW), (1.18, 6.90, 2.40), "wine")
-    m.box((0.12, 6.90, LOW), (0.15, 7.85, 1.45), "trim")
+    m.box((0.12, 6.90, LOW), (0.15, 7.85, 1.30), "dark")
     dash = [(7.72, 0.98), (7.84, 1.13), (8.02, 1.17), (8.20, 1.12), (8.32, 0.98)]
     V = [(x, y, z) for x in (0.02, 1.04) for y, z in [(7.72, LOW), *dash]]
     q = len(dash) + 1
@@ -105,7 +114,7 @@ def build(B, regions, detail=True):
     m.tube([c, (0.62, 7.86, 0.98)], 0.03, "dark", 6)
     # barras
     if detail:
-        for x, y in ((-0.30, 7.95), (-1.02, 6.70), (-0.35, 4.62), (-0.35, 3.30), (0.30, 4.55), (-0.32, 0.95), (0.32, 0.95), (-0.32, -0.92), (0.32, -0.92), (-0.98, -1.20)):
+        for x, y in ((-0.55, 7.95), (-1.02, 6.70), (-0.35, 4.62), (-0.35, 3.30), (0.30, 4.55), (-0.32, 0.95), (0.32, 0.95), (-0.32, -0.92), (0.32, -0.92), (-0.98, -1.20)):
             m.tube([(x, y, LOW), (x, y, 2.41)], 0.0165, "pole", 7, cap=False)
         m.tube([(-0.28, -2.22, LOW), (-0.28, -2.22, 2.42)], 0.0165, "pole", 7, cap=False)
         rail = bend([(-0.28, -2.22, 1.25), (0.05, -2.28, 1.28), (0.80, -2.18, 2.25), (1.02, -1.75, 2.75)], 0.15, 3)

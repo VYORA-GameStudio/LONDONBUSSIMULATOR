@@ -191,6 +191,7 @@ def steps(B):
     for name, (a, b), z in (("step_1", ends(7.89, 6.67), 0.315), ("step_2", ends(4.57, 3.34), 0.315), ("step_3", s3, 0.335)):
         t = np.linspace(a, b, 14 if name == "step_3" else 3)
         P, n = S.base(t, np.full_like(t, z)), S.normal(t, np.full_like(t, z))
+        P[:, 2], n[:, 2] = z, 0.0
         rows = [P - n * 0.016 - [0, 0, 0.022], P - n * 0.016, P - n * 0.050, P - n * 0.105]
         k = len(t)
         f = [(r * k + j, r * k + j + 1, (r + 1) * k + j + 1, (r + 1) * k + j) for r in range(3) for j in range(k - 1)]

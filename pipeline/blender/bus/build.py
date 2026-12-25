@@ -4,7 +4,6 @@
 
 Escribe assets-src/buses/player/new_routemaster.blend y exterior.glb, el LOD1 y sus fichas.
 """
-import json
 import os
 import sys
 
@@ -29,11 +28,11 @@ ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 OUT = ARGS[ARGS.index("--out") + 1] if "--out" in ARGS else os.path.join(ROOT, "assets-src", "buses")
 
-# bisagra de cada hoja: (y, lado) sobre la chapa; se abre girando en z o deslizando en y
+# canto exterior de cada hoja (y sobre la chapa); recorridos en docs/etapa-1/autobus.md
 DOOR_PIVOT = {
-    "door_front_a": (7.905, None), "door_front_b": (6.655, None),
-    "door_middle_a": (4.585, None), "door_middle_b": (3.325, None),
-    "door_rear_a": (-1.085, None), "door_rear_b": (-1.90, None),
+    "door_front_a": 7.905, "door_front_b": 6.655,
+    "door_middle_a": 4.585, "door_middle_b": 3.325,
+    "door_rear_a": -1.085, "door_rear_b": -1.90,
 }
 
 
@@ -47,14 +46,15 @@ def bodywork(B, regions, detail):
     opt = {} if detail else dict(turn=0.42, maxlen=1.6, eps=0.016, clear=0.07)
     parts = shell.build(regions, **opt)
     names = {"body": "exterior", "glass": "exterior", "plates": "rotulos"}
-    parents = {}
-    obs = {}
+    parents, obs = {}, {}
     for k in sorted(parts):
         p = parts[k]
         col = names.get(k, "puertas" if k.startswith("door") else "rotulos")
         origin, parent = (0, 0, 0), None
         if k in DOOR_PIVOT:
-            origin = tuple(S.base(S.near(DOOR_PIVOT[k][0], 1.0)[0], 1.0) * [1, 1, 0] + [0, 0, 0.335])
+            origin = tuple(S.base(S.near(DOOR_PIVOT[k], 1.0)[0], 1.0) * [1, 1, 0] + [0, 0, 0.335])
+            if k == "door_rear_b":  # la hoja curva gira sobre la jamba trasera
+                origin = (*max((tuple(q) for q in p.v), key=lambda q: q[0])[:2], 0.335)
             group = k[:-2]
             if group != "door_middle":
                 if group not in parents:

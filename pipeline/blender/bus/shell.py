@@ -253,6 +253,32 @@ def quad(part, top, low, toward, sv, h, mat, n):
     part.add(P, [nn] * 4, uv[[0, 1, 1, 0]], f, [mat] * len(f))
 
 
+def cut_z(v, n, tris, z0):
+    """Parte los triángulos por un plano horizontal para que el cambio de color sea una línea limpia."""
+    out, cache = [], {}
+
+    def mid(a, b):
+        k = (min(a, b), max(a, b))
+        if k not in cache:
+            t = (z0 - v[k[0]][2]) / (v[k[1]][2] - v[k[0]][2])
+            v.append(v[k[0]] * (1 - t) + v[k[1]] * t)
+            q = n[k[0]] * (1 - t) + n[k[1]] * t
+            n.append(q / np.linalg.norm(q))
+            cache[k] = len(v) - 1
+        return cache[k]
+
+    for t in tris:
+        up = [v[i][2] > z0 for i in t]
+        if all(up) or not any(up) or min(abs(v[i][2] - z0) for i in t) < 1e-5:
+            out.append(t)
+            continue
+        k = next(i for i in range(3) if up[i] != up[(i + 1) % 3] and up[i] != up[(i + 2) % 3])
+        a, b, c = t[k], t[(k + 1) % 3], t[(k + 2) % 3]
+        ab, ca = mid(a, b), mid(a, c)
+        out += [(a, ab, ca), (ab, b, c), (ab, c, ca)]
+    return out
+
+
 def lining_mesh(regions, detail=True):
     """Cara interior: chapa a 5 cm hacia dentro con los huecos de cristales, puertas y ruedas."""
     from layout import recess
@@ -264,16 +290,18 @@ def lining_mesh(regions, detail=True):
     m = owner < 0
     idx, inv = np.unique(F[m], return_inverse=True)
     P, N = S.base(V[idx, 0], V[idx, 1]), S.normal(V[idx, 0], V[idx, 1])
-    z = S.section(C[m][:, 1])[1]
-    mats = ["wine" if a < 1.33 or 2.45 < a < 3.2 else "trim" for a in z]
     v, n, f = list(P - N * (0.05 + recess(P))[:, None]), list(-N), [tuple(int(i) for i in t[::-1]) for t in inv.reshape(-1, 3)]
+    for z0 in (1.33, 2.45, 3.2) if detail else ():
+        f = cut_z(v, n, f, z0)
+    z = [np.mean([v[i][2] for i in t]) for t in f]
+    mats = ["wine" if a < 1.33 or 2.45 < a < 3.2 else "trim" for a in z]
     # marco entre el cristal y la cara interior
     adj = defaultdict(list)
     for t, q in enumerate(F):
         for j in range(3):
             a, b = int(q[j]), int(q[(j + 1) % 3])
             adj[(min(a, b), max(a, b))].append(t)
-    for (a, b), ts in adj.items():
+    for (a, b), ts in adj.items() if detail else ():
         if len(ts) == 2 and (owner[ts[0]] < 0) != (owner[ts[1]] < 0):
             t0, t1 = ts if owner[ts[0]] < 0 else ts[::-1]
             sv = V[[a, b]]

@@ -1,0 +1,8 @@
+{
+  "title": "Autobús del jugador, fuente editable de Blender",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-24",
+  "notes": "Geometría y texturas generadas por pipeline/blender/bus. Rótulos dibujados con la fuente Inter (SIL OFL 1.1) incluida en Blender; solo se guarda la imagen. Fotografías usadas como guía visual, sin copiarlas: docs/etapa-1/autobus.md."
+}

@@ -64,7 +64,7 @@ def _shift(prof, seg, sign, dx):
 
 
 def build(B, detail=True):
-    seg = 44 if detail else 18
+    seg = 44 if detail else 20
     for name, sign, y in (("FL", -1, S.WHEELBASE), ("FR", 1, S.WHEELBASE), ("RL", -1, 0.0), ("RR", 1, 0.0)):
         front = name[0] == "F"
         x = sign * ((1.222 - 0.1575) if front else (1.222 - 0.1375))
