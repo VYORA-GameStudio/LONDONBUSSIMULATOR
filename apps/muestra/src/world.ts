@@ -9,6 +9,7 @@ import facadeNormalUrl from '../../../assets-src/facades/corriente_normal.jpg?ur
 import facadeRoughUrl from '../../../assets-src/facades/corriente_rugosidad.jpg?url';
 import monumentsUrl from '../../../assets-src/landmarks/monuments.glb?url';
 import towerUrl from '../../../assets-src/landmarks/elizabeth_tower.glb?url';
+import { Batches } from './batches.ts';
 import type { Mood } from './sky.ts';
 import { lightAt } from './vehicles.ts';
 
@@ -29,7 +30,8 @@ export class World {
   readonly #sector: SectorData;
   readonly #materials = new Map<string, MeshStandardMaterial[]>();
   readonly #original = new Map<MeshStandardMaterial, { color: Color; roughness: number }>();
-  readonly #swaps: { near: Object3D; far: Object3D | undefined; box: Box3 }[] = [];
+  readonly #swaps: { near: Object3D; far: Object3D | undefined; box: Box3; close: boolean }[] = [];
+  readonly #batches: Batches;
   readonly #monuments: readonly Box3[];
   readonly #lenses: InstancedMesh;
   readonly #lamps: Vector3[] = [];
@@ -45,14 +47,16 @@ export class World {
     this.#monuments = sector.monuments.flatMap(({ id }) => monuments.getObjectByName(id) ?? []).map((o) => new Box3().setFromObject(o));
     for (const { mark, near, far } of blocks) {
       const pivot = placed(mark);
-      pivot.add(near, far);
-      scene.add(pivot);
+      pivot.add(near, far); // no entra en la escena: lo dibujan los lotes
       pivot.updateMatrixWorld(true);
       const byName = new Map(far.children.map((o) => [o.name, o]));
-      for (const node of near.children) this.#swaps.push({ near: node, far: byName.get(node.name), box: new Box3().setFromObject(node) });
+      for (const node of near.children) this.#swaps.push({ near: node, far: byName.get(node.name), box: new Box3().setFromObject(node), close: true });
     }
     scene.add(this.#clockTower(tower));
     for (const root of [street, tower, monuments, ...blocks.flatMap(({ near, far }) => [near, far])]) this.#prepare(root);
+    this.#batches = new Batches(blocks.flatMap(({ near, far }) => [...near.children, ...far.children]));
+    for (const { far } of this.#swaps) if (far) this.#batches.show(far, false);
+    scene.add(this.#batches.root);
     street.traverse((o) => {
       if (o instanceof InstancedMesh && /farola/.test(`${o.name}${o.parent?.name}`) && materialName(o) === 'cristal_farola') {
         const m = new Matrix4();
@@ -251,10 +255,14 @@ export class World {
 
   /** Nivel de detalle, semáforos y farolas cercanas. */
   update(camera: Camera, time: number, detailRadius: number): void {
-    for (const { near, far, box } of this.#swaps) {
-      const close = box.distanceToPoint(camera.position) < detailRadius || !far;
-      near.visible = close;
-      if (far) far.visible = !close;
+    for (const swap of this.#swaps) {
+      const distance = swap.box.distanceToPoint(camera.position);
+      // un margen de 6 m evita que una pieza cambie de detalle una y otra vez en el límite
+      const close = !swap.far || distance < detailRadius + (swap.close ? 6 : 0);
+      if (close === swap.close) continue;
+      swap.close = close;
+      this.#batches.show(swap.near, close);
+      if (swap.far) this.#batches.show(swap.far, !close);
     }
     this.#sector.signals.forEach((s, i) => {
       const light = lightAt(s.crossing, time);

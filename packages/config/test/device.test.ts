@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { allowedQuality, isMobile, nextScale } from '#config';
+import { allowedQuality, isMobile, ResolutionGovernor } from '#config';
 
 test('el móvil solo admite calidad media; el PC, las tres', () => {
   for (const asked of ['low', 'medium', 'high', 'otra', null]) assert.equal(allowedQuality(true, asked), 'medium');
@@ -15,11 +15,25 @@ test('un portátil táctil con ratón sigue siendo un PC', () => {
   assert.equal(isMobile({ coarse: true, hover: false, forced: '0' }), false);
 });
 
-test('la resolución del móvil baja, se recupera y no sale de sus límites', () => {
-  let scale = 1;
-  for (let i = 0; i < 20; i++) scale = nextScale(scale, 15);
-  assert.equal(scale, 0.6);
-  assert.equal(nextScale(scale, 40), 0.6);
-  for (let i = 0; i < 20; i++) scale = nextScale(scale, 60);
-  assert.equal(scale, 1);
+test('la resolución baja hasta que va fluido y no oscila', () => {
+  const g = new ResolutionGovernor();
+  const fps = (): number => Math.min(60, 40 / g.scale ** 2); // limitado por la gráfica
+  let changes = 0;
+  for (let i = 0; i < 200; i++) if (g.measure(fps())) changes++;
+  assert.ok(fps() >= 52 && g.scale < 1, `${g.scale}`);
+  assert.ok(changes <= 5, `${changes} cambios`);
+});
+
+test('si bajar la resolución no ayuda, la devuelve y deja de probar', () => {
+  const g = new ResolutionGovernor();
+  let changes = 0;
+  for (let i = 0; i < 100; i++) if (g.measure(30)) changes++; // ahorro de batería: 30 FPS fijos
+  assert.equal(g.scale, 1);
+  assert.equal(changes, 2);
+});
+
+test('nunca sale de sus límites', () => {
+  const g = new ResolutionGovernor();
+  for (let f = 5; f < 50; f += 5) g.measure(f);
+  assert.ok(g.scale >= 0.55 && g.scale <= 1);
 });

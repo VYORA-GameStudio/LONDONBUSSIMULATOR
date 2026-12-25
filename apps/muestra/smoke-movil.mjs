@@ -13,7 +13,7 @@ const { chromium, devices } = createRequire(import.meta.url)('playwright');
 const out = resolve(option('salida', 'data/build/capturas'));
 const model = option('movil', 'Pixel 7');
 mkdirSync(out, { recursive: true });
-const dir = resolve('apps/muestra/dist-web');
+const dir = resolve(option('dir', 'apps/muestra/dist-web'));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const server = createServer((req, res) => {
   const path = join(dir, new URL(req.url, 'http://x').pathname.replace(/\/$/, '/index.html'));
@@ -29,6 +29,17 @@ const { defaultBrowserType: _, ...device } = devices[`${model} landscape`];
 // a un tercio de la resolución: aquí dibuja la CPU
 const context = await browser.newContext({ ...device, deviceScaleFactor: 1 });
 const page = await context.newPage();
+// cambiar el tamaño del lienzo lo borra: si nada dibuja después en el mismo fotograma, se ve negro
+await page.addInitScript(() => {
+  let blank = false;
+  window.negros = { cambios: 0, vistos: 0 };
+  const width = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width');
+  Object.defineProperty(HTMLCanvasElement.prototype, 'width', { ...width, set(v) { width.set.call(this, v); if (this.isConnected) (blank = true), window.negros.cambios++; } });
+  const gl = WebGL2RenderingContext.prototype;
+  for (const name of ['drawElements', 'drawArrays']) { const draw = gl[name]; gl[name] = function (...a) { blank = false; return draw.apply(this, a); }; }
+  const raf = window.requestAnimationFrame;
+  window.requestAnimationFrame = (f) => raf((t) => { f(t); if (blank && window.muestra?.device().playing) window.negros.vistos++, (blank = false); });
+});
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errors.push(m.text()));
 page.on('response', (r) => r.status() >= 400 && !/favicon/.test(r.url()) && errors.push(`${r.status()} ${r.url()}`));
@@ -96,6 +107,8 @@ await page.tap('#menu');
 check((await page.isVisible('#top')) && (await page.isVisible('#info')), 'abre el menú');
 await page.screenshot({ path: join(out, `movil-${model}-menu.png`), timeout: 60_000 });
 await page.tap('#menu');
+const black = await page.evaluate(() => window.negros);
+check(black.cambios > 0 && black.vistos === 0, `sin fotogramas negros (${black.vistos} en ${black.cambios} cambios de tamaño)`);
 await browser.close();
 server.close();
 if (errors.length) {
