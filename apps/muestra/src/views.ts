@@ -62,5 +62,13 @@ export const VIEWS: readonly View[] = [
   { name: 'Foreign Office desde el parque', x: -112, y: null, z: 120, to: [-52, 22, 140], fov: 66 },
   { name: 'Parliament Square', x: 84, y: null, z: 402, to: [200, 34, 356], fov: 68 },
   { name: 'Old Palace Yard', x: 176, y: null, z: 520, to: [214, 40, 610], fov: 62 },
+  { name: '10 Downing Street', x: 50.5, y: null, z: 87, to: [48, 10.5, 72], fov: 74 },
+  { name: 'Verja de Downing Street', x: 147, y: null, z: 91, to: [130, 7, 85.5], fov: 62 },
+  { name: 'Downing Street hacia el parque', x: 72, y: null, z: 83, to: [20, 11, 74], fov: 66 },
+  { name: 'Bridge Street y su carril bici', x: 232, y: 9.5, z: 339, to: [322, 5, 333], fov: 60 },
+  { name: 'Entrada al puente', x: 312, y: 14, z: 341, to: [400, 6, 333], fov: 62 },
+  { name: 'London Eye desde el puente', x: 500, y: null, z: 328, to: [600, 66, 60], fov: 50 },
+  { name: 'Al pie del London Eye', x: 626, y: null, z: 84, to: [604, 48, 54], fov: 88 },
+  { name: 'London Eye desde el Embankment', x: 337, y: null, z: 120, to: [600, 70, 58], fov: 46 },
   { name: 'La zona entera a vista de pájaro', x: 420, y: 230, z: 600, to: [185, 0, 300], fov: 50 },
 ];

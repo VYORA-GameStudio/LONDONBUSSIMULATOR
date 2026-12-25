@@ -38,10 +38,12 @@ export interface SectorData {
   readonly axis: readonly Point2[];
   readonly lanes: readonly Lane[];
   readonly crossings: readonly { readonly z: number; readonly x: readonly [number, number]; readonly signals: boolean; readonly origin: Origin }[];
-  readonly signals: readonly { readonly at: Point2; readonly faces: 'N' | 'S'; readonly crossing: number; readonly origin: Origin }[];
+  readonly signals: readonly { readonly at: Point2; readonly faces: 'N' | 'S' | 'E' | 'W'; readonly crossing: number; readonly origin: Origin }[];
   readonly barriers: readonly { readonly kind: string; readonly line: readonly Point2[]; readonly origin: Origin }[];
   readonly props: readonly { readonly kind: string; readonly at: Point2; readonly origin: Origin }[];
   readonly greens: readonly (Area & { readonly origin: Origin })[];
+  /** Marcas viales y registros, como líneas en planta. */
+  readonly marks: readonly { readonly kind: string; readonly line: readonly Point2[] }[];
   readonly gravel: readonly Area[];
   readonly water: readonly (Area & { readonly kind: 'river' | 'lake'; /** Altura de la lámina. */ readonly level: number; readonly origin: Origin })[];
   /** Eje del tablero sobre el río, de orilla a orilla. */
@@ -61,7 +63,7 @@ export function parseSector(value: unknown): SectorData {
   const data = value as Partial<SectorData> | null;
   if (typeof data !== 'object' || data === null) throw new Error('sector: no es un objeto');
   if (data.format !== SECTOR_FORMAT) throw new Error(`sector: formato ${String(data.format)}, se esperaba ${SECTOR_FORMAT}`);
-  for (const key of ['blocks', 'lanes', 'crossings', 'signals', 'greens', 'water', 'monuments', 'buildings', 'solids', 'landmarks', 'sources'] as const) {
+  for (const key of ['blocks', 'lanes', 'crossings', 'signals', 'marks', 'greens', 'water', 'monuments', 'buildings', 'solids', 'landmarks', 'sources'] as const) {
     if (!Array.isArray(data[key]) || data[key].length === 0) throw new Error(`sector ${data.id}: falta «${key}»`);
   }
   const g = data.ground;

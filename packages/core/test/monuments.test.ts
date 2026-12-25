@@ -28,5 +28,5 @@ test('ningún carril atraviesa una isleta', () => {
 
 test('los monumentos pendientes están señalados y no son edificios corrientes', () => {
   const names = new Set(sector.buildings.flatMap((b) => b.pending ?? []));
-  for (const name of ['10 Downing Street', 'Old War Office']) assert.ok(names.has(name), name);
+  for (const name of ['Old War Office']) assert.ok(names.has(name), name);
 });

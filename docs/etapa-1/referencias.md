@@ -154,3 +154,23 @@ Planta y niveles: partes 3D de OpenStreetMap, vía Overture: reloj entre 48,5 y 
 | Foto en Wikimedia Commons | Uso |
 |---|---|
 | [North facade of Westminster Abbey](https://commons.wikimedia.org/wiki/File:North_facade_of_Westminster_Abbey.jpg) | Solo consulta visual; no se redistribuye |
+
+## Recorrido de Parliament Square a Lambeth
+
+- **Real:** bordillos, isleta central del Embankment, trazado de los carriles bici y pasos de peatones, de Overture. En el puente, carriles bici segregados de 1,8 m a cada lado, según [TfL](https://tfl.gov.uk/info-for/media/press-releases/2015/november/major-safety-improvements-on-westminster-bridge-proposed).
+- **Estimado:** número de carriles, líneas rojas dobles, líneas de alto, sumideros, registros, y posición y fases de los semáforos nuevos.
+
+## Downing Street 10, 11 y 12
+
+- **Real:** plantas de Overture; aleros, cumbreras y retranqueos del LiDAR.
+- **Descrito en las fuentes:** el 10 tiene tres plantas, sótano, mansarda con buhardillas y cinco ventanas de ancho ([Historic England](https://historicengland.org.uk/listing/the-list/list-entry/1210759), [Survey of London](https://www.british-history.ac.uk/survey-london/vol14/pt3/pp113-141)). Ladrillo pintado de negro, y puerta negra de seis cuarterones con farol y corona ([Wikipedia](https://en.wikipedia.org/wiki/10_Downing_Street)). El 12, rehecho por Raymond Erith en ladrillo rojo ([ficha](https://historicengland.org.uk/listing/the-list/list-entry/1210808)).
+- **Estimado:** vanos del 11 y del 12, puertas de ambos, alturas de planta, frentes traseros, cuerpo bajo del este y dibujo de la verja. **No se ha podido contrastar con fotos.** La puerta lleva un llamador liso, no la cabeza de león.
+- **Decisión de juego:** las hojas centrales de la verja están abiertas. En la realidad la calle está cerrada al público.
+
+## London Eye
+
+- **Documentado:** 120 m de diámetro, 32 cápsulas, eje de 23 m y una vuelta cada 30 minutos ([dosier de prensa](https://www.londoneye.com/media/1ksm3ac2/coca-cola-london-eye-press-pack.pdf)); 64 radios, dos patas inclinadas y seis tirantes ([Structurae](https://structurae.net/en/structures/london-eye), [Arup](https://www.arup.com/projects/the-london-eye)).
+- **Medido en LiDAR:** plano y centro de la rueda, cota del eje y apoyos de las patas.
+- **Estimado:** celosía de la llanta, herrajes y costillas de las cápsulas, anclaje de los tirantes, plataforma, pantalán y color de la luz nocturna.
+- **Simplificado:** las cápsulas son cuerpos de revolución y giran con la rueda, así que no llevan suelo ni asientos.
+- Sin marca ni patrocinador.

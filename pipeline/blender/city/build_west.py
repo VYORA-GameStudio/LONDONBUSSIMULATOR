@@ -1,6 +1,6 @@
 """Construye los frentes oeste en módulos instanciados. Uso:
 
-blender -b --factory-startup --python-exit-code 1 -P build_west.py -- <texturas> <salida> <foreign_office|cabinet_office|defence|banqueting_house|horse_guards|parliament|parliament_towers|westminster_hall|abbey|st_margarets|treasury_south|treasury_west|treasury_towers|treasury_courts|foreign_office_rest|westminster_bridge>
+blender -b --factory-startup --python-exit-code 1 -P build_west.py -- <texturas> <salida> <foreign_office|cabinet_office|defence|banqueting_house|horse_guards|parliament|parliament_towers|westminster_hall|abbey|st_margarets|treasury_south|treasury_west|treasury_towers|treasury_courts|foreign_office_rest|westminster_bridge|downing_street>
 """
 import math
 import os
@@ -14,6 +14,7 @@ import abbey as ab  # noqa: E402
 import banqueting  # noqa: E402
 import bridge  # noqa: E402
 import defence as d  # noqa: E402
+import downing  # noqa: E402
 import fco_rest  # noqa: E402
 import goggs  # noqa: E402
 import horseguards as hg  # noqa: E402
@@ -21,7 +22,7 @@ import st_margarets as sm  # noqa: E402
 import parliament as pw  # noqa: E402
 import west as w  # noqa: E402
 from build_treasury import bake, report  # noqa: E402
-from materials import STONES, materials  # noqa: E402
+from materials import STONES, TINTS, materials  # noqa: E402
 from mesh import Mesh, place  # noqa: E402
 from parts import RUSTIC, STONE, WALL, Detail, shift  # noqa: E402
 
@@ -166,22 +167,22 @@ def st_margarets(define, put):
 
 
 treasury_south, treasury_west, treasury_towers, treasury_courts = goggs.south, goggs.west, goggs.towers, goggs.courts
-westminster_bridge, foreign_office_rest = bridge.build, fco_rest.build
+westminster_bridge, foreign_office_rest, downing_street = bridge.build, fco_rest.build, downing.build
 
 # caliza de Anston, más dorada que la de Portland; el sillar medieval es más claro
 HONEY = {STONE: (1, .78, .51), WALL: (1, .82, .60), RUSTIC: (1, .80, .56)}
 GOGGS = ("treasury_south", "treasury_west", "treasury_towers", "treasury_courts", "foreign_office_rest")
-AREAS = {**{name: (-20, 120, -30, 240) for name in GOGGS}, "westminster_bridge": (-20, 270, -40, 40), "parliament": (-20, 160, -270, 60), "parliament_towers": (-20, 160, -270, 60), "westminster_hall": (-40, 80, -140, 40), "abbey": (-20, 190, -70, 60), "st_margarets": (-20, 70, -40, 40)}
+AREAS = {**{name: (-20, 120, -30, 240) for name in GOGGS}, "westminster_bridge": (-20, 270, -40, 40), "downing_street": (-10, 150, -40, 60), "parliament": (-20, 160, -270, 60), "parliament_towers": (-20, 160, -270, 60), "westminster_hall": (-40, 80, -140, 40), "abbey": (-20, 190, -70, 60), "st_margarets": (-20, 70, -40, 40)}
 GREY = {STONE: (1, .92, .77), WALL: (1, .88, .70), RUSTIC: (1, .88, .70)}  # caliza de Reigate y Portland, remendada
 
 WHITE = {STONE: (1, .97, .90), WALL: (1, .95, .86), RUSTIC: (1, .95, .86)}  # caliza de Portland
-TONES = {**{name: {} for name in GOGGS}, "westminster_bridge": {STONE: (.62, .63, .64), WALL: (.55, .56, .57)}, "abbey": GREY, "st_margarets": WHITE}
+TONES = {**{name: {} for name in GOGGS}, "westminster_bridge": {STONE: (.62, .63, .64), WALL: (.55, .56, .57)}, "abbey": GREY, "st_margarets": WHITE, "downing_street": TINTS}
 
 
 def build(kind, textures, out, far, samples):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     Detail.far = Mesh.flat_blocks = far
-    mats, col, made = materials(textures, (*STONES, "pizarra")), bpy.context.scene.collection, {}
+    mats, col, made = materials(textures, (*STONES, *(("ladrillo_rojo", "ladrillo_negro", "ladrillo_gris") if kind == "downing_street" else ()), "pizarra")), bpy.context.scene.collection, {}
 
     def define(name, m, matrix):
         made[name] = [place(f"{name}_0", m.data(name, mats), col, matrix)]
@@ -190,7 +191,7 @@ def build(kind, textures, out, far, samples):
         made[name].append(place(f"{name}_{len(made[name])}", made[name][0].data, col, matrix))
     globals()[kind](define, put)
     report(made)
-    bake(made, samples, TONES.get(kind, HONEY) if kind in AREAS else (1, 1, 1), AREAS.get(kind, (-60, 220, -60, 130)), {STONE, WALL})
+    bake(made, samples, TONES.get(kind, HONEY) if kind in AREAS else (1, 1, 1), AREAS.get(kind, (-60, 220, -60, 130)), {STONE, WALL, "ladrillo_rojo", "ladrillo_negro"})
     name = "lod1" if far else "lod0"
     if not far:
         bpy.context.preferences.filepaths.save_version = 0

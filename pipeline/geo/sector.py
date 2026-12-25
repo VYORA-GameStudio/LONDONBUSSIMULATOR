@@ -143,10 +143,11 @@ FOREIGN = {"at": (143.55, 192.5), "toward": (138.55, 94), "base": 4.42, "origin"
 TREASURY = {"at": (132, 309.5), "toward": (138.5, 212.9), "base": 5.05, "origin": "real+estimado"}
 # Government Offices Great George Street, Foreign Office, Ministerio de Defensa, Banqueting House, Horse Guards, el Palacio de Westminster con Westminster Hall, la Abadía con su sala capitular y la Weston Tower, y St Margaret's, enteros
 WHOLE = ("43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5", "358eb2c0", "5ee0a505", "b0aa5388", "c8f9e960", "ec5956c2", "4e1fe087", "10ae7fe0",
-         "cd5df908", "a90765bf", "97d5c937", "408f5d8f")
+         "cd5df908", "a90765bf", "97d5c937", "408f5d8f",
+         "24a8d48c", "973001ee", "7f9bf0c8", "5fab6880")  # y Downing Street 10, 11 y 12, y la plataforma del London Eye
 # monumentos que tendrán modelo propio: hasta entonces, volumen liso y no la fachada corriente
-PENDING = {"24a8d48c": "10 Downing Street", "adbe5ea0": "Old War Office"}
-SKIP = ("London Eye", "31a19235")  # ni una noria ni la pasarela del lago son volúmenes: sin modelar
+PENDING = {"adbe5ea0": "Old War Office"}
+SKIP = ("London Eye", "31a19235")  # no son volúmenes: la noria es un activo propio y la pasarela del lago está sin modelar
 EAST = ("0633de32", "dccaee7a", "cd6ee9df", "7a00d152", "c0fe1c26", "2f8b9151")
 # cuerpos lisos tras las fachadas de la acera este: norte, sur, oeste, este y altura (bajo el antepecho)
 BODIES = [(116.2, 134.7, 188, 198, 13.6), (131.6, 152, 203.9, 222, 17.6), (159.2, 166.1, 183.6, 196, 12), (166.3, 180.7, 183.4, 197, 16.4), (184.1, 195.9, 183.2, 194.5, 16), (196.1, 206.8, 183, 194.2, 17.3),
@@ -206,8 +207,11 @@ def main():
     solid = flip(shapely.union_all([shapely.Polygon(s).buffer(0) for s in [*solids, *(b["outline"] for b in buildings)]]))
     pools = around.water(layer, shapely.box(-395, 155, 795, 1445))
     wet = shapely.union_all([g for _, g in pools])
-    land = box.difference(wet.difference(around.bridge_deck()))
+    land = box.difference(wet.difference(around.landing(around.BRIDGE_HALF)))
     road, axes, _ = around.carriageway(config, layer, box, solid, wet)
+    tracks = around.cycleways(layer, box)
+    road, splits = around.rework(road, tracks, solid)
+    paint = around.strokes(road, tracks, splits, layer, box)
     props = []
     kinds = {"traffic_signals": "semaforo", "street_lamp": "farola", "bus_stop": "parada", "fire_hydrant": "hidrante"}
     drowned = wet.union(around.bridge_deck(16))  # las farolas del puente van en su modelo
@@ -215,7 +219,7 @@ def main():
         if row["class"] in kinds and shape.geom_type == "Point" and not shape.within(drowned) and (row["class"] == "street_lamp" or shape.within(old)):
             props.append({"kind": kinds[row["class"]], "at": scene(shape.coords)[0], "origin": "real"})
     known = [(p["at"][0], N0 - DN - p["at"][1]) for p in props if p["kind"] == "farola"]
-    props += [{"kind": "farola", "at": scene([p])[0], "origin": "estimado"} for p in around.lamps(road, land, solid, known)]
+    props += [{"kind": "farola", "at": scene([p])[0], "origin": "estimado"} for p in around.lamps(road, land, solid.union(around.GATE), known)]
     inland = box.buffer(-1)
     props += [{"kind": "delfin", "at": scene([p])[0], "origin": "estimado"} for p in around.dolphins(pools, solid) if inland.contains(shapely.Point(p))]
     clear = shapely.union_all([solid.buffer(.8), road.difference(around.KEEP), wet])
@@ -244,10 +248,10 @@ def main():
         "axis": scene(config["eje"]),
         "lanes": lanes(config),
         "crossings": [{"z": round(N0 - DN - c["y"], 2), "x": c["x"], "signals": c["semaforo"], "origin": "real"} for c in config["pasos"]],
-        "signals": signals(config, config["manzanas"]),
+        "signals": signals(config, config["manzanas"]) + [{"at": scene([at])[0], "faces": faces, "crossing": phase, "origin": "estimado"} for at, faces, phase in around.SIGNALS],
         "barriers": [{"kind": m["tipo"], "line": scene(m["linea"]), "origin": m.get("origen", "real")} for m in config["muros"]]
         + [{"kind": kind, "line": scene(g.coords), "origin": "real"} for kind, g in around.fences(layer, box, road, solid, wet)],
-        "marks": [scene(g.coords) for g in axes],
+        "marks": [{"kind": "eje", "line": scene(g.coords)} for g in axes] + [{"kind": kind, "line": scene(g.coords)} for kind, g in paint],
         "gravel": [area(g) for g in around.polygons(parade, 100)],
         "water": [{"kind": kind, **area(g), "level": 3.15 if kind == "river" else 1.46, "origin": "real"} for kind, g in pools],
         "bridge": scene(around.BRIDGE[1:3]),
@@ -262,6 +266,8 @@ def main():
                       {"id": "foreign-office", "asset": "buildings/foreign_office", **FOREIGN},
                       {"id": "foreign-office-rest", "asset": "buildings/foreign_office_rest", **FOREIGN},
                       {"id": "westminster-bridge", "asset": "buildings/westminster_bridge", "at": scene(around.BRIDGE[1:3])[0], "toward": scene(around.BRIDGE[1:3])[1], "base": 0, "origin": "real+estimado"},
+                      {"id": "downing-street", "asset": "buildings/downing_street", "at": [0, 72.3], "toward": [100, 72.3], "base": 5.15, "origin": "real+estimado"},
+                      {"id": "london-eye", "asset": "landmarks/london_eye", "at": [602.3, 57.2], "toward": [612.56, -42.27], "base": 0, "origin": "real+estimado"},
                       {"id": "cabinet-office", "asset": "buildings/cabinet_office", "at": FRONTS["cabinet-office"][1], "toward": FRONTS["cabinet-office"][2], "base": 3.95, "origin": "real+estimado"},
                       {"id": "defence", "asset": "buildings/defence", "at": [200.5, -88.3], "toward": [208.4, 72.6], "base": 4.2, "origin": "real+estimado"},
                       {"id": "banqueting-house", "asset": "buildings/banqueting_house", "at": [153.77, -83.5], "toward": [161, -47], "base": 4.35, "origin": "real+estimado"},

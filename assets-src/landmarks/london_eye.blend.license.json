@@ -1,0 +1,8 @@
+{
+  "title": "London Eye",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-25",
+  "notes": "Modelo propio hecho con pipeline/blender/city, sin marcas. Posición, plano, eje y patas medidos en LiDAR de la Environment Agency y planta de Overture Maps; los detalles sin fuente son interpretación (docs/etapa-1/referencias.md)."
+}
