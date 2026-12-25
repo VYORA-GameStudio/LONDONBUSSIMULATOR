@@ -22,6 +22,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export const load = async (url: string): Promise<Group> => (await loader.loadAsync(url)).scene;
 
 const LENS_Z = [3.18, 2.86, 2.54] as const;
+const WALK_Z = [2.52, null, 2.24] as const; // hombre rojo y hombre verde
 /** London Eye: cota del eje y duración de una vuelta, unos 30 minutos. */
 const AXLE = 73.5;
 const TURN_TIME = 1800;
@@ -180,10 +181,12 @@ export class World {
     const o = new Object3D();
     this.#sector.signals.forEach((s, i) => {
       const [x, z] = s.at;
-      LENS_Z.forEach((y, k) => {
+      const walk = s.phase?.startsWith('walk');
+      (walk ? WALK_Z : LENS_Z).forEach((y, k) => {
         const turn = TURN[s.faces];
-        o.position.set(x + Math.sin(turn) * 0.289, this.terrain.height(x, z) + y, z + Math.cos(turn) * 0.289);
+        o.position.set(x + Math.sin(turn) * 0.289, this.terrain.height(x, z) + (y ?? 0), z + Math.cos(turn) * 0.289);
         o.rotation.y = turn;
+        o.scale.setScalar(y === null ? 0 : walk ? 0.85 : 1);
         o.updateMatrix();
         mesh.setMatrixAt(i * 3 + k, o.matrix);
         mesh.setColorAt(i * 3 + k, new Color(0x050505));
@@ -231,7 +234,7 @@ export class World {
       if (swap.far) this.#batches.show(swap.far, !close);
     }
     this.#sector.signals.forEach((s, i) => {
-      const light = lightAt(s.crossing, time);
+      const light = lightAt(s.crossing, time, s.phase);
       const on = [light.startsWith('rojo'), light.endsWith('ámbar'), light === 'verde'];
       on.forEach((lit, k) => this.#lenses.setColorAt(i * 3 + k, COLOR.set(lit ? LENS_ON[k]! : 0x070707)));
     });

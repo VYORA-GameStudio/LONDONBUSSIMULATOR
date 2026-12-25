@@ -23,6 +23,7 @@ FORMAT, CELL = 1, 10
 AREA = (-170, 340, 720, 1151)  # zona con suelo: de St James's Park a la orilla de Lambeth
 FAR = (-360, 190, 790, 1400)  # edificios que se ven más allá
 E0, N0, DN = 530_000, 180_000, 179_000
+PHASES = {"lateral": "side", "peatones": "walk", "peatones-lateral": "walk-side", "peatones-todo": "walk-all"}  # fases del cruce de Horse Guards Avenue
 LANE = 3.1  # Whitehall se estrecha a 18,5 m al norte: seis carriles de 3,1 m
 
 
@@ -182,6 +183,7 @@ def without_modelled(buildings):
 
 def main():
     config = json.loads((HERE / "parliament_street.json").read_text())
+    cross = config["cruce"]
     old, box = shapely.box(*config["limites"]), shapely.box(*AREA)
     heights = {r["id"]: r for r in json.loads((ROOT / "data" / "build" / "heights-westminster.json").read_text())}
     wide = shapely.box(*FAR)
@@ -220,6 +222,7 @@ def main():
     for row, shape in layer("infrastructure", box):
         if row["class"] in kinds and shape.geom_type == "Point" and not shape.within(drowned) and (row["class"] == "street_lamp" or shape.within(old)):
             props.append({"kind": kinds[row["class"]], "at": scene(shape.coords)[0], "origin": "real"})
+    props.append({"kind": "plano", "at": scene([(144.4, 1108)])[0], "origin": "real"})  # tótem con el plano de la zona
     known = [(p["at"][0], N0 - DN - p["at"][1]) for p in props if p["kind"] == "farola"]
     props += [{"kind": "farola", "at": scene([p])[0], "origin": "estimado"} for p in around.lamps(road, land, solid.union(around.GATE), known)]
     inland = box.buffer(-1)
@@ -249,11 +252,15 @@ def main():
         "islands": [{"outline": scene(i["borde"]), "fence": i.get("valla", False), "origin": i["origen"]} for i in config["isletas"]],
         "axis": scene(config["eje"]),
         "lanes": lanes(config),
-        "crossings": [{"z": round(N0 - DN - c["y"], 2), "x": c["x"], "signals": c["semaforo"], "origin": "real"} for c in config["pasos"]],
-        "signals": signals(config, config["manzanas"]) + [{"at": scene([at])[0], "faces": faces, "crossing": phase, "origin": "estimado"} for at, faces, phase in around.SIGNALS],
+        "crossings": [{"z": round(N0 - DN - c["y"], 2), "x": c["x"], "signals": c["semaforo"], "origin": "real"} for c in config["pasos"]]
+        + [{"z": round(N0 - DN - cross["paso"]["y"], 2), "x": cross["paso"]["x"], "signals": True, "stops": {k: round(N0 - DN - y, 2) for k, y in cross["paso"]["alto"].items()}, "origin": "real"}],
+        "signals": signals(config, config["manzanas"]) + [{"at": scene([at])[0], "faces": faces, "crossing": phase, "origin": "estimado"} for at, faces, phase in around.SIGNALS]
+        + [{"at": scene([q["en"]])[0], "faces": q["mira"], "crossing": len(config["pasos"]), **({"phase": PHASES[q["fase"]]} if "fase" in q else {}), "origin": "estimado"} for q in cross["baculos"]],
+        "drops": [scene(q) for q in cross["rebajes"]],
         "barriers": [{"kind": m["tipo"], "line": scene(m["linea"]), "origin": m.get("origen", "real")} for m in config["muros"]]
         + [{"kind": kind, "line": scene(g.coords), "origin": "real"} for kind, g in around.fences(layer, box, road, solid, wet)],
-        "marks": [{"kind": "eje", "line": scene(g.coords)} for g in axes] + [{"kind": kind, "line": scene(g.coords)} for kind, g in paint],
+        "marks": [{"kind": "eje", "line": scene(g.coords)} for g in axes] + [{"kind": kind, "line": scene(g.coords)} for kind, g in paint]
+        + [{"kind": kind, "line": scene(q)} for kind, group in (("paso", cross["pasos"]), ("alto", cross["altos"]), ("eje", [cross["eje"]])) for q in group],
         "gravel": [area(g) for g in around.polygons(parade, 100)],
         "water": [{"kind": kind, **area(g), "level": 3.15 if kind == "river" else 1.46, "origin": "real"} for kind, g in pools],
         "bridge": scene(around.BRIDGE[1:3]),

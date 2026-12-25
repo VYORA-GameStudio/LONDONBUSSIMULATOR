@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Object3D } from 'three';
-import { Path, Terrain, parseSector } from '#core';
+import { Path, Terrain, parseSector, type Phase } from '#core';
 import { GuidedBus, lightAt } from '../src/vehicles.ts';
 
 const sector = parseSector(JSON.parse(readFileSync(new URL('../../../assets-src/sectors/parliament-street.json', import.meta.url), 'utf8')));
@@ -33,8 +33,9 @@ for (const [lane, z] of [['N0', 244], ['S0', 200]] as const) {
       if (s !== null) assert.equal(position.x < axis.at(s)[0], lane === 'N0', `t=${t.toFixed(1)}: lado contrario`);
       const line = lane === 'N0' ? 4.1 : -4.1;
       sector.crossings.forEach((c, i) => {
-        if (position.x < c.x[0] || position.x > c.x[1] || Math.abs(nose - last) > 2) return;
-        const crossed = (last - (c.z + line)) * (nose - (c.z + line)) < 0;
+        const z = c.stops ? c.stops[lane === 'N0' ? 'N' : 'S'] : c.z + line;
+        if (!c.stops && (position.x < c.x[0] || position.x > c.x[1]) || Math.abs(nose - last) > 2) return;
+        const crossed = (last - z) * (nose - z) < 0;
         if (crossed) assert.notEqual(lightAt(i, t), 'rojo', `t=${t.toFixed(1)}: cruza en rojo el paso ${i}`);
       });
       last = nose;
@@ -42,3 +43,16 @@ for (const [lane, z] of [['N0', 244], ['S0', 200]] as const) {
     assert.ok(laps >= 3 && stopped > 200, `vueltas ${laps}, detenido ${stopped}`);
   });
 }
+
+test('en un mismo cruce nunca coinciden movimientos que se cortan', () => {
+  for (let t = 0; t < 88; t += 0.25) {
+    const [main, side, walk, walkSide, walkAll] = [undefined, 'side', 'walk', 'walk-side', 'walk-all'].map((p) => lightAt(5, t, p as Phase | undefined));
+    if (main !== 'rojo' && main !== 'rojo y ámbar') for (const other of [side, walk, walkAll]) assert.equal(other, 'rojo', `t=${t}`);
+    if (side !== 'rojo') for (const other of [walkSide, walkAll]) assert.equal(other, 'rojo', `t=${t}`);
+  }
+  for (const phase of ['side', 'walk', 'walk-side', 'walk-all'] as const) assert.ok(Array.from({ length: 88 }, (_, t) => lightAt(5, t, phase)).includes('verde'), phase);
+});
+
+test('los báculos están en la acera o en un refugio y no invaden la calzada', () => {
+  for (const s of sector.signals.filter((q) => q.crossing === 5)) assert.ok(terrain.onPavement(...s.at) && terrain.kerbDistance(...s.at) > 0.25, `${s.at}: ${terrain.kerbDistance(...s.at)}`);
+});

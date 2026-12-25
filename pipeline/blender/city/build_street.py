@@ -17,6 +17,7 @@ import street  # noqa: E402
 from materials import GROUND, STONES, materials  # noqa: E402
 from mesh import Mesh, place  # noqa: E402
 
+JUNCTION = (1070, 1127)  # interior del cruce de Horse Guards Avenue, entre líneas de detención
 WHITE, YELLOW, RED = "pintura_blanca", "pintura_amarilla", "pintura_roja"
 
 
@@ -30,7 +31,7 @@ def markings(s):
     zigzag = [(y - 18, y + 18) for y, _ in crossings[2:]]
     isles = [(min(p[1] for p in i) - 7, max(p[1] for p in i) + 7) for i in s.islands[3:6]]
     refuges = [(min(p[1] for p in i) - 1.5, max(p[1] for p in i) + 1.5) for i in s.islands[6:10]]
-    paint.dashed(axis, .12, 4, 2, WHITE, gaps + zigzag + isles + refuges + [(1087, 1107)])
+    paint.dashed(axis, .12, 4, 2, WHITE, gaps + zigzag + isles + refuges + [JUNCTION])
     for (lo, hi), isle in zip(isles, s.islands[3:6]):  # cebreado de aproximación a las isletas de los monumentos
         wide = max(p[0] for p in isle) - min(p[0] for p in isle)
         for end, sign in ((lo + 7, -1), (hi - 7, 1)):
@@ -49,7 +50,7 @@ def markings(s):
         if name == "N0":
             paint.dashed(line, .25, 1000, 0, WHITE, gaps + [(740, 772), (921, 1152), (560, 712)])
         else:
-            paint.dashed(line, .1, 2, 4, WHITE, [(y - 6.2, y + 6.2) for y, _ in crossings] + [(560, 690), (782, 801)] + (isles if name[1] == "1" else []))
+            paint.dashed(line, .1, 2, 4, WHITE, [(y - 6.2, y + 6.2) for y, _ in crossings] + [(560, 690), (782, 801), JUNCTION] + (isles if name[1] == "1" else []))
     # pasos: tacos blancos a ambos lados y línea de detención
     for n, (y, (x0, x1)) in enumerate(crossings):
         middle = np.interp(y, [p[1] for p in axis], [p[0] for p in axis]) if n > 1 else None
@@ -68,8 +69,15 @@ def markings(s):
     for run in avenue(s):
         probe = np.array([street.offset(run, .5)[len(run) // 2]])
         side = -1 if any(street.within(b, probe)[0] for b in s.blocks) else 1
-        for d in (.22, .37):
-            paint.dashed(street.offset(run, side * d), .075, 1000, 0, YELLOW, [(y - 5, y + 5) for y, _ in crossings] + [(748, 776), (822, 850), (1084, 1096.5)])
+        parts = [[]]
+        for p in run:  # sin amarilla junto a los pasos del cruce ni en el vado de Horse Guards
+            if any(min(math.dist(p, w[0]), math.dist(p, w[1])) < 3 for w in s.walks) or 1096.5 < p[1] < 1103.2 and p[0] < 125:
+                parts.append([])
+            else:
+                parts[-1].append(p)
+        for part in (q for q in parts if len(q) > 2):
+            for d in (.22, .37):
+                paint.dashed(street.offset(part, side * d), .075, 1000, 0, YELLOW, [(y - 5, y + 5) for y, _ in crossings] + [(748, 776), (822, 850)])
     for line in s.data["marks"]:  # eje de las demás calles
         STROKES[line["kind"]](paint, s, [(x, street.NORTH - z) for x, z in line["line"]])
     # dársenas pintadas y rótulos de calzada
@@ -297,12 +305,17 @@ def furnish(s, mats, col):
                 if not any(abs((a[1] + c[1]) / 2 - y) < 2.4 for y, _ in s.crossings):
                     put("valla", lambda: props.fence_module(2.0), *a, math.atan2(c[1] - a[1], c[0] - a[0]), (math.dist(a, c) / 2, 1, 1))
     for q in s.data["signals"]:
-        put("semaforo", props.signal, q["at"][0], street.NORTH - q["at"][1], {"S": 0, "E": math.pi / 2, "N": math.pi, "W": -math.pi / 2}[q["faces"]])
+        walker = q.get("phase", "").startswith("walk")
+        put("semaforo_peatonal" if walker else "semaforo", props.walk_signal if walker else props.signal, q["at"][0], street.NORTH - q["at"][1], {"S": 0, "E": math.pi / 2, "N": math.pi, "W": -math.pi / 2}[q["faces"]])
     for q in s.data["props"]:
         x, y = q["at"][0], street.NORTH - q["at"][1]
         if q["kind"] == "parada" and 140 < x < 180:
             put("parada", props.bus_stop, x, y, math.pi if x < 160 else 0)
             put("papelera", props.litter_bin, x + (-.4 if x < 160 else .4), y + 3.2)
+        if q["kind"] == "parada" and 1085 < y:  # Whitehall y Horse Guards Avenue
+            put("parada", props.bus_stop, x, y, 0 if x < 150 else math.pi / 2)
+        if q["kind"] == "plano":
+            put("plano", props.map_totem, x, y, math.radians(-15))
     print("MOBILIARIO", count)
 
 
