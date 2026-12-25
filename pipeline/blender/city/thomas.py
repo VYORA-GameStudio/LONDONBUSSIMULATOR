@@ -3,8 +3,9 @@
 Ficha de protección (1358293 y 1080373, leídas en extractos): ladrillo rojo de Fareham con piedra de Portland y cubierta de pizarra; tres pabellones de cara al
 río unidos por columnatas de columnas toscanas pareadas; torres de esquina con pilastras almohadilladas, compuestas pareadas en la tercera planta y cupulín
 octogonal de piedra; logia central de tres vanos con columnas compuestas pareadas; costados de trece vanos, mansarda y buhardillas de ladrillo con frontón.
-Ala Norte (Yorke Rosenberg Mardall): trece plantas y azulejo blanco. Evelina (Hopkins): siete plantas, terracota y atrio acristalado abovedado.
-Medido: plantas de Overture y alturas de LiDAR. Estimado: dibujo de los vanos, patios y todo el despiece de las alas modernas; no se ha visto ninguna foto.
+Alas de Yorke Rosenberg Mardall (azulejo claro, bandas corridas y carpintería marrón), Urgencias y Evelina: sobre las fotos del informe municipal
+«Draft Lambeth Site Allocations DPD, SA2 Evidence» (Lambeth, 2022). El Ala Sur solo se ha visto de lejos.
+Medido: plantas de Overture y alturas de LiDAR. Estimado: vanos del Ala Sur y de los patios, frentes que no salen en las fotos e interior del atrio.
 Local: X este, Y norte, Z=0 en la acera; las coordenadas de la planta son (este, norte) de la escena.
 """
 import math
@@ -21,7 +22,7 @@ from kit import Hole
 from mesh import Mesh
 from parts import DARK, GLASS, LEAD, RUSTIC, STONE, WALL, shift
 
-BRICK, SLATE, TILE, PANEL, CLAY, WHITE = "ladrillo_rojo", "pizarra", "azulejo", "panel_gris", "terracota", "blanco"
+BRICK, SLATE, TILE, PANEL, CLAY, WHITE = "ladrillo_rojo", "pizarra", "azulejo", "panel_gris", "terracota_roja", "blanco"
 ORIGIN = (600, 400)
 PLAN = g.Plan((ORIGIN[0], 1000 - ORIGIN[1]), (ORIGIN[0] + 100, 1000 - ORIGIN[1]), 100)
 E, N = Vector((.9947, -.1028)), Vector((.1028, .9947))  # ejes del Ala Sur
@@ -161,7 +162,7 @@ def cupola():
     m.sweep([(0, z0), (.25, z0 + .02), (.25, z0 + .5), (0, z0 + .6)], ring(r / math.cos(turn)), STONE, closed=True)
     m.sweep([(0, z1 - .5), (.12, z1 - .35), (.12, z1 - .1), (.5, z1 + .15), (.5, z1 + .4), (-.3, z1 + .55)], ring(r / math.cos(turn)), STONE, closed=True)
     top = z1 + .5
-    m.lathe([(2.05, top), (1.98, top + .5), (1.6, top + 1.25), (1.0, top + 1.85), (.42, top + 2.15), (.42, top + 2.5), (.5, top + 2.6), (.16, top + 2.95), (.2, top + 3.15), (.02, top + 3.6)], (0, 0), STONE, 8 if p.Detail.far else 16)
+    m.lathe([(2.05, top), (1.85, top + .45), (1.35, top + 1.0), (.85, top + 1.75), (.5, top + 2.6), (.34, top + 3.1), (.42, top + 3.25), (.14, top + 3.45), (.2, top + 3.65), (.02, top + 4.3)], (0, 0), STONE, 8 if p.Detail.far else 16)
     return m
 
 
@@ -344,28 +345,55 @@ def pane(m, x0, x1, z0, z1, y, rng, posts, frame=WHITE):
 
 
 def strips(w, base, top, floors, open_=False, mat=TILE, seed=5):
-    """Vano de plantas corridas: antepecho de azulejo, banda de ventanas y pilar."""
-    m, rng, pier = Mesh(), random.Random(seed), .45
+    """Vano de plantas corridas: antepecho de azulejo volado y banda continua de ventanas, sin pilares a la vista."""
+    m, rng = Mesh(), random.Random(seed)
     fh = (top - .9 - base) / floors
     for i in range(floors):
         z = base + fh * i
-        m.box(0, w, 0, .35, z - (.35 if i or open_ else 0), z + fh * .36, mat, "blr")
-        pane(m, 0, w, z + fh * .36, z + fh - .35, .3, rng, 6)
-    m.box(0, w, 0, .5, top - 1.25, top, mat, "lr")
+        m.box(0, w, 0, .5, z - (.3 if i or open_ else 0), z + fh * .34, mat, "blr")
+        pane(m, 0, w, z + fh * .34, z + fh - .3, .42, rng, 6, p.FRAME)
+    m.box(0, w, 0, .5, top - 1.2, top, mat, "lr")
     m.face([(0, .5, top), (w, .5, top), (w, 3, top - .02), (0, 3, top - .02)], LEAD)
-    m.box(-pier, pier, -.16, .32, -1.5 if open_ else base, top - .9, mat, "bd")
     if open_:  # planta baja abierta y retranqueada
-        pane(m, 0, w, .3, base - .35, 3.2, rng, 5)
+        pane(m, 0, w, .3, base - .3, 3.2, rng, 5, p.FRAME)
         m.face([(0, 3.3, -1.5), (w, 3.3, -1.5), (w, 3.3, .3), (0, 3.3, .3)], PANEL)
-        m.face([(0, 3.3, base - .35), (w, 3.3, base - .35), (w, 0, base - .35), (0, 0, base - .35)], PANEL)
-        m.box(-pier, pier, .32, .8, -1.5, base - .35, mat, "td")
+        m.face([(0, 3.3, base - .3), (w, 3.3, base - .3), (w, 0, base - .3), (0, 0, base - .3)], PANEL)
+        m.box(-.45, .45, .25, 1.0, -1.5, base - .3, mat, "td")
     elif base > 0:
-        m.box(0, w, .05, .4, -1.5, base, PANEL, "blr")
-    if not p.Detail.far:  # juntas del azulejo en el pilar y los antepechos
+        m.box(0, w, .05, .5, -1.5, base, PANEL, "blr")
+    if not p.Detail.far:  # juntas del azulejo
         for i in range(floors):
             z = base + fh * i
-            for q in (.12, .24):
-                m.face([(pier, -.004, z + fh * q), (w - pier, -.004, z + fh * q), (w - pier, -.004, z + fh * q + .018), (pier, -.004, z + fh * q + .018)], PANEL)
+            for q in (.11, .23):
+                m.face([(0, -.004, z + fh * q), (w, -.004, z + fh * q), (w, -.004, z + fh * q + .018), (0, -.004, z + fh * q + .018)], PANEL)
+    return m
+
+
+def blind(w, top):
+    """Testero ciego de azulejo, con su despiece."""
+    m = Mesh()
+    m.face([(0, 0, -1.5), (w, 0, -1.5), (w, 0, top), (0, 0, top)], TILE)
+    m.box(0, w, 0, .5, top - .1, top, TILE, "blr")
+    if not p.Detail.far:
+        for i in range(1, round(top / 1.15)):
+            z = 1.15 * i
+            m.face([(0, -.004, z), (w, -.004, z), (w, -.004, z + .02), (0, -.004, z + .02)], PANEL)
+        for i in range(round(w / 1.15)):
+            x = w * i / round(w / 1.15)
+            m.face([(x, -.004, 0), (x + .02, -.004, 0), (x + .02, -.004, top), (x, -.004, top)], PANEL)
+    return m
+
+
+def emergency(w, top):
+    """Urgencias: caja de paneles claros sobre una planta baja oscura y retranqueada."""
+    m, rng = Mesh(), random.Random(14)
+    pane(m, 0, w, .2, 2.5, 2.2, rng, 4, p.FRAME)
+    m.face([(0, 2.2, 2.5), (w, 2.2, 2.5), (w, 0, 2.5), (0, 0, 2.5)], PANEL)
+    m.box(0, w, 0, .5, 2.5, top, WHITE, "blr")
+    if not p.Detail.far:
+        for i in range(4):
+            x = w * i / 4
+            m.face([(x, -.005, 2.5), (x + .05, -.005, 2.5), (x + .05, -.005, top), (x, -.005, top)], PANEL)
     return m
 
 
@@ -387,7 +415,7 @@ def clay(w, top, floors):
     """Vano de terracota del Evelina."""
     m, rng = Mesh(), random.Random(11)
     fh = top / floors
-    holes = [Hole(w / 2, w * .56, fh * i + .95, fh * i + fh - .45) for i in range(floors)]
+    holes = [Hole(w / 2, w * .92, fh * i + .95, fh * i + fh - .45) for i in range(floors)]
     m.wall(0, w, -.2, top, 0, [h.box for h in holes], CLAY, 6)
     for h in holes:
         m.reveal(h.box, 0, .3, CLAY)
@@ -421,10 +449,10 @@ def atrium():
     """Bóveda acristalada del Evelina, con malla triangular de acero; el perfil es el del LiDAR."""
     m = Mesh()
     a, b, c, d = (local(q) for q in EVELINA)
-    prof = [(0, 0), (0, 20), (1.6, 24), (4.2, 27.6), (7.4, 30.4), (10.8, 32.6), (14.6, 34)]
+    prof = [(0, 8), (0, 20), (1.6, 24), (4.2, 27.6), (7.4, 30.4), (10.8, 32.6), (14.6, 34)]
     at = lambda u, s, z: (*((a.lerp(d, s / 31.7)).lerp(b.lerp(c, s / 31.7), u)), z)  # noqa: E731
     n = 12 if p.Detail.far else 24
-    rows = [[at(i / n, s, z) for i in range(n + 1)] for s, z in [(0, 0), (0, 5), (0, 10), (0, 15), *prof[1:]]]
+    rows = [[at(i / n, s, z) for i in range(n + 1)] for s, z in [(0, 8), (0, 12), (0, 16), *prof[1:]]]
     for r0, r1 in zip(rows, rows[1:]):
         for i in range(n):
             m.face([r0[i], r0[i + 1], r1[i + 1], r1[i]], GLASS)
@@ -435,13 +463,22 @@ def atrium():
         if j % 2 == 0 or not p.Detail.far:
             m.tube(r1, t * .8, WHITE, 3)
     for u, flip in ((0, 0), (1, 1)):  # testeros
-        q = [at(u, s, z) for s, z in prof] + [at(u, 14.6, 0)]
+        q = [at(u, s, z) for s, z in prof] + [at(u, 14.6, 8)]
+        m.face(q if flip else q[::-1], GLASS)
+        for s, z in ((2.4, 25.1), (4.8, 28.1), (7.2, 30.2), (9.6, 31.8), (12, 33)):  # montantes del testero
+            m.tube([at(u, s, 8), at(u, s, z)], .09, WHITE, 3)
+        for z, s in ((12, 0), (16, 0), (20, 0), (24, 1.6), (28, 4.7)):
+            m.tube([at(u, s, z), at(u, 14.6, z)], .08, WHITE, 3)
+        q = [at(u, 0, -1.5), at(u, 0, 8), at(u, 14.6, 8), at(u, 14.6, -1.5)]  # basamento
         m.face(q if flip else q[::-1], CLAY)
-    for z in (0, 5, 10, 15, 20, 25, 30):  # galerías que se ven tras el vidrio
-        s = 14.4 if z else 1
+    q = [at(0, -.05, -1.5), at(1, -.05, -1.5), at(1, -.05, 8), at(0, -.05, 8)]
+    m.face(q, CLAY)
+    m.face([at(0, -.05, 8), at(1, -.05, 8), at(1, .3, 8), at(0, .3, 8)], WHITE)
+    for z in (8, 12.5, 17, 21.5, 26, 30):  # galerías que se ven tras el vidrio
+        s = 13.4 if z > 8 else 1
         m.face([at(0, s, z + .1), at(1, s, z + .1), at(1, 14.6, z + .1), at(0, 14.6, z + .1)], PANEL)
-        if z:
-            m.face([at(0, 13.4, z - .3), at(1, 13.4, z - .3), at(1, 13.4, z + 1), at(0, 13.4, z + 1)], ("panel_rojo", "panel_amarillo", "panel_azul")[int(z / 5) % 3])
+        if z > 8:
+            m.face([at(0, 13.4, z - .3), at(1, 13.4, z - .3), at(1, 13.4, z + 1), at(0, 13.4, z + 1)], ("panel_rojo", "panel_amarillo", "panel_azul")[int(z / 4.4) % 3])
     m.face([at(0, 14.5, 0), at(1, 14.5, 0), at(1, 14.5, 34), at(0, 14.5, 34)], WHITE)
     m.face([at(0, 14.6, 34), at(1, 14.6, 34), at(1, 31.2, 31.5), at(0, 31.2, 31.5)], LEAD)
     for u, flip in ((0, 0), (1, 1)):
@@ -471,7 +508,8 @@ def modern(define, put):
     around(add, core, "ala_lambeth_alta", lambda: strips(7.0, 19.8, 26.4, 1, seed=7), 7.0)
     cap(flats, inset(core, .45), 25.9)
     for ring in GASSIOT:
-        box_mass(add, flats, ring, "gassiot", lambda: strips(6.2, 3.4, 22.2, 6, seed=9), 6.2, 21.7)
+        box_mass(add, flats, ring, "gassiot", lambda: strips(6.2, 3.0, 22.2, 7, True, seed=9), 6.2, 21.7, (0, 2))
+        around(add, ring, "testero_gassiot", lambda: blind(5.1, 22.2), 5.1, (1, 3))
     for ring in ([(688.4, 578.4), (695.9, 577.8), (697.3, 596.4), (689.8, 597)], [(752.6, 573.2), (760.5, 572.6), (762, 591.3), (754.1, 592)]):  # cajas de escalera
         around(add, ring, "caja_gassiot", lambda: strips(6.2, 21.6, 27.2, 1, seed=3), 6.2)
         cap(flats, inset(ring, .45), 26.9)
@@ -479,7 +517,7 @@ def modern(define, put):
     box_mass(add, flats, EAST, "ala_este", lambda: curtain(5.2, 48.8, 13), 5.2, 49.4)
     box_mass(add, flats, STAIR, "escalera_este", lambda: strips(5.6, .6, 47, 13, seed=2), 5.6, 46.6)
     for i, (ring, top) in enumerate(EAST_LOW):
-        box_mass(add, flats, ring, f"este_bajo_{i}", lambda t=top: strips(6.0, .6, t + .5, max(1, round(t / 4)), seed=20), 6.0, top)
+        box_mass(add, flats, ring, f"este_bajo_{i}", (lambda t=top: strips(6.0, .6, t + .5, max(1, round(t / 4)), seed=20)) if i else lambda: emergency(6.0, 5.5), 6.0, top)
     plant = inset(EAST, 6.5)
     around(add, plant, "maquinas_este", lambda: strips(5.0, 48.6, 52.2, 1, seed=1), 5.0)
     cap(flats, inset(plant, .45), 51.8)
@@ -489,6 +527,13 @@ def modern(define, put):
     define("atrio_evelina", atrium(), shift())
     for ring, z in (([(757, 433.5), (767.4, 432.1), (768.3, 445.6), (758.2, 446.4)], 4.4), ([(689.6, 478.1), (688.5, 465.8), (697.9, 464.8), (709, 466), (709.5, 476.5)], 4.6), ([(594.9, 507.2), (600.7, 506.8), (601.7, 521.5), (595.9, 522)], 4)):
         box_mass(add, flats, ring, f"anexo_{round(z * 10)}", lambda t=z: strips(5, .5, t + .5, 1, seed=12), 5, z)
+    band = Mesh()  # marquesina roja de Urgencias, sin rótulo
+    a, b = local((754.6, 412)), local((758.7, 453.5))
+    n = (b - a).normalized()
+    q = [a, b, b + Vector((n.y, -n.x)) * 1.6, a + Vector((n.y, -n.x)) * 1.6]
+    band.sweep([(0, 2.7), (0, 3.6), (-.6, 3.62)], [tuple(v) for v in (a, *q[3:], q[2], b)], "panel_rojo", caps=False)
+    cap(band, ccw([tuple(v) for v in q]), 3.6, "panel_rojo")
+    define("marquesina", band, shift())
     define("azoteas", flats, shift())
     q = local((625.1, 614.3))
     add("estanque", fountain, Matrix.Translation((q.x, q.y, 0)))

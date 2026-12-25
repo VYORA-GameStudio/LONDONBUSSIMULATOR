@@ -182,13 +182,13 @@ AREAS = {**{name: (-20, 120, -30, 240) for name in GOGGS}, "westminster_bridge":
 GREY = {STONE: (1, .92, .77), WALL: (1, .88, .70), RUSTIC: (1, .88, .70)}  # caliza de Reigate y Portland, remendada
 
 WHITE = {STONE: (1, .97, .90), WALL: (1, .95, .86), RUSTIC: (1, .95, .86)}  # caliza de Portland
-TONES = {**{name: {} for name in GOGGS}, "westminster_bridge": {STONE: (.62, .63, .64), WALL: (.55, .56, .57)}, "abbey": GREY, "st_margarets": WHITE, "downing_street": TINTS, "county_hall": {**WHITE, "teja": TINTS["teja"]}, "old_war_office": WHITE, "st_thomas": {**WHITE, BRICK: TINTS[BRICK]}, "st_thomas_modern": {**WHITE, "terracota": TINTS["terracota"]}}
+TONES = {**{name: {} for name in GOGGS}, "westminster_bridge": {STONE: (.62, .63, .64), WALL: (.55, .56, .57)}, "abbey": GREY, "st_margarets": WHITE, "downing_street": TINTS, "county_hall": {**WHITE, "teja": TINTS["teja"]}, "old_war_office": WHITE, "st_thomas": {**WHITE, BRICK: TINTS[BRICK]}, "st_thomas_modern": {**WHITE, "terracota_roja": TINTS["terracota_roja"]}}
 
 
 def build(kind, textures, out, far, samples):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     Detail.far = Mesh.flat_blocks = far
-    mats, col, made = materials(textures, (*STONES, *(("ladrillo_rojo", "ladrillo_negro", "ladrillo_gris") if kind == "downing_street" else ("teja",) if kind == "county_hall" else (BRICK,) if kind == "st_thomas" else ("terracota",) if kind == "st_thomas_modern" else ()), "pizarra")), bpy.context.scene.collection, {}
+    mats, col, made = materials(textures, (*STONES, *(("ladrillo_rojo", "ladrillo_negro", "ladrillo_gris") if kind == "downing_street" else ("teja",) if kind == "county_hall" else (BRICK,) if kind == "st_thomas" else ("terracota_roja",) if kind == "st_thomas_modern" else ()), "pizarra")), bpy.context.scene.collection, {}
 
     def define(name, m, matrix):
         made[name] = [place(f"{name}_0", m.data(name, mats), col, matrix)]
