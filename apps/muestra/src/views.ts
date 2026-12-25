@@ -96,5 +96,9 @@ export const VIEWS: readonly View[] = [
   { name: 'Paso sur del cruce', x: 123.4, y: null, z: -78.6, to: [146, 5.5, -85], fov: 70 },
   { name: 'Horse Guards Avenue hacia Whitehall', x: 170, y: null, z: -112, to: [136, 5.2, -92], fov: 60 },
   { name: 'Cruce a vista de pájaro', x: 138, y: 66, z: -72, to: [139, 4, -98], fov: 55 },
+  { name: 'Horse Guards desde la explanada', x: 12, y: null, z: -74.5, to: [66, 9.5, -87.5], fov: 78 },
+  { name: 'Centro del frente a la explanada', x: 40, y: null, z: -76, to: [63, 12.5, -87.5], fov: 74 },
+  { name: 'Pabellón sur de la explanada', x: 47, y: null, z: -62, to: [70, 10.5, -50], fov: 70 },
+  { name: 'Pasadizo de Horse Guards', x: 90, y: null, z: -92.9, to: [59, 6.2, -85.6], fov: 70 },
   { name: 'La zona entera a vista de pájaro', x: 420, y: 230, z: 600, to: [185, 0, 300], fov: 50 },
 ];

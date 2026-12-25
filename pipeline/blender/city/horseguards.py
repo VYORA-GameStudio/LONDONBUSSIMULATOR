@@ -1,8 +1,8 @@
 """Horse Guards (proyecto de William Kent, obra de Vardy y Robinson, 1750-1759).
 
 Vanos y proporciones contados sobre una fotografía aérea del ministerio (OGL); plantas de Overture y alturas de LiDAR.
-Local: X de sur (0) a norte sobre la línea de Whitehall, exterior hacia -Y, eje de simetría en X=C. Solo se modela en detalle
-lo que da a Whitehall y al patio: el frente a Horse Guards Parade queda fuera del sector y va simplificado.
+Local: X de sur (0) a norte sobre la línea de Whitehall, exterior hacia -Y, eje de simetría en X=C. El frente a Horse Guards Parade
+sale de la ficha de Historic England y de dos fotos pequeñas de Commons: ritmo y alturas medidos sobre ellas; molduras, estimadas.
 """
 import math
 import random
@@ -36,14 +36,14 @@ def recess(m, x, w, spring, z0, y, depth, mat, x0, x1, z1, course=.45):
     return h, y + depth
 
 
-def arched(m, x, x0, x1, z1, y, rng, w=2.3, glass=1.2, door=False, course=.42):
+def arched(m, x, x0, x1, z1, y, rng, w=2.3, glass=1.2, door=False, course=.42, leaf="blanco"):
     """Planta baja: ventana (o puerta) de medio punto dentro de un arco rehundido."""
     h, b = recess(m, x, w, 2.35, 0, y, .32, RUSTIC, x0, x1, z1, course)
     inner = Hole(x, glass, .1 if door else 1.15, 2.45, glass / 2)
     outer = h.box
     k.wall(m, outer[0], outer[1], 0, outer[3], b, [inner], WALL, .3, cell=2)
     if door:
-        k.door(m, inner, b + .18, rng, "blanco", (2, 3))
+        k.door(m, inner, b + .18, rng, leaf, (2, 3))
     else:
         k.light(m, inner, b + .2, rng, 3, 4)
         m.box(x - glass / 2 - .1, x + glass / 2 + .1, b - .08, b + .05, 1.02, 1.15, STONE, "b")
@@ -58,16 +58,16 @@ def crown(m, path, z=CORNICE, out=.5):
     k.cornice(m, path, z - .75, z, out, brackets=.42, frieze=.2)
 
 
-def noble(m, x, x0, x1, y, rng, niche=False, balusters=True, hood=True, z1=10.35, sill=6.35, top=8.75):
+def noble(m, x, x0, x1, y, rng, niche=False, balusters=True, hood=True, z1=10.35, sill=6.35, top=8.75, spring=8.35, pediment=False):
     """Planta principal: ventana con guardapolvo, o con frontón dentro de un gran nicho (`niche`)."""
     b = y
     z0 = STRING + .75
     if niche:
-        h, b = recess(m, x, 3.0, 8.35, z0, y, .4, WALL, x0, x1, z1)
+        h, b = recess(m, x, 3.0, spring, z0, y, .4, WALL, x0, x1, z1)
         hole = Hole(x, 1.25, sill, top - .15)
         k.wall(m, h.box[0], h.box[1], z0, h.box[3], b, [hole], WALL, .3, cell=2)
-        k.ring(m, x, 8.35, 1.5, 1.5, .22, y - .05, .05, STONE)
-        m.box(x - .16, x + .16, y - .14, y + .05, 9.8, 10.3, STONE, "b")
+        k.ring(m, x, spring, 1.5, 1.5, .22, y - .05, .05, STONE)
+        m.box(x - .16, x + .16, y - .14, y + .05, spring + 1.45, spring + 1.95, STONE, "b")
     else:
         hole = Hole(x, 1.25, sill, top)
         k.wall(m, x0, x1, z0, z1, y, [hole], WALL, .3, course=.45, joint=.018)
@@ -75,6 +75,8 @@ def noble(m, x, x0, x1, y, rng, niche=False, balusters=True, hood=True, z1=10.35
     k.architrave(m, hole, b, .2, .08)
     if niche:
         gable(m, x, hole.box[3] + .28, 1.95, b)
+    elif pediment:
+        gable(m, x, hole.box[3] + .25, 2.05, b, .28, .55)
     elif hood:
         k.hood(m, x, 2.0, hole.box[3] + .3, b, .3)
     if balusters:
@@ -83,6 +85,45 @@ def noble(m, x, x0, x1, y, rng, niche=False, balusters=True, hood=True, z1=10.35
             p.baluster(m, x - .55 + 1.1 * i / 5, y - .02 if not niche else b - .1, z0, sill - .2, 6)
         for s in (-1, 1):
             m.box(x + s * .8 - .12, x + s * .8 + .12, y - .08 if not niche else b - .2, b + .05, z0, sill - .2, STONE, "bdt")
+
+
+def venetian(m, x, x0, x1, y, rng, w=3.5, z1=CORNICE - .7):
+    """Ventana veneciana inscrita en un gran arco rehundido, con balaustres ciegos bajo el antepecho."""
+    z0, sill, bar, spring = STRING + .75, 6.5, 8.9, 9.35
+    h, b = recess(m, x, w, spring, z0, y, .38, WALL, x0, x1, z1)
+    side = w / 2 - .56  # eje de los huecos laterales
+    mid, sides = Hole(x, 1.3, sill, spring, .65), [Hole(x + s * side, .5, sill, bar) for s in (-1, 1)]
+    k.wall(m, h.box[0], h.box[1], z0, h.box[3], b, [sides[0], mid, sides[1]], WALL, .28, cell=2)
+    k.light(m, mid, b + .18, rng, 4, 5)
+    for q in sides:
+        k.light(m, q, b + .18, rng, 1, 5)
+        m.sweep([(0, bar), (.08, bar + .02), (.08, bar + .14), (.12, bar + .16), (.12, bar + .3), (.24, bar + .38), (.24, bar + .45), (0, bar + .47)],
+                [(q.x - .3, b + .02), (q.x - .3, b), (q.x + .34, b), (q.x + .34, b + .02)] if q.x < x else [(q.x - .34, b + .02), (q.x - .34, b), (q.x + .3, b), (q.x + .3, b + .02)], STONE)
+        for e in (-.36, .36):  # pilastrillas a los lados de cada hueco
+            m.box(q.x + e - .1, q.x + e + .1, b - .09, b + .02, sill, bar, STONE, "bd")
+    k.ring(m, x, spring, .65, .65, .2, b - .09, .09, STONE)
+    k.ring(m, x, spring, w / 2, w / 2, .24, y - .05, .05, STONE)
+    m.box(x - .15, x + .15, y - .13, y + .05, spring + w / 2 - .05, spring + w / 2 + .42, STONE, "b")
+    m.box(x - w / 2 + .02, x + w / 2 - .02, b - .16, b + .05, sill - .18, sill, STONE, "b")
+    for a, width, n in ((x, 1.3, 7), (x - side, .5, 3), (x + side, .5, 3)):
+        for i in range(n):
+            p.baluster(m, a - width / 2 + width * (i + .5) / n, b - .06, z0, sill - .18, 6)
+
+
+def pediment(m, w, z, rise, back, roof=LEAD, y=.02, out=.5):
+    """Frontón de remate con cornisa inclinada; la cubierta sigue hasta `back`."""
+    c = w / 2
+    m.face([(0, y, z), (w, y, z), (c, y, z + rise)], WALL)
+    for s in (-1, 1):
+        a = c + s * (c + out)
+        for (y0, d0), (y1, d1) in (((.02, -.3), (-.2, -.24)), ((-.2, -.24), (-.42, -.2)), ((-.42, -.2), (-out, .02)), ((-out, .02), (-out, .16)), ((-out, .16), (back, .2))):
+            q = [(a, y0, z + d0 + .1), (c, y0, z + rise + d0 + .25), (c, y1, z + rise + d1 + .25), (a, y1, z + d1 + .1)]
+            m.face(q if s < 0 else q[::-1], STONE if y1 < 1 else roof)
+
+
+def foot(m, path):
+    """Zócalo que baja hasta el suelo de la explanada, unos 30 cm más bajo que el patio."""
+    m.sweep([(.1, -.9), (.1, .42), (0, .48)], path, STONE, caps=False)
 
 
 def gable(m, x, z, w, y, out=.24, rise=None):
@@ -107,29 +148,37 @@ def small(m, x, x0, x1, z0, z1, lo, hi, y, rng, framed=True, w=1.2):
             k.architrave(m, h, y, .2, .07)
 
 
-def tower_face(m, w, rng, full=True, lower=True):
+def tower_face(m, w, rng, full=True, lower=True, parade=False):
     """Cara de torre: arco, nicho con frontón, ventana cuadrada y ático."""
     x = w / 2
-    if lower:
+    if lower and parade and full:  # hacia la explanada: arco ciego y veneciana, sin ventana en la segunda planta
+        h, b = recess(m, x, 2.5, 2.35, 0, 0, .3, RUSTIC, 0, w, STRING, .42)
+        m.face([(q, b, z) for q, z in ((h.box[0], -.05), (h.box[1], -.05), (h.box[1], h.box[3]), (h.box[0], h.box[3]))], WALL)
+        venetian(m, x, 0, w, 0, rng, 3.3)
+    elif lower:
         if full:
             arched(m, x, 0, w, STRING, 0, rng)
             noble(m, x, 0, w, 0, rng, True)
         else:
             k.wall(m, 0, w, 0, STRING, 0, [], RUSTIC, course=.42, joint=.04)
             noble(m, x, 0, w, 0, rng, False, False, False)
+    if lower and not (parade and full):
         small(m, x, 0, w, 10.35, CORNICE - .7, 10.75, 11.95, 0, rng)
     small(m, x, 0, w, CORNICE, ATTIC, 14.45, 15.6, .12, rng, False, 1.1)
 
 
-def tower(w=5.8, d=6.9):
+def tower(w=5.8, d=6.9, parade=False):
     """Torre de esquina del cuerpo central: tres plantas, ático y cubierta de pizarra a cuatro aguas."""
     m, rng = Mesh(), random.Random(1750)
     for side, x, y, length, full in (("e", 0, 0, w, True), ("n", w, 0, d, False), ("s", 0, d, d, False), ("o", w, d, w, False)):
         f = Mesh()
-        tower_face(f, length, rng, full, side != "o")
+        tower_face(f, length, rng, full, side != "o", parade)
         m.add(f, turn(x, y, side))
     plan = [(0, d), (0, 0), (w, 0), (w, d)]
-    m.box(-.12, w + .12, -.12, d, -.4, .5, STONE, "bdt")
+    if parade:
+        foot(m, plan)
+    else:
+        m.box(-.12, w + .12, -.12, d, -.4, .5, STONE, "bdt")
     string(m, plan)
     crown(m, plan)
     inner = [(.12, .12), (w - .12, .12), (w - .12, d - .12), (.12, d - .12)]
@@ -153,16 +202,11 @@ def centre():
         a, b, _, top = h.box
         for s in (a, b):  # impostas
             m.box(s - .12, s + .12, -.07, .9, h.spring - .16, h.spring, STONE, "b")
-        n = 12.0  # pasadizo abovedado, cerrado en sombra al fondo
-        for (px, pz), (qx, qz) in zip(h.curve, h.curve[1:]):
-            m.face([(px, 1, pz), (px, n, pz), (qx, n, qz), (qx, 1, qz)], WALL)
-        m.face([(a, 1, 0), (a, n, 0), (a, n, h.spring), (a, 1, h.spring)], WALL)
-        m.face([(b, 1, h.spring), (b, n, h.spring), (b, n, 0), (b, 1, 0)], WALL)
-        m.face([(a, n, 0), (b, n, 0), (b, n, h.spring)] + [(q, n, z) for q, z in h.curve[::-1]][1:], DARK)
         if h.w < 2:
             m.box(h.x - .75, h.x + .75, -.07, .05, top + .35, top + .95, STONE, "b")
         else:
             m.box(h.x - .24, h.x + .24, -.32, .05, top - .15, STRING, STONE, "b")
+    passage(m, arches, rear_arches(c))
     noble(m, c - pitch, 0, 2.2 + 2.15, 0, rng)
     noble(m, c, 2.2 + 2.15, w - 4.35, 0, rng, True)
     noble(m, c + pitch, w - 4.35, w, 0, rng)
@@ -175,15 +219,8 @@ def centre():
     plan = [(0, 2.55), (0, 0), (w, 0), (w, 2.55)]
     string(m, plan)
     crown(m, plan)
-    # frontón
-    out, rise, z = .5, 2.75, CORNICE
-    m.face([(0, .02, z), (w, .02, z), (c, .02, z + rise)], WALL)
-    for s in (-1, 1):
-        a = c + s * (c + out)
-        for (y0, d0), (y1, d1) in (((.02, -.3), (-.2, -.24)), ((-.2, -.24), (-.42, -.2)), ((-.42, -.2), (-out, .02)), ((-out, .02), (-out, .16)), ((-out, .16), (9, .2))):
-            q = [(a, y0, z + d0 + .1), (c, y0, z + rise + d0 + .25), (c, y1, z + rise + d1 + .25), (a, y1, z + d1 + .1)]
-            m.face(q if s < 0 else q[::-1], STONE if y1 < 1 else LEAD)
-    arms(m, c, z + .95)
+    pediment(m, w, CORNICE, 2.75, 9)
+    arms(m, c, CORNICE + .95)
     # enlaces retranqueados con las torres
     for x0, x1 in ((-3.35, 0), (w, w + 3.35)):
         x = (x0 + x1) / 2
@@ -202,6 +239,27 @@ def centre():
     # azotea del cuerpo central y frente de respeto a la Parade
     m.face([(-3.4, 2.6, CORNICE + .1), (w + 3.4, 2.6, CORNICE + .1), (w + 3.4, 23, CORNICE + .1), (-3.4, 23, CORNICE + .1)], LEAD)
     return m
+
+
+def rear_arches(c):
+    """Los tres arcos del pasadizo hacia la explanada, más juntos que los del patio."""
+    return [Hole(c - 3.53, 1.6, 0, 2.55, .8), Hole(c, 3.3, 0, 2.4, 1.65), Hole(c + 3.53, 1.6, 0, 2.55, .8)]
+
+
+def passage(m, front, back, y0=.96, y1=22.54):
+    """Tres naves abovedadas de lado a lado, con arcos fajones; interior estimado."""
+    stops = [y0 + (y1 - y0) * i / 5 for i in range(6)]
+    for a, b in zip(front, back):
+        def outline(y, shrink=.02):  # un poco más estrecha que el arco, para que no se abran rendijas
+            t = (y - y0) / (y1 - y0)
+            pts = [(q.x + (q.w / 2 - shrink) * u, q.spring + (q.rise - shrink) * v) for q in (a, b) for u, v in [(-math.cos(math.pi * i / 12), math.sin(math.pi * i / 12)) for i in range(13)]]
+            mix = [(u0 * (1 - t) + u1 * t, v0 * (1 - t) + v1 * t) for (u0, v0), (u1, v1) in zip(pts[:13], pts[13:])]
+            return [(mix[0][0], -.9), *mix, (mix[-1][0], -.9)]
+        for ya, yb in zip(stops, stops[1:]):
+            m.grid([[(x, y, z) for x, z in outline(y)] for y in (ya, yb)], WALL, smooth=False)
+        for y in stops[1:-1]:
+            lo, hi, out = outline(y, .1), outline(y, .1), outline(y)
+            m.grid([[(x, y - .3, z) for x, z in out], [(x, y - .3, z) for x, z in lo], [(x, y + .3, z) for x, z in hi], [(x, y + .3, z) for x, z in out]], STONE, smooth=False)
 
 
 def arms(m, x, z):
@@ -410,51 +468,110 @@ def link():
 
 
 def range_():
-    """Ala trasera de tres plantas (18,4 × 22,1 m), vista por encima de los cuerpos bajos."""
-    m, rng, w, d = Mesh(), random.Random(1755), 18.4, 22.1
+    """Ala trasera de tres plantas (18,4 × 17 m), vista por encima de los cuerpos bajos."""
+    m, rng, w, d = Mesh(), random.Random(1755), 18.4, 17.0
     for side, x, y, length, n in (("e", 0, 0, w, 5), ("s", 0, d, d, 6), ("o", w, d, w, 5)):
         f = Mesh()
         xs = [length * (i + .5) / n for i in range(n)]
         f.wall(0, length, 0, STRING + .78, 0, [], RUSTIC, 4)
-        small(f, xs, 0, length, STRING + .75, 10.35, 6.35, 8.75, 0, rng, False)
-        small(f, xs, 0, length, 10.35, CORNICE - .7, 10.75, 11.95, 0, rng, False)
+        if side == "o":  # hacia la explanada, medidas sobre la foto
+            xs = [length * (i + .5) / n for i in range(n)]
+            small(f, xs, 0, length, STRING + .75, 8.7, 6.3, 7.75, 0, rng, False)
+            f.sweep([(0, 8.68), (.07, 8.72), (.07, 8.9), (0, 8.94)], [(0, 0), (length, 0)], STONE, caps=False)
+            small(f, xs, 0, length, 8.9, CORNICE - .7, 10.3, 11.95, 0, rng, False)
+        else:
+            small(f, xs, 0, length, STRING + .75, 10.35, 6.35, 8.75, 0, rng, False)
+            small(f, xs, 0, length, 10.35, CORNICE - .7, 10.75, 11.95, 0, rng, False)
         crown(f, [(0, 0), (length, 0)])
         m.add(f, turn(x, y, side))
     m.face([(0, 0, CORNICE), (w, 0, CORNICE), (w, d, CORNICE), (0, d, CORNICE)], LEAD)
     m.sweep([(-1, CORNICE), (-4.5, CORNICE + 1.3)], [(0, 0), (w, 0), (w, d), (0, d)], SLATE, closed=True, caps=False)
     m.face([(4.5, 4.5, CORNICE + 1.3), (w - 4.5, 4.5, CORNICE + 1.3), (w - 4.5, d - 4.5, CORNICE + 1.3), (4.5, d - 4.5, CORNICE + 1.3)], LEAD)
-    for x, y in ((3, 1.6), (9, 1.6), (15, 1.6), (6, 12), (12, 12), (15.5, 18)):
+    for x, y in ((3, 1.6), (9, 1.6), (15, 1.6), (6, 12), (12, 12), (15.5, 14.5)):
         k.chimney(m, x, y, CORNICE, CORNICE + 3.4, 1.9, .85, STONE, 4)
     return m
 
 
 def parade():
-    """Pabellón extremo y frente a la Parade, simplificados: planta y altura medidas; composición, no."""
+    """Pabellón extremo (13,1 × 16,2 m) con su frontón a la explanada: veneciana entre dos ventanas con frontón, las tres en arcos."""
     m, rng, w, d = Mesh(), random.Random(1756), 13.1, 16.2
-    for side, x, y, length in (("e", 0, 0, w), ("n", w, 0, d), ("s", 0, d, d), ("o", w, d, w)):
-        f = Mesh()
-        xs = [length * (i + .5) / 3 for i in range(3)]
-        f.wall(0, length, 0, STRING + .78, 0, [], RUSTIC, 4)
-        small(f, xs, 0, length, STRING + .75, CORNICE - .7, 6.35, 8.75, 0, rng, False)
-        crown(f, [(0, 0), (length, 0)])
+    c, bay, top = w / 2, w / 3, CORNICE - .7
+    for i in range(3):
+        x, lo, hi = bay * (i + .5), bay * i, bay * (i + 1)
+        arched(m, x, lo, hi, STRING, 0, rng, 2.3, 1.7 if i == 1 else 1.1, i == 1, leaf="puerta")
+        if i == 1:
+            venetian(m, x, lo, hi, 0, rng, 3.3)
+        else:
+            noble(m, x, lo, hi, 0, rng, True, z1=top, spring=9.35)
+    for side, x, y, length in (("n", w, 0, d), ("s", 0, d, d), ("o", w, d, w)):  # costados y trasera, estimados
+        f, n = Mesh(), 4 if side != "o" else 3
+        xs = [length * (i + .5) / n for i in range(n)]
+        if side == "o":
+            f.wall(0, length, 0, STRING, 0, [], WALL, 4)
+        else:
+            for i in range(n):
+                arched(f, xs[i], length * i / n, length * (i + 1) / n, STRING, 0, rng, 2.1, 1.1)
+        small(f, xs, 0, length, STRING + .75, 9.6, 6.35, 8.75, 0, rng, side != "o")
+        small(f, xs, 0, length, 9.6, top, 10.5, 11.7, 0, rng, False)
         m.add(f, turn(x, y, side))
-    c, e, r = w / 2, .5, CORNICE + 2.6
-    m.face([(-e, -e, CORNICE), (c, -e, r), (c, d + e, r), (-e, d + e, CORNICE)][::-1], SLATE)
-    m.face([(w + e, -e, CORNICE), (c, -e, r), (c, d + e, r), (w + e, d + e, CORNICE)], SLATE)
-    m.face([(0, 0, CORNICE), (w, 0, CORNICE), (c, 0, r)], WALL)
-    m.face([(w, d, CORNICE), (0, d, CORNICE), (c, d, r)], WALL)
+    plan = [(0, d), (0, 0), (w, 0), (w, d)]
+    foot(m, plan)
+    string(m, [(w, d), *plan])
+    crown(m, [(w, d), *plan])
+    pediment(m, w, CORNICE, 2.9, d / 2, SLATE)
+    back = Mesh()
+    pediment(back, w, CORNICE, 2.9, d / 2, SLATE)
+    m.add(back, turn(w, d, "o"))
+    for y in (d * .4, d * .72):
+        k.chimney(m, c, y, CORNICE + 2.2, CORNICE + 4.8, 1.5, .8, STONE, 3)
     return m
 
 
-def rear(w=26.0):
-    """Cierre del cuerpo central hacia la Parade, simplificado."""
-    m, rng = Mesh(), random.Random(1757)
-    xs = [w * (i + .5) / 7 for i in range(7)]
-    m.wall(0, w, 0, STRING + .78, 0, [], RUSTIC, 4)
-    small(m, xs, 0, w, STRING + .75, 10.35, 6.35, 8.75, 0, rng, False)
-    small(m, xs, 0, w, 10.35, CORNICE - .7, 10.75, 11.95, 0, rng, False)
-    crown(m, [(0, 0), (w, 0)])
-    k.balustrade(m, (0, w), .3, CORNICE, 1.2, [w / 7 * i for i in range(1, 7)], .4)
+def lodge(w=16.8, d=5.1):
+    """Cuerpo bajo entre pabellón y torre: cuatro ventanas en arco y puerta en el centro."""
+    m, rng, bay = Mesh(), random.Random(1758), w / 5
+    for i in range(5):
+        arched(m, bay * (i + .5), bay * i, bay * (i + 1), STRING, 0, rng, 2.5 if i == 2 else 2.0, 1.6 if i == 2 else 1.1, i == 2, leaf="puerta")
+    foot(m, [(0, 0), (w, 0)])
+    string(m, [(0, 0), (w, 0)])
+    m.face([(0, 0, STRING + .72), (w, 0, STRING + .72), (w, d, STRING + .9), (0, d, STRING + .9)], LEAD)
+    return m
+
+
+def rear(w=18.9):
+    """Cuerpo central hacia la explanada: cinco vanos, los tres del centro en resalte sobre el pasadizo, y balaustrada de ático."""
+    m, rng, c, a, b, out = Mesh(), random.Random(1757), w / 2, w / 2 - 5.2, w / 2 + 5.2, .8
+    top, pitch = CORNICE - .7, 3.53
+    arches = rear_arches(c)
+    k.wall(m, a, b, 0, STRING, -out, arches, RUSTIC, 1.0, RUSTIC, course=.42, joint=.045)
+    for h in arches:
+        lo, hi, _, crest = h.box
+        for s in (lo, hi):
+            m.box(s - .11, s + .11, -out - .07, -out + .05, h.spring - .16, h.spring, STONE, "bdt")
+            m.box(s - .02, s + .02, -out, .2, -.9, 0, WALL, "bd")
+        m.box(h.x - .2, h.x + .2, -out - .16, -out + .05, crest - .08, min(crest + .6, STRING), STONE, "b")
+    for x, lo, hi, y in ((a / 2, 0, a, 0), (c - pitch, a, c - 1.9, -out), (c + pitch, c + 1.9, b, -out), ((b + w) / 2, b, w, 0)):
+        if not y:
+            arched(m, x, lo, hi, STRING, 0, rng, 2.2, 1.2)
+        noble(m, x, lo, hi, y, rng, False, True, False, pediment=True)
+        small(m, x, lo, hi, 10.35, top, 10.8, 11.95, y, rng)
+    venetian(m, c, c - 1.9, c + 1.9, -out, rng, 3.5)
+    for x, side in ((a, "s"), (b, "n")):
+        f = Mesh()
+        for z0, z1, mat in ((0, STRING, RUSTIC), (STRING + .75, top, WALL)):
+            k.wall(f, 0, out, z0, z1, 0, [], mat, course=.45, joint=.03)
+        m.add(f, turn(x, 0 if side == "s" else -out, side))
+    plan = [(0, 0), (a, 0), (a, -out), (b, -out), (b, 0), (w, 0)]
+    gaps = [a, *[q for h in arches for q in h.box[:2]], b]
+    for lo, hi in zip(gaps[::2], gaps[1::2]):  # el zócalo se corta en los tres arcos
+        m.box(lo, hi, -out - .1, -out + .02, -.9, .42, STONE, "bd")
+    for lo, hi in ((0, a), (b, w)):
+        foot(m, [(lo, 0), (hi, 0)])
+    string(m, plan)
+    crown(m, plan)
+    k.balustrade(m, (a, b), -.45, CORNICE, 1.25, [c - 1.75, c + 1.75], .27, pier=.4)
+    for lo, hi in ((0, a), (b, w)):
+        k.balustrade(m, (lo, hi), .3, CORNICE, 1.25, (), .27, pier=.3)
     return m
 
 

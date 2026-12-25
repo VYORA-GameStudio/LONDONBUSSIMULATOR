@@ -104,3 +104,11 @@ test('Path y contains', () => {
   assert.ok(contains([[0, 0], [2, 0], [2, 2], [0, 2]], 1, 1));
   assert.ok(!contains([[0, 0], [2, 0], [2, 2], [0, 2]], 3, 1));
 });
+
+test('se cruza Horse Guards a pie, de Whitehall a la explanada', () => {
+  const [[ax, az], [bx, bz]] = [[96, -94.2], [54, -84.4]] as const;
+  for (let t = 0; t <= 1; t += 0.01) {
+    const [x, z] = [ax + (bx - ax) * t, az + (bz - az) * t];
+    for (const side of [-0.8, 0, 0.8]) assert.ok(!sector.solids.some((s) => contains(s, x, z + side)), `muro en (${x.toFixed(1)}, ${(z + side).toFixed(1)})`);
+  }
+});
