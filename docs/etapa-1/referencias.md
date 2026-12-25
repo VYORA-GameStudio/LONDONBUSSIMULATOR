@@ -220,3 +220,8 @@ Doce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos autores
 | Churchill, Smuts y Seacole | [1392374](https://historicengland.org.uk/listing/the-list/list-entry/1392374), [1226373](https://historicengland.org.uk/listing/the-list/list-entry/1226373), [Wikipedia](https://en.wikipedia.org/wiki/Statue_of_Mary_Seacole) | Solo sitio y nombre; **figuras neutras** | Smuts, de la ficha; las otras, estimadas |
 
 **Estimado:** postura exacta, pliegues, rasgos, molduras e inscripciones de los pedestales. Los relieves son grupos esquemáticos, no las escenas reales. A Clayton le faltan los querubines del pedestal, y a Seacole, el disco posterior. **Sin colocar**, por no tener posición fiable: Lloyd George, Mandela, Gandhi y Millicent Fawcett.
+
+## Cruce de Horse Guards Avenue
+
+- **Real** (OpenStreetMap, vía Overture): los tres pasos con semáforo, marcados con tacos y con pulsador; los refugios; los rebajes con y sin losa táctil; las tres líneas de detención; los sentidos de circulación; los vados de Horse Guards, Whitehall Gardens, el Ministerio de Defensa y Old War Office; las paradas y el tótem del plano.
+- **Estimado:** posición de los báculos, fases y duraciones de los semáforos, línea central de la avenida lateral, ancho del vado de Old War Office y bolardos de Horse Guards. El tótem es de diseño neutro. Los pasos aún no tienen peatones.

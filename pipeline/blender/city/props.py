@@ -101,6 +101,34 @@ def signal():
     return m
 
 
+def walk_signal():
+    """Semáforo de peatones: cabeza de dos luces y pulsador; mira hacia -Y."""
+    m = Mesh()
+    m.lathe([(.075, 0), (.075, .02), (.05, .03), (.05, 2.72), (.03, 2.76), (.002, 2.78)], (0, 0), BLACK, 12)
+    m.lathe([(.0515, 1.65), (.0515, 1.8)], (0, 0), "blanco", 12)
+    m.box(-.15, .15, -.28, -.05, 2.09, 2.67, BLACK)
+    for z in (2.52, 2.24):
+        m.face([(.092 * math.cos(q), -.285, z + .092 * math.sin(q)) for q in (2 * math.pi * k / 16 for k in range(16))], LENS)
+        m.box(-.13, .13, -.38, -.28, z + .105, z + .118, BLACK)
+        for x in (-.13, .118):
+            m.box(x, x + .012, -.38, -.28, z - .03, z + .118, BLACK)
+    m.box(-.075, .075, -.15, -.045, .95, 1.22, GREY)
+    m.box(-.055, .055, -.158, -.15, 1.11, 1.2, BLACK, "b")
+    m.box(-.022, .022, -.17, -.15, 1.0, 1.045, "boton", "b")
+    return m
+
+
+def map_totem():
+    """Tótem con el plano de la zona; diseño neutro, sin marcas ni rótulos."""
+    m = Mesh()
+    m.box(-.4, .4, -.09, .09, 0, .12, GREY)
+    m.box(-.36, .36, -.07, .07, .12, 2.3, BLACK)
+    for y0, y1 in ((-.076, -.07), (.07, .076)):
+        m.box(-.3, .3, y0, y1, .85, 1.75, "blanco")
+        m.box(-.3, .3, y0, y1, 1.95, 2.15, GREY)
+    return m
+
+
 def bollard():
     m = Mesh()
     m.lathe([(.14, 0), (.14, .06), (.115, .1), (.105, .16), (.1, .62), (.125, .65), (.125, .7), (.1, .73), (.095, .82), (.13, .86), (.135, .9), (.115, .97), (.06, 1.02), (.002, 1.035)], (0, 0), BLACK, 14)

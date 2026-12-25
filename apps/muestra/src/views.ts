@@ -92,5 +92,9 @@ export const VIEWS: readonly View[] = [
   { name: 'Duque de Cambridge', x: 126, y: null, z: -128, to: [118, 8.8, -141.2], fov: 48 },
   { name: 'Duque de Devonshire', x: 139, y: null, z: -92, to: [151.5, 9, -99.5], fov: 46 },
   { name: 'Robert Clayton', x: 585, y: null, z: 512, to: [588.6, 7, 520.7], fov: 48 },
+  { name: 'Cruce de Horse Guards Avenue', x: 128, y: 9, z: -66, to: [143, 4.6, -96], fov: 74 },
+  { name: 'Paso sur del cruce', x: 123.4, y: null, z: -78.6, to: [146, 5.5, -85], fov: 70 },
+  { name: 'Horse Guards Avenue hacia Whitehall', x: 170, y: null, z: -112, to: [136, 5.2, -92], fov: 60 },
+  { name: 'Cruce a vista de pájaro', x: 138, y: 66, z: -72, to: [139, 4, -98], fov: 55 },
   { name: 'La zona entera a vista de pájaro', x: 420, y: 230, z: 600, to: [185, 0, 300], fov: 50 },
 ];

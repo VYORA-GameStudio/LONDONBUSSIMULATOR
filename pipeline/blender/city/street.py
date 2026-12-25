@@ -30,7 +30,8 @@ class Sector:
         self.landing = [(ax - 9, ay + 13.2), (ax - 9, ay - 13.2), (bx + 9, by - 13.2), (bx + 9, by + 13.2)]  # tablero y arranques
         self.walks = [[(x, NORTH - z) for x, z in m["line"]] for m in self.data["marks"] if m["kind"] == "paso"]
         self.islands = [smooth(flip(i["outline"]), True) for i in self.data["islands"]]
-        self.crossings = [(NORTH - c["z"], c["x"]) for c in self.data["crossings"]]
+        self.crossings = [(NORTH - c["z"], c["x"]) for c in self.data["crossings"] if "stops" not in c]
+        self.drops = [flip(q) for q in self.data["drops"]]
         lines = [np.array(r + r[:1]) for k, holes in self.blocks for r in (k, *holes)] + [np.array(i + i[:1]) for i in self.islands]
         self.a = np.vstack([k[:-1] for k in lines])
         self.b = np.vstack([k[1:] for k in lines])
@@ -78,6 +79,10 @@ class Sector:
             along, across = (p - a) @ u, np.abs((p - a) @ np.array([-u[1], u[0]]))
             near = (along > -3) & (along < np.hypot(*(b - a)) + 3)
             h = np.where(near, np.minimum(h, .008 + (KERB - .008) * np.clip((across - 1.5) / 1.1, 0, 1)), h)
+        for a, b in self.drops:  # vados de entradas de vehículos
+            a, ab = np.array(a), np.subtract(b, a)
+            t = np.clip((p - a) @ ab / (ab @ ab), 0, 1)
+            h = np.minimum(h, .015 + (KERB - .015) * np.clip((np.hypot(*(p - a - t[:, None] * ab).T) - .5) / 1.1, 0, 1))
         return h
 
     def pavement(self, p):

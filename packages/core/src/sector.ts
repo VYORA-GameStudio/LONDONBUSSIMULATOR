@@ -5,6 +5,8 @@
 export const SECTOR_FORMAT = 1;
 
 export type Origin = 'real' | 'estimado' | 'artístico' | 'real+estimado';
+/** `side`: salida de la calle lateral; `walk*`: peatones que cruzan la avenida, la lateral o ambas corrientes. */
+export type Phase = 'side' | 'walk' | 'walk-side' | 'walk-all';
 export type Point2 = readonly [x: number, z: number];
 
 /** Contorno con huecos. */
@@ -37,8 +39,8 @@ export interface SectorData {
   readonly islands: readonly { readonly outline: readonly Point2[]; readonly fence: boolean; readonly origin: Origin }[];
   readonly axis: readonly Point2[];
   readonly lanes: readonly Lane[];
-  readonly crossings: readonly { readonly z: number; readonly x: readonly [number, number]; readonly signals: boolean; readonly origin: Origin }[];
-  readonly signals: readonly { readonly at: Point2; readonly faces: 'N' | 'S' | 'E' | 'W'; readonly crossing: number; readonly origin: Origin }[];
+  readonly crossings: readonly { readonly z: number; readonly x: readonly [number, number]; readonly signals: boolean; /** Z de la línea de detención de cada sentido, si no está junto al paso. */ readonly stops?: { readonly N: number; readonly S: number }; readonly origin: Origin }[];
+  readonly signals: readonly { readonly at: Point2; readonly faces: 'N' | 'S' | 'E' | 'W'; readonly crossing: number; /** Movimiento que regula; sin él, el de la avenida. */ readonly phase?: Phase; readonly origin: Origin }[];
   readonly barriers: readonly { readonly kind: string; readonly line: readonly Point2[]; readonly origin: Origin }[];
   readonly props: readonly { readonly kind: string; readonly at: Point2; readonly origin: Origin }[];
   readonly greens: readonly (Area & { readonly origin: Origin })[];
