@@ -76,5 +76,11 @@ export const VIEWS: readonly View[] = [
   { name: 'County Hall desde el puente', x: 545, y: null, z: 338, to: [625, 18, 215], fov: 60 },
   { name: 'Media luna de County Hall', x: 590, y: 9, z: 201, to: [640, 19, 203], fov: 84 },
   { name: 'County Hall a vista de pájaro', x: 510, y: 85, z: 120, to: [660, 14, 210], fov: 56 },
+  { name: 'St Thomas’ desde la otra orilla', x: 338, y: 9, z: 560, to: [600, 22, 565], fov: 40 },
+  { name: 'Ala Sur de St Thomas’', x: 545, y: 9, z: 606, to: [590, 18, 600], fov: 80 },
+  { name: 'St Thomas’ a vista de pájaro', x: 500, y: 95, z: 690, to: [660, 14, 540], fov: 56 },
+  { name: 'St Thomas’ desde el puente', x: 560, y: null, z: 333, to: [660, 24, 480], fov: 66 },
+  { name: 'Jardín de St Thomas’', x: 601, y: 7, z: 366, to: [650, 22, 450], fov: 76 },
+  { name: 'Evelina y Lambeth Palace Road', x: 716, y: 8, z: 659, to: [690, 22, 600], fov: 78 },
   { name: 'La zona entera a vista de pájaro', x: 420, y: 230, z: 600, to: [185, 0, 300], fov: 50 },
 ];

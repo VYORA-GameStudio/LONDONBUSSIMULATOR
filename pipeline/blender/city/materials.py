@@ -6,16 +6,17 @@ import bpy
 from mesh import UV_SPAN
 
 STONES = ("piedra_lisa", "piedra_sillar", "piedra_rustica", "piedra_vermiculada")
-BRICKS = ("ladrillo_rojo", "ladrillo_gris", "ladrillo_ambar", "terracota", "piedra_bath", "arenisca", "ladrillo_negro", "teja", "pizarra")
-SOURCE = {"ladrillo_rojo": "ladrillo", "ladrillo_gris": "ladrillo", "ladrillo_ambar": "ladrillo", "ladrillo_negro": "ladrillo", "teja": "ladrillo", "terracota": "piedra_lisa", "piedra_bath": "piedra_lisa", "arenisca": "piedra_lisa"}  # comparten imagen
+BRICKS = ("ladrillo_rojo", "ladrillo_gris", "ladrillo_ambar", "terracota", "piedra_bath", "arenisca", "ladrillo_negro", "teja", "terracota_roja", "pizarra")
+SOURCE = {"ladrillo_rojo": "ladrillo", "ladrillo_gris": "ladrillo", "ladrillo_ambar": "ladrillo", "ladrillo_negro": "ladrillo", "teja": "ladrillo", "terracota": "piedra_lisa", "terracota_roja": "piedra_lisa", "piedra_bath": "piedra_lisa", "arenisca": "piedra_lisa"}  # comparten imagen
 TINTS = {  # tono lineal que se hornea en los vértices
     "ladrillo_rojo": (.80, .25, .15), "ladrillo_gris": (.66, .52, .34), "ladrillo_ambar": (.95, .62, .30),
-    "terracota": (.98, .62, .33), "piedra_bath": (1, .84, .58), "arenisca": (.72, .30, .20), "ladrillo_negro": (.058, .06, .066), "teja": (.36, .17, .11),
+    "terracota": (.98, .62, .33), "piedra_bath": (1, .84, .58), "arenisca": (.72, .30, .20), "ladrillo_negro": (.058, .06, .066), "teja": (.21, .105, .07), "terracota_roja": (.60, .17, .07),
 }
 GROUND = ("asfalto", "losa", "grava", "granito_claro", "tactil", "cesped")
 
 PLAIN = {  # color lineal, metal, rugosidad
     "acero_blanco": ((.74, .76, .78), 0, .38), "luz_noria": ((.74, .76, .78), 0, .38),
+    "azulejo": ((.70, .68, .61), 0, .28), "panel_gris": ((.42, .44, .45), 0, .5), "panel_rojo": ((.5, .05, .04), 0, .5), "panel_amarillo": ((.75, .45, .04), 0, .5), "panel_azul": ((.04, .16, .42), 0, .5), "agua_estanque": ((.03, .06, .07), 0, .08),
     "bronce": ((.13, .098, .070), .45, .48), "bronce_negro": ((.070, .068, .072), .4, .48),
     "bandera_azul": ((.006, .012, .09), 0, .8), "bandera_roja": ((.50, .008, .016), 0, .8), "bandera_blanca": ((.72, .72, .70), 0, .8), "bandera_celeste": ((.10, .32, .50), 0, .8),
     "cobre": ((.20, .40, .30), 0, .7), "verdin": ((.36, .46, .39), 0, .85),

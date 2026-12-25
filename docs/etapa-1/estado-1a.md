@@ -14,9 +14,11 @@
 | Recorrido de Parliament Square a Lambeth | Bordillos reales de Bridge Street y de la boca del puente, carril bici separado, isletas, carriles, líneas rojas, pasos, sumideros y registros. Corregido el muro del río que cruzaba la calzada. **Aprobado por ti el 25-12-2026** |
 | Downing Street | Números 10, 11 y 12 por todos sus lados y verja de Whitehall, en dos niveles. **Aprobado por ti el 25-12-2026** |
 | London Eye | Rueda con 32 cápsulas que gira a una vuelta cada 30 minutos, patas, tirantes, plataforma y pantalán; iluminado de noche. **Aprobado por ti el 25-12-2026** |
-| Old War Office | Edificio completo en dos niveles: columnatas, pabellones, cuatro torres con cúpula, pórtico y patios. **Pendiente de tu aprobación.** La mitad norte queda fuera del suelo modelado y se ve sobre un plano liso. Qué es estimado: [referencias.md](referencias.md) |
-| County Hall | Edificio completo en dos niveles: media luna de columnas con su terraza, tejado, chimeneas, aguja y patios. **Pendiente de tu aprobación.** Planta y alturas medidas; **la fachada es estimada, porque no se ha podido contrastar con fotos** |
-| Orilla de Lambeth | El hospital St Thomas' lleva la fachada corriente de forma **provisional**; la pasarela del lago **no está** |
+| Old War Office | Edificio completo en dos niveles: columnatas, pabellones, cuatro torres con cúpula, pórtico y patios. **Aprobado por ti el 25-12-2026.** La mitad norte queda fuera del suelo modelado y se ve sobre un plano liso. Qué es estimado: [referencias.md](referencias.md) |
+| County Hall | Edificio completo en dos niveles: media luna de columnas con su terraza, tejado, chimeneas, aguja y patios. Lo aprobaste el 25-12-2026; **después se rehicieron sus fachadas, la aguja y las chimeneas al encontrar fotos, y esa versión está pendiente de tu aprobación** |
+| Hospital St Thomas', Ala Sur y Bloque 9 | Los tres pabellones victorianos con sus torres, logias, mansardas y columnatas, y la Escuela de Medicina con su torre, en dos niveles. **Pendiente de tu aprobación.** Compuesto a partir de la descripción de la ficha oficial; **solo se ha visto de lejos en una foto desde el río** |
+| Hospital St Thomas', alas modernas | Ala Norte, Lambeth, Gassiot, Este y el Evelina con su atrio de cristal, en dos niveles. **Pendiente de tu aprobación.** Volúmenes medidos; Gassiot, Urgencias, Ala Norte y Evelina, contrastados con fotos municipales; el resto, estimado |
+| Orilla de Lambeth | St Thomas House, la biblioteca de Lambeth Palace y las viviendas llevan la fachada corriente. Faltan las estatuas de Mary Seacole y Robert Clayton y la pasarela del lago |
 | Elizabeth Tower | Modelada, con las agujas en hora de Londres; tejado en gris claro, como quedó tras la restauración; falta contrastar el ornamento con fotos |
 | Calzada, bordillos, aceras, marcas, farolas, semáforos, vallas, bolardos y árboles | Modelados |
 | Foreign Office, con el arco de King Charles Street | Modelado en dos niveles, **aprobado el 25-12-2026** |
@@ -57,7 +59,7 @@ En la zona ampliada son reales plantas, orillas, césped, caminos, verjas, ejes 
 
 ## Probado sin GPU
 
-Las 67 vistas se dibujan en WebGL sin errores, con un máximo de 3,83 millones de triángulos y 349 llamadas en calidad alta (antes, 3,52 y 348). **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (61 y 64), en nublado (65) y en WebGPU (61), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
+Las 73 vistas se dibujan en WebGL sin errores, con un máximo de 3,85 millones de triángulos y 364 llamadas en calidad alta (antes, 3,83 y 349). **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (64 y 67), en nublado (72) y en WebGPU (69), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
 
 ## Antes de publicar
 

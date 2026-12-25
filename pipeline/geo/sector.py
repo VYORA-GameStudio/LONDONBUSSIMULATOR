@@ -145,7 +145,8 @@ TREASURY = {"at": (132, 309.5), "toward": (138.5, 212.9), "base": 5.05, "origin"
 WHOLE = ("43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5", "358eb2c0", "5ee0a505", "b0aa5388", "c8f9e960", "ec5956c2", "4e1fe087", "10ae7fe0",
          "cd5df908", "a90765bf", "97d5c937", "408f5d8f",
          "24a8d48c", "973001ee", "7f9bf0c8", "5fab6880",  # y Downing Street 10, 11 y 12, y la plataforma del London Eye
-         "38a99856", "80df7839", "adbe5ea0")  # County Hall con su terraza y Old War Office
+         "38a99856", "80df7839", "adbe5ea0",  # County Hall con su terraza y Old War Office
+         "d711565b", "0d66f518", "123e5f89", "d1032f3a", "0d3016a5", "23166628", "5db66eb3", "a4e59ecb", "50c8443b", "e3b44eb9", "75783360")  # hospital St Thomas'
 # monumentos que tendrán modelo propio: hasta entonces, volumen liso y no la fachada corriente
 PENDING = {}
 SKIP = ("London Eye", "31a19235")  # no son volúmenes: la noria es un activo propio y la pasarela del lago está sin modelar
@@ -270,6 +271,7 @@ def main():
                       {"id": "downing-street", "asset": "buildings/downing_street", "at": [0, 72.3], "toward": [100, 72.3], "base": 5.15, "origin": "real+estimado"},
                       {"id": "county-hall", "asset": "buildings/county_hall", "at": [600, 200], "toward": [700, 200], "base": 4.55, "origin": "real+estimado"},
                       {"id": "old-war-office", "asset": "buildings/old_war_office", "at": [100, -100], "toward": [200, -100], "base": 4.35, "origin": "real+estimado"},
+                      *({"id": name.replace("_", "-"), "asset": f"buildings/{name}", "at": [600, 600], "toward": [700, 600], "base": 5.0, "origin": "real+estimado"} for name in ("st_thomas", "st_thomas_modern")),
                       {"id": "london-eye", "asset": "landmarks/london_eye", "at": [602.3, 57.2], "toward": [612.56, -42.27], "base": 0, "origin": "real+estimado"},
                       {"id": "cabinet-office", "asset": "buildings/cabinet_office", "at": FRONTS["cabinet-office"][1], "toward": FRONTS["cabinet-office"][2], "base": 3.95, "origin": "real+estimado"},
                       {"id": "defence", "asset": "buildings/defence", "at": [200.5, -88.3], "toward": [208.4, 72.6], "base": 4.2, "origin": "real+estimado"},

@@ -7,7 +7,7 @@ import { dedup, meshopt, prune, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 
 /** Materiales que se exportan sin imagen y la toman de otro con distinto nombre. */
-const OWNER: Record<string, string> = { ladrillo_negro: 'ladrillo_rojo', teja: 'ladrillo_rojo' };
+const OWNER: Record<string, string> = { ladrillo_negro: 'ladrillo_rojo', teja: 'ladrillo_rojo', terracota: 'piedra_lisa', terracota_roja: 'piedra_lisa' };
 const [input, output, shared] = process.argv.slice(2);
 if (!input || !output) throw new Error('uso: pack.ts entrada.glb salida.glb');
 await MeshoptEncoder.ready;

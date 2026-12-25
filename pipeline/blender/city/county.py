@@ -1,8 +1,8 @@
 """County Hall (Ralph Knott, 1911-1933): frente al río con la media luna de columnas, tejado empinado, chimeneas y aguja.
 
 Medido: planta de Overture; aleros, cumbrera, chimeneas, patios y aguja (58 m ODN), de LiDAR. Documentado: seis plantas, barroco eduardiano y
-media luna con columnas hacia el río (Survey of London). No se ha podido consultar ninguna foto: ancho y dibujo de los vanos, orden, buhardillas,
-materiales de cubierta y remate de la aguja son estimados.
+media luna con columnas hacia el río (Survey of London). Órdenes, grandes arcos, tejado, cobres y chimeneas, sobre tres fotos del informe municipal
+«Draft Lambeth Site Allocations DPD, SA2 Evidence» (Lambeth, 2022). Estimado: número exacto de vanos, molduras, patios y despiece de la aguja.
 Local: X este, Y norte, Z=0 en el paseo; las coordenadas de la planta son (este, norte) de la escena.
 """
 import math
@@ -18,13 +18,12 @@ from kit import Hole
 from mesh import Mesh
 from parts import DARK, GRANITE, LEAD, RUSTIC, STONE, WALL, shift
 
-TILE = "teja"
+TILE, COPPER = "teja", "cobre"
 PLAN = g.Plan((600, 200), (700, 200), 100)
 at_plan = lambda q: (q[0], 1000 - q[1])  # noqa: E731
 BAY = 4.7
-PODIUM, NECK, CORNICE, EAVES, RIDGE = 8.4, 18.3, 20.6, 21.3, 31.0
+PODIUM, NECK, CORNICE, EAVES, RIDGE = 4.6, 18.3, 20.6, 21.3, 31.0
 DECK = 4.1  # terraza de la media luna, de LiDAR
-OUT = 1.1  # vuelo del basamento bajo las columnas
 C, R, FROM, TO = (608.3, 797.7), 29.3, math.radians(63.9), math.radians(-66.6)  # media luna: centro, radio y extremos
 ARC = [(C[0] + R * math.cos(a), C[1] + R * math.sin(a)) for a in (FROM + (TO - FROM) * i / 14 for i in range(15))]
 SOUTH = [(606.7, 686.8), (683.2, 674)]
@@ -62,74 +61,97 @@ def path(w, y, step):
     return [(w * i / n, y) for i in range(n + 1)]
 
 
-def low(m, w, y, rng, step=0, terrace=False):
-    """Basamento: zócalo de granito, planta baja de arcos y entreplanta, almohadillados."""
-    x = w / 2
-    m.sweep([(.16, -1.5), (.16, 1), (0, 1.2)], path(w, y, step), GRANITE, caps=False)
-    arch, small = Hole(x, 1.9, 1.35, 3.6, .95), Hole(x, 1.5, 5.75, 7.35)
-    cell = 1.2 if step else 1.4
-    if terrace:  # la terraza tapa la planta baja: salidas altas en vez de arcos y entreplanta
-        small = Hole(x, 1.6, DECK + .12, 7.35)
-    for h, z0, z1 in ((small, 1.2, PODIUM),) if terrace else ((arch, 1.2, 5.25), (small, 5.25, PODIUM)):
-        if p.Detail.far:
-            m.wall(0, w, z0, z1, y, [h.box], RUSTIC, cell if step else 5)
-            if h.curve:
-                for (ax, az), (bx, bz) in zip(h.curve, h.curve[1:]):
-                    m.face([(ax, y, az), (bx, y, bz), (bx, y, h.box[3]), (ax, y, h.box[3])], RUSTIC)
-            m.reveal((*h.box[:3], h.spring) if h.curve else h.box, y, .5, STONE)
-        else:
-            k.wall(m, 0, w, z0, z1, y, [h], RUSTIC, .5, course=.6 if h is arch else 0)
-        k.light(m, h, y + .4, rng, 3, 3)
-    if not p.Detail.far:
-        if not terrace:
-            p.arch(m, x, 3.6, .95, y, .1, .5, 9)
-        p.voussoirs(m, x, 7.35, 1.5, y, .6, 5)
-    m.sweep([(0, PODIUM), (.12, PODIUM + .1), (.12, PODIUM + .4), (.22, PODIUM + .5), (.22, PODIUM + .62), (0, PODIUM + .68)], path(w, y, step), STONE, caps=False)
-
-
-def high(m, w, y, rng, step=0, pediment=False):
-    """Dos plantas nobles bajo la cornisa."""
-    x = w / 2
-    holes = [Hole(x, 1.55, 10, 13.2), Hole(x, 1.4, 14.95, 17.1)]
-    m.wall(0, w, PODIUM + .5, NECK, y, [h.box for h in holes], WALL, 1.2 if step else 5)
-    for i, h in enumerate(holes):
-        m.reveal(h.box, y, .4, STONE)
-        k.light(m, h, y + .3, rng, 3, 4)
-        k.architrave(m, h, y, .24, .09)
-    if pediment:
-        p.pediment(m, x, 13.62, 2.3, y - .1, .2, True)
-    else:
-        k.hood(m, x, 2.5, 13.55, y, .36)
-    if not p.Detail.far:
-        k.panel(m, x - .75, x + .75, 9.2, 9.75, y)
-
-
 def top(m, w, y, step=0):
     line = path(w, y, step)
     k.cornice(m, line, NECK, CORNICE, 1.0, STONE, .78, False, .42)
     m.sweep([(-.05, CORNICE), (-.05, EAVES), (-.5, EAVES + .05)], line, STONE, caps=False)
 
 
-def bay(pediment):
-    m, rng = Mesh(), random.Random(21 + pediment)
-    low(m, BAY, 0, rng)
-    high(m, BAY, 0, rng, 0, pediment)
-    top(m, BAY, 0)
+def joints(m, w, z0, z1, y, holes, step=.62):
+    """Hiladas de la sillería: líneas finas que se cortan en los huecos."""
+    if p.Detail.far:
+        return
+    for i in range(1, int((z1 - z0) / step)):
+        z, x = z0 + step * i, 0
+        cuts = sorted((h.box[0] - .2, h.box[1] + .2) for h in holes if h.box[2] - .15 < z < h.box[3] + .15)
+        for a, b in (*cuts, (w, w)):
+            if a > x:
+                m.face([(x, y - .004, z), (a, y - .004, z), (a, y - .004, z + .05), (x, y - .004, z + .05)], "panel_gris")
+            x = b
+
+
+def bay():
+    """Vano corriente: muro de hiladas marcadas y cinco filas de ventanas, como en las fotos."""
+    m, rng, w = Mesh(), random.Random(21), BAY
+    m.sweep([(.16, -1.5), (.16, .8), (0, 1)], path(w, 0, 0), GRANITE, caps=False)
+    holes = [Hole(w / 2, q, a, b) for q, a, b in ((1.5, 1.5, 3.7), (1.5, 5.2, 7.4), (1.6, 9.4, 12.3), (1.5, 13.4, 15.5), (1.4, 16.3, 17.8))]
+    k.wall(m, 0, w, 1, NECK, 0, holes, WALL, .45, cell=5)
+    for h in holes:
+        k.light(m, h, .35, rng, 3, 3)
+        if not p.Detail.far:
+            p.keystone(m, h.x, h.box[3], h.box[3] + .45, .4, -.07, .05)
+    joints(m, w, 1, NECK, 0, holes)
+    m.sweep([(0, PODIUM - .2), (.14, PODIUM), (.14, PODIUM + .3), (0, PODIUM + .4)], path(w, 0, 0), STONE, caps=False)
+    top(m, w, 0)
     return m
 
 
-def noble(w=BAY, step=0, terrace=False):
-    """Vano con columnas de dos plantas sobre el basamento avanzado."""
-    m, rng = Mesh(), random.Random(33)
-    low(m, w, -OUT, rng, step, terrace)
-    high(m, w, 0, rng, step, True)
-    top(m, w, -OUT + .12, step)
-    for (ax, _), (bx, _) in zip(path(w, 0, step), path(w, 0, step)[1:]):
-        m.face([(ax, -OUT, PODIUM + .6), (bx, -OUT, PODIUM + .6), (bx, 0, PODIUM + .6), (ax, 0, PODIUM + .6)], STONE)
-        m.face([(ax, 0, NECK), (bx, 0, NECK), (bx, -OUT + .1, NECK), (ax, -OUT + .1, NECK)], STONE)
-    giant(m, 0, -.42, PODIUM + .65, NECK, .5)
-    if not p.Detail.far:
-        rail(m, .75, w - .75, -.62, PODIUM + .62, .85)
+def great_arch(w=2 * BAY):
+    """Cuerpo de extremo: gran hueco de medio punto rehundido, con ventana tripartita."""
+    m, rng, x, y = Mesh(), random.Random(22), w / 2, -.7
+    m.sweep([(.16, -1.5), (.16, .8), (0, 1)], path(w, y, 0), GRANITE, caps=False)
+    arch = Hole(x, 4.4, 5.6, 14.0, 2.2)
+    holes = [arch, *(Hole(x + s * 1.5, 1.1, 1.5, 3.7) for s in (-1, 0, 1))]
+    k.wall(m, 0, w, 1, NECK, y, holes, WALL, 1.1, cell=5)
+    joints(m, w, 1, NECK, y, holes)
+    for h in holes[1:]:
+        k.light(m, h, y + .4, rng, 2, 3)
+    k.light(m, arch, y + 1.0, rng, 3, 5)
+    k.archivolt(m, arch, y, .5, .16)
+    for s in (-1, 1):
+        m.box(x + s * .75 - .17, x + s * .75 + .17, y + .5, y + 1.0, 5.6, 14, STONE, "tdb")
+        m.face([(x + s * w / 2, 1, -1.5), (x + s * w / 2, y, -1.5), (x + s * w / 2, y, EAVES), (x + s * w / 2, 1, EAVES)][::-s], WALL)
+    m.box(x - 2.2, x + 2.2, y + .55, y + 1.05, 9.6, 10.9, STONE, "blr")
+    m.box(x - 2.2, x + 2.2, y + .55, y + 1.05, 13.8, 14.2, STONE, "blr")
+    top(m, w, y)
+    m.face([(0, y, EAVES), (w, y, EAVES), (w, 1, EAVES), (0, 1, EAVES)], STONE)
+    k.dormer(m, x, 1.2, EAVES + .3, 2.6, 2.6, rng, 2.0, "curvo", face=COPPER, cols=3)
+    return m
+
+
+def corner():
+    """Esquina donde se encuentran dos grandes arcos: el muro y la cornisa dan la vuelta."""
+    m, r = Mesh(), .7
+    line = [(-r, .02), (-r, -r), (.02, -r)]
+    m.sweep([(.16, -1.5), (.16, .8), (0, 1)], line, GRANITE, caps=False)
+    m.sweep([(0, 1), (0, NECK)], line, WALL, caps=False)
+    k.cornice(m, line, NECK, CORNICE, 1.0, STONE, .78, False, .42)
+    m.sweep([(-.05, CORNICE), (-.05, EAVES), (-.5, EAVES + .05)], line, STONE, caps=False)
+    m.face([(-r, -r, EAVES), (1, -r, EAVES), (1, 1, EAVES), (-r, 1, EAVES)], STONE)
+    return m
+
+
+def crescent(w, step):
+    """Vano de la media luna: columnas gigantes desde la terraza, cornisa y ático."""
+    m, rng, x, high_ = Mesh(), random.Random(33), w / 2, 17.0
+    m.wall(0, w, -.5, high_, 0, [(x - .85, x + .85, DECK + .15, 7.9), (x - .8, x + .8, 9.4, 12.2), (x - .75, x + .75, 13.4, 15.6)], WALL, 1.2)
+    holes = [Hole(x, 1.7, DECK + .15, 7.9), Hole(x, 1.6, 9.4, 12.2), Hole(x, 1.5, 13.4, 15.6)]
+    for h in holes:
+        m.reveal(h.box, 0, .4, STONE)
+        k.light(m, h, .3, rng, 3, 4)
+        k.architrave(m, h, 0, .22, .08)
+    joints(m, w, DECK, high_, 0, holes, .9)
+    giant(m, 0, -.75, DECK, high_, .68)
+    line = path(w, -1.3, step)
+    k.cornice(m, line, high_, high_ + 2.9, 1.0, STONE, .78, False, .42)
+    for (a, _), (b, _) in zip(line, line[1:]):
+        m.face([(a, 0, high_), (b, 0, high_), (b, -1.3, high_), (a, -1.3, high_)], STONE)
+        m.face([(a, -1.4, high_ + 2.92), (b, -1.4, high_ + 2.92), (b, .1, high_ + 2.95), (a, .1, high_ + 2.95)], STONE)
+    att = Hole(x, 1.5, 21.0, 23.0)
+    m.wall(0, w, high_ + 2.9, 24.2, 0, [att.box], WALL, 1.2)
+    m.reveal(att.box, 0, .3, STONE)
+    k.light(m, att, .2, rng, 3, 2)
+    m.sweep([(0, 23.7), (.3, 24), (.3, 24.3), (-2.2, 24.4)], path(w, 0, step), STONE, caps=False)
     return m
 
 
@@ -139,24 +161,22 @@ def concave(m):
 
 
 def cheek(column):
-    """Vuelta del basamento y de la cornisa en los extremos de un tramo de columnas."""
-    m, e, y = Mesh(), -.68, -OUT + .12
-    m.box(e, .02, -OUT, .3, -1.5, PODIUM + .62, RUSTIC, "db")
-    m.sweep([(.16, -1.5), (.16, 1), (0, 1.2)], [(e, .3), (e, -OUT), (0, -OUT)], GRANITE, caps=False)
-    m.sweep([(0, PODIUM), (.12, PODIUM + .1), (.12, PODIUM + .4), (.22, PODIUM + .5), (.22, PODIUM + .62), (0, PODIUM + .68)], [(e, .3), (e, -OUT), (0, -OUT)], STONE, caps=False)
-    line = [(e, 1), (e, y), (.02, y)]
-    m.face([(e, y, NECK), (e, 1, NECK), (.02, 1, NECK), (.02, y, NECK)], STONE)
-    k.cornice(m, line, NECK, CORNICE, 1.0, STONE, .78, False, .42)
-    m.sweep([(-.05, CORNICE), (-.05, EAVES), (-.5, EAVES + .05)], line, STONE, caps=False)
+    """Extremos de la media luna: vuelta del entablamento y del ático, y la columna que cierra la fila."""
+    m, e = Mesh(), -.7
+    line = [(e, 1), (e, -1.3), (.02, -1.3)]
+    m.face([(e, -1.3, 17), (e, 1, 17), (.02, 1, 17), (.02, -1.3, 17)], STONE)
+    k.cornice(m, line, 17, 19.9, 1.0, STONE, .78, False, .42)
+    m.face([(e, -1.4, 19.92), (.02, -1.4, 19.92), (.02, 1, 19.95), (e, 1, 19.95)], STONE)
+    m.box(e, .02, 0, 2.2, 19.9, 24.35, WALL, "db")
+    m.sweep([(0, 23.7), (.3, 24), (.3, 24.3), (-.6, 24.4)], [(e, 2.2), (e, 0), (.02, 0)], STONE, caps=False)
     if column:
-        giant(m, 0, -.42, PODIUM + .65, NECK, .5)
+        giant(m, 0, -.75, DECK, 17, .68)
     return m
 
 
 def dormers():
     m, rng = Mesh(), random.Random(5)
-    k.dormer(m, 0, 1.0, EAVES + .5, 2.0, 2.5, rng, 2.2, "curvo", cols=3)
-    k.dormer(m, 0, 3.05, EAVES + 4.9, 1.5, 1.8, rng, 1.8, "plano", cols=2)
+    k.dormer(m, 0, .8, EAVES + .3, 1.9, 2.3, rng, 2.0, "plano", face=COPPER, cols=2)
     return m
 
 
@@ -197,18 +217,20 @@ def floors(rings):
 
 
 def fleche():
-    """Aguja sobre la media luna: tambor, templete de columnas y chapitel de plomo."""
-    m, seg = Mesh(), 8
-    turn = math.pi / 8
-    ring = lambda r: [(r * math.cos(turn + math.pi * i / 4), r * math.sin(turn + math.pi * i / 4)) for i in range(8)]  # noqa: E731
-    m.box(-3.6, 3.6, -3.6, 3.6, RIDGE - .5, 33.4, STONE, "d")
-    m.sweep([(0, 33.4), (.35, 33.6), (.35, 33.9), (-.6, 34)], [(-3.6, -3.6), (3.6, -3.6), (3.6, 3.6), (-3.6, 3.6)], STONE, closed=True)
-    m.lathe([(1.7, 33.5), (1.7, 39.6)], (0, 0), DARK, seg, flat=True)
-    m.sweep([(0, 33.6), (0, 35), (-.1, 35.05), (-1.1, 35.1)], ring(2.9), STONE, closed=True)
-    for x, y in ring(2.55):
-        m.lathe([(.34, 35), (.26, 35.3), (.23, 38.9), (.34, 39.2)], (x, y), STONE, 6 if p.Detail.far else 12)
-    m.sweep([(-1.2, 39.2), (0, 39.2), (.05, 39.9), (.4, 40.2), (.4, 40.5), (-.5, 40.7), (-.6, 41.4), (-1.1, 42.6), (-1.75, 43.3), (-1.85, 45), (-1.7, 45.1), (-1.7, 45.4), (-2.05, 45.6), (-2.72, 52)], ring(2.9), LEAD, closed=True)
-    m.lathe([(.12, 51.8), (.3, 52.2), (.12, 52.6), (.03, 53)], (0, 0), "dorado", 8)
+    """Aguja de cobre verde: basa cuadrada, cuerpo con arcos, dos templetes menguantes y remate."""
+    m, sq = Mesh(), lambda r: [(-r, -r), (r, -r), (r, r), (-r, r)]
+    m.box(-3.0, 3.0, -3.0, 3.0, RIDGE - 1, 34, COPPER, "db")
+    m.sweep([(0, 33.8), (.3, 34), (.3, 34.3), (-.8, 34.5)], sq(3.0), COPPER, closed=True)
+    for r, z0, z1, arch in ((2.2, 34.4, 40.6, 2.0), (1.6, 41.2, 45.2, 1.4)):
+        for i in range(4):
+            f, h = Mesh(), Hole(r, arch, z0 + 1, z1 - .9 - arch / 2, arch / 2)
+            k.wall(f, 0, 2 * r, z0, z1, 0, [h], COPPER, .35, COPPER, cell=9)
+            f.face([(0, .6, z0), (2 * r, .6, z0), (2 * r, .6, z1), (0, .6, z1)], DARK)
+            for x in (.22, 2 * r - .22):
+                f.box(x - .2, x + .2, -.16, .05, z0, z1, COPPER, "bd")
+            m.add(f, Matrix.Rotation(math.pi / 2 * i, 4, "Z") @ Matrix.Translation((-r, -r, 0)))
+        m.sweep([(0, z1 - .1), (.2, z1), (.5, z1 + .25), (.5, z1 + .5), (-.5, z1 + .7)], sq(r), COPPER, closed=True)
+    m.lathe([(1.5, 45.8), (1.45, 46.6), (1.1, 47.5), (.7, 48.1), (.6, 49.4), (.72, 49.6), (.35, 50.4), (.14, 51.4), (.24, 51.7), (.05, 52), (.03, 53)], (0, 0), COPPER, 8 if p.Detail.far else 14)
     return m
 
 
@@ -217,13 +239,9 @@ def roofs():
     m = Mesh()
     ring = [(x - 600, y - 800) for x, y in OUTLINE]
     m.sweep([(-.4, EAVES), (-5, RIDGE - .1), (-5, RIDGE + .15), (-5.4, RIDGE + .15), (-5.4, RIDGE)], ring, TILE, closed=True)
-    for x, y in CHIMNEYS:
-        c = Vector((x + 3 - 600, y + .7 - 800))
-        i = min(range(len(ring)), key=lambda j: abs((Vector(ring[(j + 1) % len(ring)]) - Vector(ring[j])).normalized().cross(c - Vector(ring[j]))) if 0 <= (c - Vector(ring[j])).dot(Vector(ring[(j + 1) % len(ring)]) - Vector(ring[j])) <= (Vector(ring[(j + 1) % len(ring)]) - Vector(ring[j])).length_squared else 1e9)
-        d = Vector(ring[(i + 1) % len(ring)]) - Vector(ring[i])
-        part = Mesh()
-        k.chimney(part, 0, 0, RIDGE - 4, 38.6, 3.0, 1.25, STONE, 3, along=True)
-        m.add(part, Matrix.Translation((c.x, c.y, 0)) @ Matrix.Rotation(math.atan2(d.y, d.x), 4, "Z"))
+    for x, y in CHIMNEYS:  # cañones de piedra de esquinas redondeadas, con anillo y corona
+        r = 1.15
+        m.lathe([(r + .25, RIDGE - 5), (r + .25, RIDGE + .8), (r, RIDGE + 1.1), (r, 36.9), (r + .28, 37.1), (r + .28, 37.5), (r + .05, 37.6), (r + .05, 38.3), (r + .2, 38.4), (r + .2, 38.6), (.02, 38.65)], (x + 3 - 600, y + .7 - 800), STONE, 8 if p.Detail.far else 14)
     for (x, y), r, z, seg in (((678, 876), 10.5, 24.5, 24), ((667, 794.5), 14.5, 19, 8), ((655, 740.7), 17.5, 2.6, 28)):
         m.lathe([(r, -1.5), (r, z)], (x - 600, y - 800), WALL, seg, flat=True)
         m.lathe([(r + .4, z - .1), (r + .4, z + .3), (r * .5, z + 2.1), (r * .3, z + 2.2), (r * .3, z + 3), (.02, z + 3.6)], (x - 600, y - 800), LEAD, seg, flat=seg == 8)
@@ -258,39 +276,42 @@ def build(define, put):
     add = g.Kit(define, put)
     fr = lambda a, b: PLAN.frame(at_plan(a), at_plan(b))  # noqa: E731
 
-    def run(a, b, kind):
-        """`kind`: c, todo columnas; e, columnas en los dos vanos de cada extremo; m, en el centro; l, liso."""
+    def run(a, b, arches):
+        """Reparte vanos corrientes y grandes arcos; `arches` son posiciones relativas (0 a 1) de estos."""
         at, length = fr(a, b)
-        n = max(1, round(length / BAY))
-        w = length / n
-        flags = [kind == "c" or (kind == "e" and (i < 2 or i >= n - 2)) or (kind == "m" and abs(i - (n - 1) / 2) < 3) for i in range(n)]
-        for i, on in enumerate(flags):
-            here = at @ shift(w * i) @ Matrix.Diagonal((w / BAY, 1, 1, 1))
-            if on:
-                add("vano_noble", noble, here)
-                if not i or not flags[i - 1]:
-                    add("costado", lambda: cheek(False), at @ shift(w * i))
-                if i == n - 1 or not flags[i + 1]:
-                    add("costado_columna", lambda: cheek(True), at @ shift(w * (i + 1), mirror=True))
-            else:
-                add(("vano", "vano_fronton")[i % 2], lambda j=i: bay(j % 2 == 1), here)
-            if length > 10 and (i % 2 == 0 or n < 5) and 0 < i < n - 1:
-                add("buhardillas", dormers, at @ shift(w * (i + .5)))
-    run(*SOUTH, "e")
+        size = 2 * BAY
+        spots = [min(max(t * length - size / 2, 0), length - size) for t in arches] if length > size + 1 else []
+        x = 0
+        for start in (*spots, length):
+            n = round((start - x) / BAY) or (start - x > 1.2)
+            w = (start - x) / n if n else 0
+            for i in range(n):
+                here = at @ shift(x + w * i)
+                add("vano", bay, here @ Matrix.Diagonal((w / BAY, 1, 1, 1)))
+                add("buhardillas", dormers, here @ shift(w / 2))
+            if start < length:
+                add("gran_arco", great_arch, at @ shift(start))
+            x = start + size
+    run(*SOUTH, (0, 1))
     for i, (a, b) in enumerate(zip(EAST, EAST[1:])):
-        run(a, b, "m" if i == 1 else "l")
-    run(*NORTH, "e")
-    for line, kinds in ((WEST_N, "elcl"), (WEST_S, "lcle")):
-        for (a, b), kind in zip(zip(line, line[1:]), kinds):
-            run(a, b, kind)
+        run(a, b, ((0,), (.5,), (1,))[i])
+    run(*NORTH, (0, 1))
+    run(*WEST_N[:2], (0,))
+    run(*WEST_N[1:3], ())
+    run(*WEST_N[2:4], (.5,))
+    run(*WEST_N[3:], ())
+    run(*WEST_S[:2], ())
+    run(*WEST_S[1:3], (.5,))
+    run(*WEST_S[2:4], ())
+    run(*WEST_S[3:], (1,))
+    for a, b in (SOUTH, EAST[:2], NORTH, WEST_N[:2]):
+        add("esquina", corner, fr(a, b)[0])
     n = 15
     step = (FROM - TO) / n
     for i in range(n):
         a = FROM - step * i
         at = Matrix.Translation((C[0] + R * math.cos(a) - 600, C[1] + R * math.sin(a) - 800, 0)) @ Matrix.Rotation(a - math.pi / 2, 4, "Z")
-        add("media_luna", lambda: concave(noble(R * step, .8, True)), at)
-        if i % 2:
-            add("buhardillas", dormers, at @ Matrix.Rotation(-step / 2, 4, "Z") @ shift(R * step / 2))
+        add("media_luna", lambda: concave(crescent(R * step, .8)), at)
     for q in YARDS:
         g.wrap(add, PLAN, [at_plan(v) for v in q], "vano_patio", court, 5.8)
     first = Matrix.Translation((C[0] + R * math.cos(FROM) - 600, C[1] + R * math.sin(FROM) - 800, 0)) @ Matrix.Rotation(FROM - math.pi / 2, 4, "Z")
