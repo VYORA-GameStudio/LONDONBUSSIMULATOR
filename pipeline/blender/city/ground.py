@@ -80,6 +80,16 @@ def main(out):
     light = .5 + speck + .02 * clouds + .012 * grain - .2 * seam
     save(out, "granito_claro", .0006 * grain - .004 * seam, np.dstack([light, light * .985, light * .96]), .68 + .05 * mottle)
 
+    # césped segado: briznas cortas, calvas suaves y franjas apenas visibles
+    blade, tuft, bare = noise(140, 560, .2), noise(24, 120, .8), noise(1, 6, 1.2)
+    light = np.clip(.5 + .16 * blade + .09 * tuft + .05 * bare, .1, 1)
+    dry = np.clip(.28 + .12 * bare + .08 * tuft, 0, 1)
+    grass = np.dstack([light * (.36 + .22 * dry), light * (.52 + .03 * dry), light * (.17 + .08 * dry)])
+    save(out, "cesped", .006 * blade + .004 * tuft, grass, .93 + .03 * blade)
+    for kind in ("color", "normal", "rugosidad"):  # el ruido fino comprime mal: con 640 px basta y pesa diez veces menos
+        file = os.path.join(out, f"cesped_{kind}.jpg")
+        Image.open(file).resize((640, 640), Image.LANCZOS).save(file, quality=80)
+
     # pavimento táctil de botones: 400 mm con 6 x 6 botones
     u = np.arange(N) / N * SIZE / (.4 / 6)
     du, dv = np.meshgrid((u % 1 - .5) * .0667, (u % 1 - .5) * .0667)

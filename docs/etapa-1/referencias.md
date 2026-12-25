@@ -64,6 +64,24 @@ Las medidas verticales salen de la foto frontal de Carlos Delgado, rectificada c
 
 Fotos frontales de esta acera permitirían corregirla.
 
+## Ministerio de Defensa
+
+- Vanos, niveles y alternancia de ventanas: fotografía aérea del ministerio, [MOD 45152986](https://commons.wikimedia.org/wiki/File:Ministry_of_Defence_MoD_Main_Building,_London_MOD_45152986.jpg), Crown copyright, OGL.
+- Descripción y autoría (E. Vincent Harris): [1278223](https://historicengland.org.uk/listing/the-list/list-entry/1278223).
+- LiDAR: cuatro cuerpos altos (alero a unos 38 m sobre la acera), alas a unos 26 m y última planta retranqueada unos 4 m.
+- **Estimado:** flanco sur, frente del río y fondo del ático. No está el pórtico norte con las esculturas de Tierra y Agua.
+
+## Monumentos de Whitehall
+
+Posición: coinciden Overture, el LiDAR y las coordenadas de la [lista de arte público de Whitehall](https://en.wikipedia.org/wiki/List_of_public_art_in_Whitehall).
+
+| Monumento | Medidas y referencia | Qué es estimado |
+|---|---|---|
+| [Cenotafio](https://en.wikipedia.org/wiki/The_Cenotaph) | 35 pies de alto; unos 15 × 9 en la base; proporciones por fotografía | Caída de las banderas y las tres de la cara este |
+| [Haig](https://en.wikipedia.org/wiki/Earl_Haig_Memorial) | Fotografía | Tamaño total, pedestal y texto |
+| [Mujeres de la II Guerra Mundial](https://en.wikipedia.org/wiki/Monument_to_the_Women_of_World_War_II) | 6,7 × 4,9 × 1,8 m | Sin relieves, por derechos de autor |
+| Slim, Alanbrooke y Montgomery | Slim, unos 3 m | Figura neutra común, por derechos de autor |
+
 ## Elizabeth Tower
 
 Planta y niveles: partes 3D de OpenStreetMap, vía Overture: reloj entre 48,5 y 60,5 m, remate a 96 m. El LiDAR confirma la cumbre. **La tracería y el ornamento están estimados: Wikimedia Commons ha limitado las consultas y falta contrastarlos con fotos.**

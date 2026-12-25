@@ -9,7 +9,8 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Matrix
+from mathutils import Matrix, Vector
+from mathutils.geometry import delaunay_2d_cdt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import props  # noqa: E402
@@ -29,7 +30,17 @@ def markings(s):
     gaps = [(y - 6.2, y + 6.2) for y, _ in crossings] + [(655, 713), (781, 802), (903, 921)]
     axis = [(x, street.NORTH - z) for x, z in s.data["axis"]]
     zigzag = [(y - 18, y + 18) for y, _ in crossings[2:]]
-    paint.dashed(axis, .12, 4, 2, WHITE, gaps + zigzag)
+    isles = [(min(p[1] for p in i) - 7, max(p[1] for p in i) + 7) for i in s.islands[3:]]
+    paint.dashed(axis, .12, 4, 2, WHITE, gaps + zigzag + isles)
+    for (lo, hi), isle in zip(isles, s.islands[3:]):  # cebreado de aproximación a las isletas de los monumentos
+        wide = max(p[0] for p in isle) - min(p[0] for p in isle)
+        for end, sign in ((lo + 7, -1), (hi - 7, 1)):
+            at = lambda t: float(np.interp(end + sign * t, [p[1] for p in axis], [p[0] for p in axis]))  # noqa: E731
+            edge = lambda t, q: (at(t) + q * wide / 2 * (1 - t / 6.6) + q * .06, end + sign * t)  # noqa: E731
+            for q in (-1, 1):
+                paint.ribbon([edge(t, q) for t in (.4, 2.4, 4.4, 6.4)], .12, WHITE)
+                for t in (.6, 1.6, 2.6, 3.6):  # galones con la punta hacia el tráfico
+                    paint.ribbon([edge(t, q), (at(t + 1.3), end + sign * (t + 1.3))], .18, WHITE)
     for y, _ in crossings[2:]:
         zig(paint, axis, y, WHITE)
     for name in ("N0", "N1", "S0", "S1"):
@@ -39,7 +50,7 @@ def markings(s):
         if name == "N0":
             paint.dashed(line, .25, 1000, 0, WHITE, gaps + [(740, 772), (921, 1080), (560, 712)])
         else:
-            paint.dashed(line, .1, 2, 4, WHITE, [(y - 6.2, y + 6.2) for y, _ in crossings] + [(560, 690), (782, 801)])
+            paint.dashed(line, .1, 2, 4, WHITE, [(y - 6.2, y + 6.2) for y, _ in crossings] + [(560, 690), (782, 801)] + (isles if name[1] == "1" else []))
     # pasos: tacos blancos a ambos lados y línea de detención
     for n, (y, (x0, x1)) in enumerate(crossings):
         middle = np.interp(y, [p[1] for p in axis], [p[0] for p in axis]) if n > 1 else None
@@ -101,6 +112,30 @@ def zig(paint, axis, y, mat):
             k = .14 if (i // 4) % 2 else -.14
             line += [(a[0] + k, a[1]), (b[0] + k, b[1] - .4)]
         paint.ribbon(line, .1, mat)
+
+
+def lawns(s):
+    """Césped real de Overture: tepe sobre la acera con encintado de granito."""
+    m = Mesh()
+    for q in s.data["greens"]:
+        line = street.resample([(x, street.NORTH - z) for x, z in q["outline"] + q["outline"][:1]], 1.5)[:-1]
+        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(line, line[1:] + line[:1]))
+        line = line if area > 0 else line[::-1]
+        inner = street.offset(line, .16, True)
+        xs, ys = [p[0] for p in line], [p[1] for p in line]
+        grid = np.array([(x, y) for x in np.arange(min(xs), max(xs), 2.2) for y in np.arange(min(ys), max(ys), 2.2)])
+        grid = grid[street.inside(inner, grid)]
+        near = np.min(np.hypot(*(grid[:, None] - np.array(inner)[None]).transpose(2, 0, 1)), 1) > .8
+        n = len(inner)
+        verts, _, faces, *_ = delaunay_2d_cdt([Vector(p) for p in inner + list(map(tuple, grid[near]))], [(i, (i + 1) % n) for i in range(n)], [], 1, 1e-4)
+        xy = np.array([tuple(v) for v in verts])
+        h = s.pavement(xy) + .07
+        for f in faces:
+            m.face([(*xy[i], h[i]) for i in f], "cesped", True)
+        low, top = s.pavement(np.array(line)), s.pavement(np.array(line)) + .09
+        outer = [[(x, y, z - .05) for (x, y), z in zip(line, low)], [(x, y, z) for (x, y), z in zip(line, top)], [(x, y, z) for (x, y), z in zip(inner, top)]]
+        m.grid(outer, "granito_claro", close=True, smooth=False)
+    return m
 
 
 def along(line, step):
@@ -211,6 +246,9 @@ def main():
     data = ground.data("suelo", mats)
     tint(data, s)
     place("suelo", data, col)
+    green = lawns(s).data("cesped", mats)
+    green.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
+    place("cesped", green, col)
     paint = markings(s).data("marcas", mats)
     paint.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
     place("marcas", paint, col)

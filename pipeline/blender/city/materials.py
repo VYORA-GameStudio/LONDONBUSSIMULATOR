@@ -12,9 +12,12 @@ TINTS = {  # tono lineal que se hornea en los vértices
     "ladrillo_rojo": (.80, .25, .15), "ladrillo_gris": (.66, .52, .34), "ladrillo_ambar": (.95, .62, .30),
     "terracota": (.98, .62, .33), "piedra_bath": (1, .84, .58), "arenisca": (.72, .30, .20),
 }
-GROUND = ("asfalto", "losa", "granito_claro", "tactil")
+GROUND = ("asfalto", "losa", "granito_claro", "tactil", "cesped")
 
 PLAIN = {  # color lineal, metal, rugosidad
+    "bronce": ((.13, .098, .070), .45, .48), "bronce_negro": ((.070, .068, .072), .4, .48),
+    "bandera_azul": ((.006, .012, .09), 0, .8), "bandera_roja": ((.50, .008, .016), 0, .8), "bandera_blanca": ((.72, .72, .70), 0, .8), "bandera_celeste": ((.10, .32, .50), 0, .8),
+    "cobre": ((.20, .40, .30), 0, .7), "verdin": ((.36, .46, .39), 0, .85),
     "marco": ((.030, .014, .010), 0, .45), "interior": ((.012, .013, .015), 0, .9), "estor": ((.42, .39, .33), 0, .9),
     "plomo": ((.16, .17, .18), .3, .55), "roble": ((.028, .010, .005), 0, .32), "hierro": ((.02, .02, .022), .8, .4), "granito": ((.10, .10, .095), 0, .5), "blanco": ((.75, .75, .73), 0, .4),
     "pintura_blanca": ((.62, .62, .58), 0, .7), "pintura_amarilla": ((.62, .36, .03), 0, .7), "pintura_roja": ((.33, .03, .025), 0, .75),

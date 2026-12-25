@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { Terrain, parseSector } from '#core';
+
+const sector = parseSector(JSON.parse(readFileSync(new URL('../../../assets-src/sectors/parliament-street.json', import.meta.url), 'utf8')));
+const terrain = new Terrain(sector);
+
+test('cada monumento está sobre una isleta o la acera', () => {
+  assert.equal(sector.monuments.length, 6);
+  for (const { id, at } of sector.monuments) {
+    assert.ok(terrain.onPavement(...at), id);
+    assert.ok(terrain.kerbDistance(...at) > 1.5, `${id}: demasiado cerca del bordillo`);
+  }
+});
+
+test('ningún carril atraviesa una isleta', () => {
+  for (const lane of sector.lanes) for (const [i, [bx, bz]] of lane.points.entries()) {
+    const [ax, az] = lane.points[Math.max(0, i - 1)]!;
+    for (let t = 0; t <= 1; t += 0.1) {
+      const [x, z] = [ax + (bx - ax) * t, az + (bz - az) * t];
+      const [x0, z0, x1, z1] = sector.bounds;
+      if (x < x0 || x > x1 || z < z0 || z > z1) continue;
+      assert.ok(!terrain.onPavement(x, z), `${lane.id} pisa la acera en (${x.toFixed(1)}, ${z.toFixed(1)})`);
+    }
+  }
+});
+
+test('los monumentos pendientes están señalados y no son edificios corrientes', () => {
+  const names = new Set(sector.buildings.flatMap((b) => b.pending ?? []));
+  for (const name of ['Banqueting House', 'Horse Guards', 'Palace of Westminster']) assert.ok(names.has(name), name);
+});

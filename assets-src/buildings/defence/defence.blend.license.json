@@ -1,0 +1,8 @@
+{
+  "title": "Ministry of Defence, fuente editable",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-25",
+  "notes": "Geometría propia hecha por script. Planta: Overture/OpenStreetMap (© colaboradores de OpenStreetMap, ODbL); alturas y retranqueos: LiDAR de la Environment Agency (OGL v3); vanos contados sobre una fotografía del Ministerio de Defensa (Crown copyright, OGL v3), usada solo como referencia. Flanco sur y frente del río, estimados."
+}
