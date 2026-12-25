@@ -1,6 +1,6 @@
 """Construye los frentes oeste en módulos instanciados. Uso:
 
-blender -b --factory-startup --python-exit-code 1 -P build_west.py -- <texturas> <salida> <foreign_office|cabinet_office|defence|banqueting_house|horse_guards>
+blender -b --factory-startup --python-exit-code 1 -P build_west.py -- <texturas> <salida> <foreign_office|cabinet_office|defence|banqueting_house|horse_guards|parliament|parliament_towers|westminster_hall>
 """
 import math
 import os
@@ -13,11 +13,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import banqueting  # noqa: E402
 import defence as d  # noqa: E402
 import horseguards as hg  # noqa: E402
+import parliament as pw  # noqa: E402
 import west as w  # noqa: E402
 from build_treasury import bake, report  # noqa: E402
 from materials import STONES, materials  # noqa: E402
 from mesh import Mesh, place  # noqa: E402
-from parts import STONE, WALL, Detail, shift  # noqa: E402
+from parts import RUSTIC, STONE, WALL, Detail, shift  # noqa: E402
 
 
 def foreign_office(define, put):
@@ -139,6 +140,23 @@ def horse_guards(define, put):
         put("torre", shift(x if x < c else x - 5.8, 42.9))
 
 
+def parliament(define, put):
+    pw.palace(define, put)
+
+
+def parliament_towers(define, put):
+    pw.towers(define, put)
+
+
+def westminster_hall(define, put):
+    pw.westminster_hall(define, put)
+
+
+# caliza de Anston, más dorada que la de Portland; el sillar medieval es más claro
+HONEY = {STONE: (1, .78, .51), WALL: (1, .82, .60), RUSTIC: (1, .80, .56)}
+AREAS = {"parliament": (-20, 160, -270, 60), "parliament_towers": (-20, 160, -270, 60), "westminster_hall": (-40, 80, -140, 40)}
+
+
 def build(kind, textures, out, far, samples):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     Detail.far = Mesh.flat_blocks = far
@@ -151,7 +169,7 @@ def build(kind, textures, out, far, samples):
         made[name].append(place(f"{name}_{len(made[name])}", made[name][0].data, col, matrix))
     globals()[kind](define, put)
     report(made)
-    bake(made, samples, area=(-60, 220, -60, 130), walls={STONE, WALL})
+    bake(made, samples, HONEY if kind in AREAS else (1, 1, 1), AREAS.get(kind, (-60, 220, -60, 130)), {STONE, WALL})
     name = "lod1" if far else "lod0"
     if not far:
         bpy.context.preferences.filepaths.save_version = 0

@@ -17,12 +17,43 @@ export function allowedQuality(mobile: boolean, asked: string | null): QualityNa
   return asked === 'low' || asked === 'high' ? asked : 'medium';
 }
 
+const [STEP, LOWEST] = [0.15, 0.55];
+
 /**
- * Escala de resolución del móvil según los FPS medidos: baja si no llega a 27 y vuelve a subir por encima de 50.
- * Es lo único que cambia; geometría, texturas y sombras siguen en calidad media.
+ * Resolución del móvil según los FPS medidos. Geometría, texturas y sombras siguen en calidad media.
+ *
+ * Baja si no llega a 52 y solo se mantiene ahí si de verdad ayuda: con el ahorro de batería el teléfono limita
+ * los FPS y perder nitidez no serviría de nada. Sube con cuatro medidas buenas seguidas, y no repite una subida fallida.
  */
-export function nextScale(scale: number, fps: number): number {
-  if (fps < 27) return Math.max(0.6, scale - 0.1);
-  if (fps > 50) return Math.min(1, scale + 0.05);
-  return scale;
+export class ResolutionGovernor {
+  scale = 1;
+  #ceiling = 1;
+  #before = 0;
+  #good = 0;
+  #raised = false;
+  #useless = false;
+
+  /** Devuelve `true` si la escala ha cambiado. */
+  measure(fps: number): boolean {
+    const old = this.scale;
+    if (this.#before && fps < this.#before * 1.08) {
+      this.scale = Math.min(this.#ceiling, this.scale + STEP);
+      this.#useless = true;
+    } else if (fps < 52 && !this.#useless) {
+      if (this.#raised) this.#ceiling = this.scale - STEP;
+      this.scale = Math.max(LOWEST, this.scale - STEP);
+      this.#raised = false;
+      this.#good = 0;
+    } else if (fps > 57) {
+      this.#useless = false;
+      if (++this.#good >= 4 && this.scale < this.#ceiling) {
+        this.scale = Math.min(this.#ceiling, this.scale + STEP);
+        this.#raised = true;
+        this.#good = 0;
+      } else if (this.#good >= 4) this.#raised = false;
+    } else this.#good = 0;
+    this.scale = Math.round(this.scale * 100) / 100;
+    this.#before = this.scale < old ? fps : 0;
+    return this.scale !== old;
+  }
 }

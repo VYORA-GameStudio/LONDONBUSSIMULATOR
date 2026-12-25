@@ -9,6 +9,8 @@ export interface Engine {
   render(scene: Scene, camera: Camera): void;
   resize(width: number, height: number, ratio: number): void;
   exposure(value: number): void;
+  /** Prepara los materiales de toda la escena. */
+  warm(scene: Scene, camera: Camera): void;
   /** Solo WebGL: si es falso, este fotograma reutiliza el mapa de sombras anterior. */
   shadows?(refresh: boolean): void;
   counts(): { calls: number; triangles: number };
@@ -31,6 +33,7 @@ export async function createEngine(name: EngineName): Promise<Engine> {
       render: (s, c) => void renderer.render(s, c),
       resize: (w, h, r) => (renderer.setPixelRatio(r), renderer.setSize(w, h, false)),
       exposure: (v) => (renderer.toneMappingExposure = v),
+      warm: () => undefined,
       counts: () => ({ calls: renderer.info.render.drawCalls, triangles: renderer.info.render.triangles }),
       pixels: async (s, c, w, h) => {
         const target = new RenderTarget(w, h);
@@ -52,6 +55,7 @@ export async function createEngine(name: EngineName): Promise<Engine> {
     render: (s, c) => renderer.render(s, c),
     resize: (w, h, r) => (renderer.setPixelRatio(r), renderer.setSize(w, h, false)),
     exposure: (v) => (renderer.toneMappingExposure = v),
+    warm: (s, c) => void renderer.compile(s, c),
     shadows: (refresh) => ((renderer.shadowMap.autoUpdate = false), (renderer.shadowMap.needsUpdate = refresh)),
     counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
   };

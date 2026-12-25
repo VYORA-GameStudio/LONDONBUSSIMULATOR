@@ -1,6 +1,6 @@
 import { DefaultLoadingManager, DirectionalLight, FogExp2, PerspectiveCamera, Raycaster, Scene, Vector3 } from 'three';
 import type { DataTexture } from 'three';
-import { QUALITY, allowedQuality, isMobile, nextScale } from '#config';
+import { QUALITY, ResolutionGovernor, allowedQuality, isMobile } from '#config';
 import { parseSector } from '#core';
 import raw from '../../../assets-src/sectors/parliament-street.json';
 import { BusModel } from './bus.ts';
@@ -126,16 +126,19 @@ async function main(): Promise<void> {
     if (e.code === 'KeyH') document.body.classList.toggle('clean');
   });
   const p = Object.entries(sector.provenance).reduce((sum, [, c]) => sum + (c['real'] ?? 0), 0);
-  $('note').textContent = `Modelado: los frentes de Parliament Street y de la Cabinet Office, el Ministerio de Defensa, Banqueting House, Horse Guards, seis monumentos, Elizabeth Tower, autobús y calle. Las casas corrientes (${sector.buildings.filter((b) => !b.pending).length}) comparten una misma fachada con distinto tono: planta real, aspecto no. Los volúmenes lisos son monumentos pendientes. La composición de varias casas de la acera este es estimada, y el letrero del pub, ficticio. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Autobuses guiados por el carril, sin física; interior provisional.`;
+  $('note').textContent = `Modelado: los frentes de Parliament Street y de la Cabinet Office, el Ministerio de Defensa, Banqueting House, Horse Guards, el Parlamento con Westminster Hall, seis monumentos, Elizabeth Tower, autobús y calle. Las casas corrientes (${sector.buildings.filter((b) => !b.pending).length}) comparten una misma fachada con distinto tono: planta real, aspecto no. Los volúmenes lisos son monumentos pendientes. La composición de varias casas de la acera este es estimada, y el letrero del pub, ficticio. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Autobuses guiados por el carril, sin física; interior provisional.`;
 
   const ui = mobile ? new MobileUi(walker, { view: (step) => goTo((current + step + VIEWS.length) % VIEWS.length), follow: () => (follow = !follow) }) : null;
-  let scale = 1;
+  const governor = new ResolutionGovernor();
+  let stale = false;
   const resize = (): void => {
-    engine.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, 2) * preset.renderScale * scale);
+    stale = false;
+    engine.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, 2) * preset.renderScale * governor.scale);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
   };
-  addEventListener('resize', resize);
+  // cambiar el tamaño borra el lienzo: se hace justo antes de dibujar, o se vería un fotograma negro
+  addEventListener('resize', () => (stale = true));
   resize();
   setMood(params.get('luz') && params.get('luz')! in MOODS ? (params.get('luz') as Mood) : 'sol');
   goTo(Number(params.get('vista') ?? 1) - 1);
@@ -178,18 +181,17 @@ async function main(): Promise<void> {
       engine.shadows?.(drawn++ % 2 === 0);
       ui.sync(follow ? 'Siguiendo al autobús' : VIEWS[current]!.name, follow);
     }
+    if (stale) resize();
     engine.render(scene, camera);
     frames++;
-    if (ui && now - since > 1500) {
-      const next = nextScale(scale, (frames * 1000) / (now - since));
-      if (next !== scale) (scale = next), resize();
-    }
+    if (ui && now - since > 1500) stale = governor.measure((frames * 1000) / (now - since)) || stale;
     if (now - since > (ui ? 1500 : 500)) {
       const { calls, triangles } = engine.counts();
       $('stats').textContent = `${((frames * 1000) / (now - since)).toFixed(0)} FPS  ${engine.name}\n${calls} llamadas\n${(triangles / 1e6).toFixed(2)} M triángulos`;
       [frames, since] = [0, now];
     }
   };
+  engine.warm(scene, camera); // compila los materiales durante la carga, no al girarse por primera vez
   for (const id of ['top', 'info', 'stats']) $(id).hidden = false;
   $('load').hidden = true;
   // gancho para capturas y pruebas automáticas
@@ -221,7 +223,7 @@ async function main(): Promise<void> {
         const [hit] = new Raycaster(w, new Vector3(0, -1, 0), 0, 3).intersectObjects(world.road);
         return hit ? hit.distance - 0.475 : NaN;
       })),
-      device: () => ({ mobile, quality, scale, playing: ui?.playing ?? true, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: walker.yaw, fov: camera.fov, follow }),
+      device: () => ({ mobile, quality, scale: governor.scale, playing: ui?.playing ?? true, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: walker.yaw, fov: camera.fov, follow }),
       pixels: (w: number, h: number) => engine.pixels?.(scene, camera, w, h),
       buses: () => buses.map((b) => [b.object.position.x, b.object.position.z, b.speed, b.doors]),
     },

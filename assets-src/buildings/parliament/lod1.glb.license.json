@@ -1,0 +1,8 @@
+{
+  "title": "Palacio de Westminster: frentes, patios y cubiertas, versión lejana",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-25",
+  "notes": "Geometría propia hecha por script. Planta: Overture/OpenStreetMap (© colaboradores de OpenStreetMap, ODbL); alturas: LiDAR de la Environment Agency (OGL v3). Vanos y pisos contados sobre fotografías. Las fajas talladas son un motivo repetido, no la heráldica real, y las hornacinas van sin estatuas. Los frentes al río y al sur, que no se ven desde la calle, están simplificados. Fotografías usadas solo como referencia (Wikimedia Commons)."
+}

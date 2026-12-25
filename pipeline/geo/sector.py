@@ -113,9 +113,10 @@ FRONTS = {
     "cabinet-office": ("4ba48ae7", (131.9, 78.7), (127.5, -11), 17, 20.4),
 }
 LINK = "228aa57f"  # arco de King Charles Street, dentro del activo foreign-office
-WHOLE = ("d95f1a7c", "2d22e8da", "1efcdd91")  # Ministerio de Defensa, Banqueting House y Horse Guards, enteros
+# Ministerio de Defensa, Banqueting House, Horse Guards y el Palacio de Westminster con Westminster Hall, enteros
+WHOLE = ("d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5", "358eb2c0", "5ee0a505", "b0aa5388", "c8f9e960", "ec5956c2", "4e1fe087", "10ae7fe0")
 # monumentos que tendrán modelo propio: hasta entonces, volumen liso y no la fachada corriente
-PENDING = {"4c97bee5": "Westminster Hall", "358eb2c0": "Palace of Westminster", "a90765bf": "St Margaret's Church",
+PENDING = {"a90765bf": "St Margaret's Church", "cd5df908": "Westminster Abbey",
            "24a8d48c": "10 Downing Street", "adbe5ea0": "Old War Office"}
 EAST = ("0633de32", "dccaee7a", "cd6ee9df", "7a00d152", "c0fe1c26", "2f8b9151")
 # cuerpos lisos tras las fachadas de la acera este: norte, sur, oeste, este y altura (bajo el antepecho)
@@ -205,6 +206,7 @@ def main():
                       {"id": "defence", "asset": "buildings/defence", "at": [200.5, -88.3], "toward": [208.4, 72.6], "base": 4.2, "origin": "real+estimado"},
                       {"id": "banqueting-house", "asset": "buildings/banqueting_house", "at": [153.77, -83.5], "toward": [161, -47], "base": 4.35, "origin": "real+estimado"},
                       {"id": "horse-guards", "asset": "buildings/horse_guards", "at": [121.9, -55.1], "toward": [102.5, -138.3], "base": 4.28, "origin": "real+estimado"},
+                      *({"id": name.replace("_", "-"), "asset": f"buildings/{name}", "at": [200, 400], "toward": [300, 400], "base": 4.5, "origin": "real+estimado"} for name in ("westminster_hall", "parliament", "parliament_towers")),
                       {"id": "elizabeth-tower", "asset": "landmarks/elizabeth_tower", "at": scene([[271.7, 640.8]])[0], "toward": scene([[281.7, 639.9]])[0], "base": 4.4, "origin": "real+estimado"}],
         "sources": [
             {"name": "Overture Maps", "license": "ODbL-1.0", "use": "plantas, bordillos, mobiliario, ejes"},

@@ -13,9 +13,14 @@ El juego es para PC y móvil. Reglas tuyas del 25-12-2026: en el móvil **solo c
 
 ## Rendimiento
 
-Si el móvil no llega a 27 FPS, baja solo la **resolución** (hasta el 60 %) y la recupera por encima de 50. Las sombras se refrescan en uno de cada dos fotogramas. Modelos, texturas y distancia de detalle son los de calidad media.
+Si el móvil baja de 52 FPS, reduce solo la **resolución** (hasta el 55 %) y la recupera al superar 57 de forma estable. Si bajarla no ayuda, por ejemplo en ahorro de batería, la devuelve a su sitio. Las sombras se refrescan en uno de cada dos fotogramas. Modelos, texturas y distancia de detalle son los de calidad media.
 
-**Sin medir en ningún teléfono.** La escena usa hasta 2,66 millones de triángulos y unas 1.600 llamadas, por encima de los 2 millones y 500 previstos para calidad media: es posible que en teléfonos modestos no vaya fluida. La descarga ronda los 50 MB.
+**Probado por ti en un iPhone 18 Pro Max (25-12-2026):** gráficos bien, algún pantallazo negro y algo de fluidez por ganar. Cambios hechos a raíz de eso:
+
+- **Pantallazos negros.** El lienzo se vaciaba al cambiar la resolución después de dibujar. Ahora cambia justo antes. La prueba automática pasó de 5 fotogramas negros en 13 cambios a ninguno en 10. Falta confirmarlo en tu teléfono.
+- **Fluidez.** Los edificios se dibujan en un lote por material: las vistas más cargadas bajan de unas 1.550 llamadas a unas 260. El JavaScript por fotograma bajó de unos 10 ms a 3,5 ms en el servidor. No hay medida de FPS: el servidor no tiene GPU.
+
+Siguen siendo hasta 2,67 millones de triángulos, por encima de los 2 previstos para calidad media: en teléfonos modestos puede no ir fluida.
 
 ## Límites conocidos
 
