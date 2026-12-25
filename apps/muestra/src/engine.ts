@@ -9,6 +9,8 @@ export interface Engine {
   render(scene: Scene, camera: Camera): void;
   resize(width: number, height: number, ratio: number): void;
   exposure(value: number): void;
+  /** Solo WebGL: si es falso, este fotograma reutiliza el mapa de sombras anterior. */
+  shadows?(refresh: boolean): void;
   counts(): { calls: number; triangles: number };
   /** Solo WebGPU: dibuja fuera de pantalla y devuelve los píxeles RGBA. Sirve para probarlo donde no hay GPU. */
   pixels?(scene: Scene, camera: Camera, width: number, height: number): Promise<{ data: ArrayLike<number>; calls: number; triangles: number }>;
@@ -50,6 +52,7 @@ export async function createEngine(name: EngineName): Promise<Engine> {
     render: (s, c) => renderer.render(s, c),
     resize: (w, h, r) => (renderer.setPixelRatio(r), renderer.setSize(w, h, false)),
     exposure: (v) => (renderer.toneMappingExposure = v),
+    shadows: (refresh) => ((renderer.shadowMap.autoUpdate = false), (renderer.shadowMap.needsUpdate = refresh)),
     counts: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
   };
 }

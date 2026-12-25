@@ -2,39 +2,85 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14171c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="London Bus">
 <title>LONDON BUS SIMULATOR · Muestra de Parliament Street</title>
 <style>
-:root{color-scheme:dark}
+/* Primero el móvil en horizontal; `.raton` lo adapta al PC. */
+:root{color-scheme:dark;--l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right));--t:max(10px,env(safe-area-inset-top));--b:max(12px,env(safe-area-inset-bottom));--fondo:#101318d9}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#14171c;color:#e8eaed;font:15px/1.45 system-ui,sans-serif;overflow:hidden}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-.panel{position:fixed;background:#101318d9;border-radius:10px;padding:10px 12px}
-#top{left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
-#info{left:12px;bottom:12px;font-size:13px;color:#c3c9d1;max-width:460px}
-#info b{color:#fff}
-.credits{display:block;margin-top:6px;font-size:11px;color:#a3abb6}.credits a{color:inherit}
-#stats{right:12px;bottom:12px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre;color:#c3c9d1}
-button,select{font:inherit;padding:7px 11px;border:0;border-radius:7px;background:#2c333e;color:#e8eaed;cursor:pointer}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#14171c;color:#e8eaed;font:15px/1.45 system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.panel{position:fixed;background:var(--fondo);border-radius:10px;padding:10px 12px}
+button,select{font:inherit;min-width:44px;min-height:44px;padding:7px 11px;border:0;border-radius:9px;background:#2c333e;color:#e8eaed;cursor:pointer;touch-action:manipulation}
 button[aria-pressed=true]{background:#c8202c;color:#fff}
-button:focus-visible,select:focus-visible{outline:2px solid #fff}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #fff}
 .sep{width:1px;background:#3a424e;margin:0 4px}
-#load{inset:0;margin:auto;width:min(420px,90%);height:max-content;text-align:center}
-.clean #top,.clean #info,.clean #stats{display:none}
-@media (max-width:700px){#stats{display:none}#info{font-size:12px}}
+#top,#info,#stats{display:none}
+.abierto #top{display:flex;flex-wrap:wrap;gap:6px;left:var(--l);right:var(--r);top:calc(var(--t) + 54px);max-height:44%;overflow:auto;touch-action:pan-y;z-index:3}
+.abierto #info{display:block;left:var(--l);right:var(--r);bottom:var(--b);max-height:26%;overflow:auto;touch-action:pan-y;font-size:12px;z-index:3}
+#info{color:#c3c9d1}#info b{color:#fff}
+.tactil #teclas,.tactil #quality,.tactil #engine{display:none}
+#views{display:flex;flex-wrap:wrap;gap:6px}
+.credits{display:block;margin-top:6px;font-size:11px;color:#a3abb6}.credits a{color:inherit}
+#load{inset:0;margin:auto;width:min(420px,90%);height:max-content;text-align:center;z-index:5}
+#gate{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#14171ce6}
+#gate h1{margin:0;font-size:22px}#gate p{margin:0;max-width:34ch;color:#c3c9d1}#hint{font-size:13px}
+#play{background:#c8202c;color:#fff;font-size:18px;min-height:56px;padding:12px 26px}
+#turn svg{display:block;margin:0 auto 8px;animation:giro 2.4s ease-in-out infinite}
+@keyframes giro{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){#turn svg{animation:none;transform:rotate(-90deg)}}
+#hud button{position:fixed;background:var(--fondo);z-index:2}#hud button[aria-pressed=true]{background:#c8202c}
+#zone{position:fixed;left:0;bottom:0;width:42%;height:72%;touch-action:none;z-index:1}
+#stick{position:fixed;left:calc(var(--l) + 18px);bottom:calc(var(--b) + 14px);width:112px;height:112px;border-radius:50%;border:2px solid #ffffff70;background:#10131866;opacity:.7;pointer-events:none;z-index:1}
+#stick.activa{opacity:1}
+#knob{position:absolute;inset:30px;border-radius:50%;background:#ffffffb8}
+#menu{left:var(--l);top:var(--t)}#fill{right:var(--r);top:var(--t)}
+#sight{position:fixed;top:var(--t);left:50%;transform:translateX(-50%);display:flex;align-items:center;background:var(--fondo);border-radius:9px;z-index:2;max-width:56%}
+#sight button{position:static;background:none;font-size:22px;line-height:1}#place{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}
+#run,#ride,#fly,#up,#down{width:64px;height:64px;border-radius:50%;padding:0;font-size:12px}
+#run{right:var(--r);bottom:var(--b)}#ride{right:calc(var(--r) + 76px);bottom:var(--b)}#fly{right:calc(var(--r) + 152px);bottom:var(--b)}
+#up,#down{display:none}.volando #up,.volando #down{display:block}
+#down{right:var(--r);bottom:calc(var(--b) + 76px)}#up{right:var(--r);bottom:calc(var(--b) + 152px)}
+.raton button,.raton select{min-width:0;min-height:0;border-radius:7px}
+.raton canvas{cursor:grab}.raton #hud,.raton #gate{display:none}
+.raton #top{display:flex;flex-wrap:wrap;gap:6px;left:12px;top:12px;max-width:calc(100% - 24px)}
+.raton #info{display:block;left:12px;bottom:12px;font-size:13px;max-width:460px}
+.raton #stats{display:block;right:12px;bottom:12px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre;color:#c3c9d1}
+.clean #top,.clean #info,.clean #stats,.clean #hud,.clean #gate{display:none}
+@media (max-width:700px){.raton #stats{display:none}.raton #info{font-size:12px}}
 </style>
 </head>
 <body>
 <div id="top" class="panel" hidden>
   <button data-mood="nublado">Nublado</button><button data-mood="sol">Sol</button><button data-mood="noche">Noche mojada</button>
-  <span class="sep"></span><span id="views" style="display:flex;flex-wrap:wrap;gap:6px"></span>
+  <span class="sep"></span><span id="views"></span>
   <span class="sep"></span>
   <button id="volumes" aria-pressed="true">Edificios corrientes</button>
   <select id="quality" aria-label="Calidad"><option value="low">Calidad baja</option><option value="medium">Calidad media</option><option value="high">Calidad alta</option></select>
   <select id="engine" aria-label="Motor"><option value="WebGL">WebGL</option><option value="WebGPU">WebGPU</option></select>
 </div>
-<div id="info" class="panel" hidden><b>W A S D</b> andar · <b>arrastrar</b> mirar · <b>Mayús</b> correr · <b>V</b> volar (E/Q sube y baja) · <b>1–9, 0</b> vistas · <b>B</b> seguir al autobús · <b>H</b> ocultar panel<br><span id="note"></span><br><span class="credits">Proyecto independiente, sin relación con TfL. Datos: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores de OpenStreetMap</a> (ODbL), <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>. Contiene información del sector público con licencia <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>: LiDAR © Environment Agency; inventario de árboles de Londres.</span></div>
+<div id="info" class="panel" hidden><span id="teclas"><b>W A S D</b> andar · <b>arrastrar</b> mirar · <b>Mayús</b> correr · <b>V</b> volar (E/Q sube y baja) · <b>1–9, 0</b> vistas · <b>B</b> seguir al autobús · <b>H</b> ocultar panel<br></span><span id="note"></span><br><span class="credits">Proyecto independiente, sin relación con TfL. Datos: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores de OpenStreetMap</a> (ODbL), <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>. Contiene información del sector público con licencia <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>: LiDAR © Environment Agency; inventario de árboles de Londres.</span></div>
 <div id="stats" class="panel" hidden></div>
+<div id="hud">
+  <div id="zone"></div><div id="stick"><div id="knob"></div></div>
+  <button id="menu" aria-label="Menú" aria-pressed="false">☰</button>
+  <div id="sight"><button id="prev" aria-label="Vista anterior">‹</button><span id="place" aria-live="polite"></span><button id="next" aria-label="Vista siguiente">›</button></div>
+  <button id="fill" aria-label="Pantalla completa">⛶</button>
+  <button id="up" aria-label="Subir">Subir</button><button id="down" aria-label="Bajar">Bajar</button>
+  <button id="fly" aria-pressed="false">Volar</button><button id="ride" aria-pressed="false">Autobús</button><button id="run" aria-pressed="false">Correr</button>
+</div>
+<div id="gate" hidden>
+  <h1>LONDON BUS SIMULATOR</h1>
+  <div id="turn"><svg width="44" height="72" viewBox="0 0 44 72" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="2" y="2" width="40" height="68" rx="7"/><path d="M17 62h10"/></svg><p>Gira el móvil: se juega en horizontal.</p></div>
+  <button id="play">Jugar a pantalla completa</button>
+  <p id="hint"></p>
+</div>
 <div id="load" class="panel" role="status">Cargando…</div>
 <script type="module" src="./src/main.ts"></script>
 </body>

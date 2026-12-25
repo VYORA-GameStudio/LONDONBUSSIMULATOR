@@ -17,7 +17,7 @@ export function listFiles(root: string): string[] {
 // ---------------------------------------------------------------- Licencias
 
 /** Código y texto del proyecto. Todo lo demás se considera activo o dato y necesita ficha. */
-const NOT_ASSET = /\.(ts|mjs|js|py|sh|ps1|html|css|json|md|txt|yml|yaml|toml)$|(^|\/)(\.gitignore|\.nvmrc|\.gitattributes|LICENSE)$/i;
+const NOT_ASSET = /\.(ts|mjs|js|py|sh|ps1|html|css|json|md|txt|yml|yaml|toml|webmanifest)$|(^|\/)(\.gitignore|\.nvmrc|\.gitattributes|LICENSE)$/i;
 
 /** Solo licencias que permiten modificar y redistribuir, también con uso comercial. */
 export const ALLOWED_LICENSES = new Set([

@@ -20,6 +20,7 @@
 | Horse Guards | Modelado en dos niveles, con patio, torrecilla del reloj y garitas, pendiente de tu aprobación. El frente a Horse Guards Parade va simplificado |
 | Whitehall entre Haig y Horse Guards | Calle prolongada 70 m, solo para dar frente a esos dos edificios. Bordillos e isletas de Whitehall reales; marcas, farolas y bolardos nuevos, estimados. Falta el paso de peatones con semáforo que hay junto a Horse Guards Avenue |
 | Parlamento, Westminster Hall, St Margaret's, 10 Downing Street y Old War Office | **Volúmenes lisos sin modelar**: son monumentos y no deben llevar la fachada corriente |
+| Versión para móvil | Calidad media, pantalla completa en horizontal y controles táctiles. Probada solo en móviles emulados. Detalle en [movil.md](movil.md) |
 | Autobús New Routemaster | Exterior propio en dos niveles de detalle, **aprobado por ti el 25-12-2026**. Circula guiado, para en su parada y abre puertas. Interior provisional. Detalle en [autobus.md](autobus.md) |
 
 ## Qué es real y qué no
@@ -42,7 +43,7 @@ No hay logotipos de TfL: las paradas usan una placa neutra.
 
 ## Probado sin GPU
 
-Las 29 vistas (0 a 28) se dibujan en WebGL sin errores, con un máximo de 2,66 millones de triángulos y unas 1.600 llamadas. **El coste ha vuelto a subir y hay que medirlo en tu PC.** Las vistas nuevas se han probado también de noche (24, 26 y 27), en nublado (24 a 26) y en WebGPU (24 y 26). El motor sigue sin decidir.
+Las 28 vistas se dibujan en WebGL sin errores, con un máximo de 2,66 millones de triángulos y unas 1.600 llamadas. **El coste ha vuelto a subir y hay que medirlo en tu PC.** Las vistas nuevas se han probado también de noche (24, 26 y 27), en nublado (24 a 26) y en WebGPU (24 y 26). El motor sigue sin decidir.
 
 ## Antes de publicar
 
