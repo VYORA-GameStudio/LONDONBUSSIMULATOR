@@ -112,3 +112,21 @@ test('se cruza Horse Guards a pie, de Whitehall a la explanada', () => {
     for (const side of [-0.8, 0, 0.8]) assert.ok(!sector.solids.some((s) => contains(s, x, z + side)), `muro en (${x.toFixed(1)}, ${(z + side).toFixed(1)})`);
   }
 });
+
+test('el terraplén y la galería de Duck Island se cruzan a pie, sin escalones', () => {
+  const routes = [[[-93, 100.5], [-101.5, 97.3], [-106.5, 95.7], [-112.9, 94.6], [-117.7, 94.3], [-121, 94.5], [-129, 96.5]], [[-113.78, 112.1], [-115.77, 115.1], [-120.9, 111.7]]] as const;
+  for (const route of routes) {
+    let wet = 0;
+    let last: number | undefined;
+    for (let i = 0; i < route.length - 1; i++) for (let t = 0; t < 1; t += 0.02) {
+      const [x, z] = [route[i]![0] + (route[i + 1]![0] - route[i]![0]) * t, route[i]![1] + (route[i + 1]![1] - route[i]![1]) * t];
+      assert.ok(!terrain.onWater(x, z), `agua en (${x.toFixed(1)}, ${z.toFixed(1)})`);
+      assert.ok(!sector.solids.some((s) => contains(s, x, z)), `muro en (${x.toFixed(1)}, ${z.toFixed(1)})`);
+      const h = terrain.height(x, z);
+      if (last !== undefined) assert.ok(Math.abs(h - last) < 0.2, `escalón de ${(h - last).toFixed(2)} en (${x.toFixed(1)}, ${z.toFixed(1)})`);
+      last = h;
+      if (sector.water.some((w) => contains(w.outline, x, z))) wet++;
+    }
+    assert.ok(route === routes[0] ? wet === 0 : wet > 5, 'el terraplén es tierra y la galería va sobre el canal');
+  }
+});

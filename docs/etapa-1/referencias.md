@@ -232,3 +232,16 @@ Doce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos autores
 - **Medido sobre dos fotos pequeñas de Commons** (330 y 250 px, solo como referencia): número y ritmo de vanos, alturas de antepechos, arcos y ventanas, puertas y balaustrada de ático.
 - **Medido:** retranqueos sobre la planta de Overture; cuerpo bajo de unos 5 m, ala alta de 13 m, cumbrera de los pabellones a 16 m y torres a 18,5 m, del LiDAR.
 - **Estimado:** molduras, costados y trasera de los pabellones, chimeneas, e interior del pasadizo. Las estatuas de Wolseley y Roberts, los faroles y los mojones de la explanada no están.
+
+## Extremo del lago: Duck Island Cottage y el terraplén
+
+- **Documentado:** *cottage orné* de John Burges Watson, 1840-41 ([ficha 1235670](https://historicengland.org.uk/listing/the-list/list-entry/1235670), leída en extracto), y [estudio de Tim Knox](https://www.thelondongardener.org.uk/wp-content/uploads/2021/02/Volume01_01_TimKnox.pdf) en *The London Gardener* 1 (1995), con el grabado de 1841, un plano de 1884 y una foto de hacia 1910. De ahí salen los dos pabellones asimétricos, los piñones con faldón, los tableros tallados, los remates altos, la crestería, las chimeneas con capuchón, las celosías de rombos, el porche al noreste y la galería de troncos sobre el canal. Las ilustraciones son solo referencia y no están en el repositorio.
+- **Terraplén:** Overture da el paso a la isla como puente, pero el LiDAR lo muestra macizo y Knox explica que se hizo hacia 1857 para llevar carbón a la estación de bombeo. Va como tierra firme, a 2,3 m, con agua a los dos lados. En la realidad el público no puede cruzar.
+- **Medido:** planta de Overture, corrida 1,7 m porque el LiDAR sitúa la casita al suroeste de su contorno; cumbreras a unos 4,1 m del suelo, del LiDAR.
+- **Estimado:** número y sitio de puertas y ventanas en las caras que no salen en el grabado, dibujo de tejas y tallas, colores. Faltan el jardín y las plantas trepadoras.
+- Hasta ahora la casita figuraba por error en el código como «la pasarela del lago».
+
+## Blue Bridge, para cuando se amplíe la zona
+
+- Está hacia (529 527, 179 805), unos 300 m al oeste del límite actual. De 1957, hormigón pretensado de Eric Bedford y Francis Walley (Ministry of Works), con barandilla azul.
+- Tres vanos de 10,67, 21,34 y 10,67 m, 4,1 m de ancho y 356 mm de canto en el centro, según un [blog de ingeniería](http://happypontist.blogspot.com/2015/05/london-bridges-41-st-jamess-park.html); sin contrastar con otra fuente. El LiDAR da unos 40 m entre orillas.

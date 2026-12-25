@@ -100,5 +100,9 @@ export const VIEWS: readonly View[] = [
   { name: 'Centro del frente a la explanada', x: 40, y: null, z: -76, to: [63, 12.5, -87.5], fov: 74 },
   { name: 'Pabellón sur de la explanada', x: 47, y: null, z: -62, to: [70, 10.5, -50], fov: 70 },
   { name: 'Pasadizo de Horse Guards', x: 90, y: null, z: -92.9, to: [59, 6.2, -85.6], fov: 70 },
+  { name: 'Duck Island Cottage desde el parque', x: -101, y: null, z: 124.5, to: [-116, 4, 115.5], fov: 62 },
+  { name: 'Porche y galería de Duck Island', x: -108.91, y: null, z: 112.44, to: [-117.56, 4, 114.63], fov: 66 },
+  { name: 'Dentro de la galería de troncos', x: -117.15, y: null, z: 114.55, to: [-122.68, 3.6, 110.4], fov: 74 },
+  { name: 'Duck Island Cottage desde el terraplén', x: -109, y: null, z: 95, to: [-117.5, 3.6, 113.5], fov: 58 },
   { name: 'La zona entera a vista de pájaro', x: 420, y: 230, z: 600, to: [185, 0, 300], fov: 50 },
 ];
