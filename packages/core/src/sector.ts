@@ -35,6 +35,8 @@ export interface SectorData {
   readonly barriers: readonly { readonly kind: string; readonly line: readonly Point2[]; readonly origin: Origin }[];
   readonly props: readonly { readonly kind: string; readonly at: Point2; readonly origin: Origin }[];
   readonly buildings: readonly { readonly id: string; readonly outline: readonly Point2[]; readonly height: number; readonly origin: Origin }[];
+  /** Plantas de los edificios que ya son activos: solo sirven para no atravesarlos. */
+  readonly solids: readonly (readonly Point2[])[];
   readonly landmarks: readonly { readonly id: string; readonly asset: string; readonly at: Point2; readonly toward: Point2; readonly base: number; readonly origin: Origin }[];
   readonly sources: readonly { readonly name: string; readonly license: string; readonly use: string }[];
   readonly provenance: Readonly<Record<string, Readonly<Record<string, number>>>>;
@@ -45,7 +47,7 @@ export function parseSector(value: unknown): SectorData {
   const data = value as Partial<SectorData> | null;
   if (typeof data !== 'object' || data === null) throw new Error('sector: no es un objeto');
   if (data.format !== SECTOR_FORMAT) throw new Error(`sector: formato ${String(data.format)}, se esperaba ${SECTOR_FORMAT}`);
-  for (const key of ['blocks', 'lanes', 'crossings', 'signals', 'buildings', 'landmarks', 'sources'] as const) {
+  for (const key of ['blocks', 'lanes', 'crossings', 'signals', 'buildings', 'solids', 'landmarks', 'sources'] as const) {
     if (!Array.isArray(data[key]) || data[key].length === 0) throw new Error(`sector ${data.id}: falta «${key}»`);
   }
   const g = data.ground;

@@ -23,6 +23,47 @@ Las medidas verticales salen de la foto frontal de Carlos Delgado, rectificada c
 | [HM Treasury (geograph 2194125).jpg](https://commons.wikimedia.org/wiki/File:HM_Treasury_%28geograph_2194125%29.jpg) | PAUL FARMER | CC BY-SA 2.0 |
 | [HM Treasury east entrance.jpg](https://commons.wikimedia.org/wiki/File:HM_Treasury_east_entrance.jpg) | JamesF | CC BY-SA 3.0 |
 
+## Foreign Office y arco de King Charles Street
+
+- **Medido en foto:** seis vanos por ala, tres en el centro, niveles, ventanas tripartitas y tímpanos con busto.
+- **Real:** largo, retranqueos y altura del arco (11,7 m), de la planta y el LiDAR.
+- **Interpretado:** estatuas, relieves, rejas y la cubierta.
+
+## Cabinet Office
+
+- **Contado en foto:** 23 vanos (5, 13 y 5), columnas corintias acanaladas, ático en los extremos y jarrones.
+- **Real:** largo de 89,8 m y coronación, de la planta y el LiDAR.
+- **Interpretado:** el tallado del friso y los costados. La foto tapa el extremo norte con un árbol y un andamio.
+
+| Foto en Wikimedia Commons | Autoría | Licencia |
+|---|---|---|
+| [Foreign and Commonwealth office, London - geograph.org.uk - 4518836.jpg](https://commons.wikimedia.org/wiki/File:Foreign_and_Commonwealth_office,_London_-_geograph.org.uk_-_4518836.jpg) | Alan Hunt | CC BY-SA 2.0 |
+| [06 2023 King Charles Street, London IMG 7517.jpg](https://commons.wikimedia.org/wiki/File:06_2023_King_Charles_Street,_London_IMG_7517.jpg) | Alexander-93 | CC BY-SA 4.0 |
+| [1267063 I TREASURY BUILDINGS (CABINET OFFICE AND PRIVY COUNCIL OFFICE), WHITEHALL SW1 London 20250616 0001.jpg](https://commons.wikimedia.org/wiki/File:1267063_I_TREASURY_BUILDINGS_%28CABINET_OFFICE_AND_PRIVY_COUNCIL_OFFICE%29,_WHITEHALL_SW1_London_20250616_0001.jpg) | Tilman2007 | CC BY-SA 4.0 |
+
+## Acera este
+
+**No se han podido ver fotos frontales de estas casas.** La posición y el ancho de cada parcela salen de Overture, y las alturas, del LiDAR. El reparto de huecos, los materiales y el estilo siguen las descripciones de Historic England, leídas en resúmenes de búsqueda porque su web rechaza la consulta automática. El dibujo exacto de cada moldura es interpretado.
+
+| Frente | Descripción usada | Qué es estimado |
+|---|---|---|
+| 34–36 y 11–12 Bridge Street | [1265877](https://historicengland.org.uk/listing/the-list/list-entry/1265877) | Forma de la cúpula y escaparates |
+| 37 | [1265865](https://historicengland.org.uk/listing/the-list/list-entry/1265865) | Tallado |
+| 38–39 | [1265866](https://historicengland.org.uk/listing/the-list/list-entry/1265866) | El número 40, sin ficha, va dentro del mismo frente |
+| 41–42 | [1226434](https://historicengland.org.uk/listing/the-list/list-entry/1226434) | Buhardillas |
+| 43 | [1265867](https://historicengland.org.uk/listing/the-list/list-entry/1265867) | Carpintería |
+| 44 | Resumen de búsqueda | Mansarda y balconcillos |
+| 45–46 | [1226436](https://historicengland.org.uk/listing/the-list/list-entry/1226436) | Áticos |
+| 47, antiguo Whitehall Club | Resumen de búsqueda | Número de vanos y tallado del friso |
+| 48, pub | [1226437](https://historicengland.org.uk/listing/the-list/list-entry/1226437) | Hastial y local; el rótulo es ficticio |
+| 49–50 | [1265869](https://historicengland.org.uk/listing/the-list/list-entry/1265869) | Bajo y ventanas |
+| 53 | Resumen de búsqueda | Torrecilla y hastial |
+| 54 | [1265852](https://historicengland.org.uk/listing/the-list/list-entry/1265852) | Toda la composición |
+| 85, vecino de Bridge Street y muro del paso entre 53 y 54 | Ninguna | **Toda la composición** |
+| Richmond Terrace y Richmond House | Resumen de búsqueda | Número de vanos y trazado de los miradores |
+
+Fotos frontales de esta acera permitirían corregirla.
+
 ## Elizabeth Tower
 
 Planta y niveles: partes 3D de OpenStreetMap, vía Overture: reloj entre 48,5 y 60,5 m, remate a 96 m. El LiDAR confirma la cumbre. **La tracería y el ornamento están estimados: Wikimedia Commons ha limitado las consultas y falta contrastarlos con fotos.**
@@ -32,3 +73,4 @@ Planta y niveles: partes 3D de OpenStreetMap, vía Overture: reloj entre 48,5 y 
 - Edificios, calles y mobiliario: Overture Maps, © colaboradores de OpenStreetMap, ODbL. El sector derivado mantiene esa licencia.
 - Alturas y rasante: LiDAR Composite de la Environment Agency. Contiene información del sector público con licencia Open Government Licence v3.0.
 - Árboles: inventario de Londres, OGL v3.
+- **Desfase conocido:** las plantas de Overture quedan unos 3 m al este y 1 m en el otro eje respecto al LiDAR, porque la conversión no usa la rejilla oficial OSTN15. Es uniforme y no deforma la calle, pero debe corregirse antes de ampliar el mapa.

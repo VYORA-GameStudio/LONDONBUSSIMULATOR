@@ -105,7 +105,7 @@ async function main(): Promise<void> {
     if (e.code === 'KeyH') document.body.classList.toggle('clean');
   });
   const p = Object.entries(sector.provenance).reduce((sum, [, c]) => sum + (c['real'] ?? 0), 0);
-  $('note').textContent = `Modelado: fachada de las Government Offices, Elizabeth Tower, autobús y calle. En gris: ${sector.buildings.length} volúmenes sin modelar, con planta real y parte de las alturas estimadas. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Autobuses guiados por el carril, sin física; interior provisional.`;
+  $('note').textContent = `Modelado: los frentes de Parliament Street y de la Cabinet Office, Elizabeth Tower, autobús y calle. La composición de varias casas de la acera este es estimada, y el letrero del pub, ficticio. En gris: ${sector.buildings.length} volúmenes sin modelar, con planta real y parte de las alturas estimadas. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Autobuses guiados por el carril, sin física; interior provisional.`;
 
   const resize = (): void => {
     engine.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, 2) * preset.renderScale);

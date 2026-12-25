@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reconstruye los activos de la muestra desde cero: texturas, .blend, GLB comprimidos.
-# Uso: pipeline/blender/build_city.sh <python con numpy y Pillow> <blender> [treasury|tower|street|all]
+# Uso: pipeline/blender/build_city.sh <python con numpy y Pillow> <blender> [treasury|tower|east|foreign_office|cabinet_office|street|all]
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 python=$1 blender=$2 what=${3:-all} city=pipeline/blender/city tmp=data/build/city
@@ -12,6 +12,24 @@ if [[ $what == all || $what == treasury ]]; then
   for l in 0 1; do node pipeline/blender/pack.ts "$tmp/treasury/lod$l.glb" assets-src/buildings/treasury/lod$l.glb; done
   cp "$tmp/treasury/treasury.blend" assets-src/buildings/treasury/
 fi
+if [[ $what == all || $what == east ]]; then
+  "$python" $city/stone.py "$tmp/tex"
+  "$python" $city/brick.py "$tmp/tex"
+  run $city/build_east.py -- "$tmp/tex" "$tmp/east"
+  mkdir -p assets-src/buildings/east
+  # la piedra ya viaja en buildings/treasury
+  for l in 0 1; do node pipeline/blender/pack.ts "$tmp/east/lod$l.glb" assets-src/buildings/east/lod$l.glb piedra_lisa,piedra_sillar,piedra_rustica,piedra_vermiculada; done
+  cp "$tmp/east/east_north.blend" "$tmp/east/east_south.blend" assets-src/buildings/east/
+fi
+for block in foreign_office cabinet_office; do
+  if [[ $what == all || $what == "$block" ]]; then
+    "$python" $city/stone.py "$tmp/tex"
+    run $city/build_west.py -- "$tmp/tex" "$tmp/$block" $block
+    mkdir -p "assets-src/buildings/$block"
+    for l in 0 1; do node pipeline/blender/pack.ts "$tmp/$block/lod$l.glb" "assets-src/buildings/$block/lod$l.glb"; done
+    cp "$tmp/$block/$block.blend" "assets-src/buildings/$block/"
+  fi
+done
 if [[ $what == all || $what == tower ]]; then
   "$python" $city/stone.py "$tmp/tex"
   run $city/build_clocktower.py -- "$tmp/tex" "$tmp/tower"

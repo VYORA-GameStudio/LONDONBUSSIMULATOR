@@ -5,11 +5,12 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { type Point2, type SectorData, Terrain, contains, groundHeight } from '#core';
 import streetUrl from '../../../assets-src/street/street.glb?url';
-import nearUrl from '../../../assets-src/buildings/treasury/lod0.glb?url';
-import farUrl from '../../../assets-src/buildings/treasury/lod1.glb?url';
 import towerUrl from '../../../assets-src/landmarks/elizabeth_tower.glb?url';
 import type { Mood } from './sky.ts';
 import { lightAt } from './vehicles.ts';
+
+/** Dos niveles de detalle por bloque: `buildings/<bloque>/lod0.glb` y `lod1.glb`. */
+const BLOCKS = import.meta.glob<string>('../../../assets-src/buildings/*/lod*.glb', { query: '?url', import: 'default', eager: true });
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export const load = async (url: string): Promise<Group> => (await loader.loadAsync(url)).scene;
@@ -25,30 +26,27 @@ export class World {
   readonly #sector: SectorData;
   readonly #materials = new Map<string, MeshStandardMaterial[]>();
   readonly #original = new Map<MeshStandardMaterial, { color: Color; roughness: number }>();
-  readonly #swaps: { near: Object3D; far: Object3D | undefined; center: Vector3 }[] = [];
+  readonly #swaps: { near: Object3D; far: Object3D | undefined; box: Box3 }[] = [];
   readonly #lenses: InstancedMesh;
   readonly #lamps: Vector3[] = [];
   readonly #pool: PointLight[] = [];
   #night = false;
 
-  private constructor(scene: Scene, sector: SectorData, street: Group, near: Group, far: Group, tower: Group) {
+  private constructor(scene: Scene, sector: SectorData, street: Group, tower: Group, blocks: readonly Block[]) {
     this.#sector = sector;
     this.terrain = new Terrain(sector);
-    const mark = sector.landmarks[0]!;
-    // el glTF de la fachada usa X a lo largo (sur a norte) y Z hacia la calle
-    const pivot = new Group();
-    pivot.position.set(mark.at[0], mark.base, mark.at[1]);
-    pivot.rotation.y = Math.atan2(-(mark.toward[1] - mark.at[1]), mark.toward[0] - mark.at[0]);
-    pivot.add(near, far);
-    scene.add(street, pivot);
-    pivot.updateMatrixWorld(true);
-    const byName = new Map(far.children.map((o) => [o.name, o]));
-    for (const node of near.children) {
-      this.#swaps.push({ near: node, far: byName.get(node.name), center: new Box3().setFromObject(node).getCenter(new Vector3()) });
+    scene.add(street);
+    this.#shareTextures(blocks);
+    for (const { mark, near, far } of blocks) {
+      const pivot = placed(mark);
+      pivot.add(near, far);
+      scene.add(pivot);
+      pivot.updateMatrixWorld(true);
+      const byName = new Map(far.children.map((o) => [o.name, o]));
+      for (const node of near.children) this.#swaps.push({ near: node, far: byName.get(node.name), box: new Box3().setFromObject(node) });
     }
     scene.add(this.#clockTower(tower));
-    this.#shareTextures(near, far);
-    for (const root of [street, near, far, tower]) this.#prepare(root);
+    for (const root of [street, tower, ...blocks.flatMap(({ near, far }) => [near, far])]) this.#prepare(root);
     street.traverse((o) => {
       if (o instanceof InstancedMesh && /farola/.test(`${o.name}${o.parent?.name}`) && materialName(o) === 'cristal_farola') {
         const m = new Matrix4();
@@ -72,14 +70,22 @@ export class World {
   }
 
   static async create(scene: Scene, sector: SectorData): Promise<World> {
-    const [street, near, far, tower] = await Promise.all([streetUrl, nearUrl, farUrl, towerUrl].map(load)) as [Group, Group, Group, Group];
-    return new World(scene, sector, street, near, far, tower);
+    const marks = sector.landmarks.filter((m) => m.asset.startsWith('buildings/'));
+    const level = (asset: string, n: number): Promise<Group> => load(BLOCKS[`../../../assets-src/${asset}/lod${n}.glb`]!);
+    const [street, tower, ...blocks] = await Promise.all([
+      load(streetUrl), load(towerUrl),
+      ...marks.map(async (mark) => ({ mark, near: await level(mark.asset, 0), far: await level(mark.asset, 1) })),
+    ] as const);
+    return new World(scene, sector, street as Group, tower as Group, blocks as Block[]);
   }
 
   /** Elizabeth Tower en su sitio, con las agujas en hora de Londres. */
   #clockTower(tower: Group): Group {
-    const { at, toward, base } = this.#sector.landmarks[1]!;
-    const root = new Group();
+    const root = placed(this.#sector.landmarks.find((m) => m.id === 'elizabeth-tower')!);
+    const at = root.position.clone();
+    const turn = root.rotation.y;
+    root.position.set(0, 0, 0);
+    root.rotation.y = 0;
     root.add(tower);
     const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts().map((q) => [q.type, Number(q.value)]));
     const minutes = parts['hour']! * 60 + parts['minute']!;
@@ -99,18 +105,22 @@ export class World {
       axis.attach(hand);
       axis.rotation.z = -(kind === 'hora' ? minutes / 720 : minutes / 60) * 2 * Math.PI;
     }
-    root.position.set(at[0], base, at[1]);
-    root.rotation.y = Math.atan2(-(toward[1] - at[1]), toward[0] - at[0]);
+    root.position.copy(at);
+    root.rotation.y = turn;
     return root;
   }
 
-  /** La versión lejana se exporta sin imágenes: usa los materiales de la cercana. */
-  #shareTextures(near: Group, far: Group): void {
+  /** Un solo material por nombre: las imágenes van una vez, en el primer bloque que las usa. */
+  #shareTextures(blocks: readonly Block[]): void {
     const known = new Map<string, MeshStandardMaterial>();
-    near.traverse((o) => o instanceof Mesh && known.set(materialName(o), o.material as MeshStandardMaterial));
-    far.traverse((o) => {
-      if (o instanceof Mesh) o.material = known.get(materialName(o)) ?? o.material;
-    });
+    const roots = [...blocks.map((b) => b.near), ...blocks.map((b) => b.far)];
+    for (const root of roots) root.traverse((o) => o instanceof Mesh && !known.has(materialName(o)) && known.set(materialName(o), o.material as MeshStandardMaterial));
+    for (const material of known.values()) {
+      const source = known.get(material.userData['mapa'] as string);
+      if (source && source !== material) Object.assign(material, { map: source.map, normalMap: source.normalMap, roughnessMap: source.roughnessMap, metalnessMap: source.metalnessMap, roughness: source.roughness, metalness: source.metalness });
+      material.normalScale.copy(source?.normalScale ?? material.normalScale);
+    }
+    for (const root of roots) root.traverse((o) => o instanceof Mesh && (o.material = known.get(materialName(o))!));
   }
 
   #prepare(root: Object3D): void {
@@ -190,8 +200,8 @@ export class World {
 
   /** Nivel de detalle, semáforos y farolas cercanas. */
   update(camera: Camera, time: number, detailRadius: number): void {
-    for (const { near, far, center } of this.#swaps) {
-      const close = Math.hypot(center.x - camera.position.x, center.z - camera.position.z) < detailRadius || !far;
+    for (const { near, far, box } of this.#swaps) {
+      const close = box.distanceToPoint(camera.position) < detailRadius || !far;
       near.visible = close;
       if (far) far.visible = !close;
     }
@@ -211,14 +221,25 @@ export class World {
 
   /** Dentro de un edificio o de la fachada terminada. */
   blocked = (x: number, z: number): boolean => {
-    const { at, toward } = this.#sector.landmarks[0]!;
-    const length = Math.hypot(toward[0] - at[0], toward[1] - at[1]);
-    const [ux, uz] = [(toward[0] - at[0]) / length, (toward[1] - at[1]) / length];
-    const [px, pz] = [x - at[0], z - at[1]];
-    const [u, out] = [px * ux + pz * uz, px * -uz + pz * ux];
-    if (u > -0.6 && u < length + 0.6 && out < 0.9 && out > -20) return true;
-    return this.volumes.visible && this.#sector.buildings.some((b) => near(b.outline, x, z) && contains(b.outline, x, z));
+    const inside = (outline: readonly Point2[]): boolean => near(outline, x, z) && contains(outline, x, z);
+    if (this.#sector.solids.some(inside)) return true;
+    return this.volumes.visible && this.#sector.buildings.some((b) => inside(b.outline));
   };
+}
+
+type Landmark = SectorData['landmarks'][number];
+interface Block {
+  readonly mark: Landmark;
+  readonly near: Group;
+  readonly far: Group;
+}
+
+/** Marco de un activo: X local de `at` a `toward`, Z hacia la calle. */
+function placed({ at, toward, base }: Landmark): Group {
+  const root = new Group();
+  root.position.set(at[0], base, at[1]);
+  root.rotation.y = Math.atan2(-(toward[1] - at[1]), toward[0] - at[0]);
+  return root;
 }
 
 const COLOR = new Color();

@@ -1,4 +1,4 @@
-/** Diez vistas fijas para comparar siempre lo mismo. X este, Z sur; `y` nulo = a pie. */
+/** Vistas fijas para comparar siempre lo mismo; las diez primeras tienen tecla. X este, Z sur; `y` nulo = a pie. */
 export interface View {
   readonly name: string;
   readonly x: number;
@@ -19,5 +19,13 @@ export const VIEWS: readonly View[] = [
   { name: 'Acera este', x: 174.4, y: null, z: 214, to: [141, 14, 262], fov: 60 },
   { name: 'Hacia Parliament Square', x: 147.5, y: null, z: 322, to: [262, 41, 359], fov: 60 },
   { name: 'Detalle de capiteles', x: 146, y: 21, z: 262, to: [134.5, 22.6, 257], fov: 40 },
-  { name: 'A vista de pájaro', x: 170, y: 38, z: 344, to: [141, 12, 250], fov: 55 },
+  { name: 'A vista de pájaro', x: 159, y: 46, z: 366, to: [158, 8, 262], fov: 55 },
+  { name: 'Acera este, tramo norte', x: 156, y: null, z: 208, to: [182, 13, 187], fov: 64 },
+  { name: 'Whitehall Club, en Derby Gate', x: 157, y: null, z: 214, to: [181, 14.5, 238], fov: 64 },
+  { name: 'Casas georgianas, 43 y 44', x: 154, y: null, z: 266, to: [179, 13, 258], fov: 62 },
+  { name: 'Esquina de Bridge Street', x: 157, y: null, z: 333, to: [180, 21.5, 304], fov: 66 },
+  { name: 'Foreign Office', x: 169, y: null, z: 186, to: [141, 18, 153], fov: 68 },
+  { name: 'Arco de King Charles Street', x: 153, y: null, z: 203, to: [130, 7.5, 201], fov: 60 },
+  { name: 'Cabinet Office', x: 156, y: null, z: 62, to: [130, 15, 32], fov: 66 },
+  { name: 'Richmond House', x: 183, y: null, z: 147, to: [203, 12.5, 139], fov: 70 },
 ];

@@ -172,9 +172,9 @@ def pediment(m, x, z, width, y, depth, curved):
     keystone(m, x, z - 0.28, z + 0.2 + rise * 0.62, 0.3, y - 0.12, y + depth)
 
 
-def keystone(m, x, z0, z1, width, y0, y1):
+def keystone(m, x, z0, z1, width, y0, y1, mat=STONE):
     a, b = width * 0.36, width * 0.5
-    m.polygon([(x - a, z0), (x + a, z0), (x + b, z1), (x - b, z1)], y0, y1, STONE)
+    m.polygon([(x - a, z0), (x + a, z0), (x + b, z1), (x - b, z1)], y0, y1, mat)
 
 
 def voussoirs(m, x, z, width, y, height=0.75, n=7, mat=RUSTIC):

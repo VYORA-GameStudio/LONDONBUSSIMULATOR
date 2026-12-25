@@ -64,15 +64,20 @@ def assemble(mats):
     return made
 
 
-def bake(made, samples, tint=(1, 1, 1)):
-    """Oclusión ambiental en vértices, con todo el edificio y el suelo como obstáculos. `tint` da tono a la piedra."""
+def bake(made, samples, tint=(1, 1, 1), area=(-60, 160, -60, 40), walls=()):
+    """Oclusión ambiental en vértices, con todo el edificio y el suelo como obstáculos.
+
+    `tint` da tono a todo, o por material si es un diccionario. En los paños de los materiales
+    `walls`, los vértices suelen quedar bajo marcos y molduras: no deben oscurecer todo el paño.
+    """
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device, scene.cycles.samples = "CPU", samples
     scene.world = bpy.data.worlds.new("mundo")
     scene.world.light_settings.distance = 5
     ground = Mesh()
-    ground.face([(-60, -60, 0), (160, -60, 0), (160, 40, 0), (-60, 40, 0)], STONE)
+    x0, x1, y0, y1 = area
+    ground.face([(x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)], STONE)
     floor = place("suelo", ground.data("suelo", {STONE: bpy.data.materials[STONE]}), scene.collection)
     scene.render.bake.target = "VERTEX_COLORS"
     for objects in made.values():
@@ -83,12 +88,15 @@ def bake(made, samples, tint=(1, 1, 1)):
         objects[0].select_set(True)
         bpy.context.view_layer.objects.active = objects[0]
         bpy.ops.object.bake(type="AO")
+        names = [m.name for m in mesh.materials]
         for poly in mesh.polygons:  # suciedad: los rincones se oscurecen, sin llegar a negro
             corners = [layer.data[i] for i in poly.loop_indices]
             top = max(c.color[0] for c in corners)
+            low_limit = .7 if names[poly.material_index] in walls and poly.area > .1 and abs(poly.normal.z) < .1 else .22
+            tone = tint.get(names[poly.material_index], (1, 1, 1)) if isinstance(tint, dict) else tint
             for item in corners:  # un vértice enterrado en otra pieza no debe manchar la cara visible
-                a = max(item.color[0], .55 * top, .22)
-                item.color = (*(k * (low + (1 - low) * a) for k, low in zip(tint, (.2, .19, .17))), 1)
+                a = max(item.color[0], .55 * top, low_limit)
+                item.color = (*(k * (low + (1 - low) * a) for k, low in zip(tone, (.2, .19, .17))), 1)
     bpy.data.objects.remove(floor)
 
 

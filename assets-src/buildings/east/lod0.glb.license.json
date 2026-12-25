@@ -1,0 +1,8 @@
+{
+  "title": "Acera este de Parliament Street y frentes de Richmond House, detalle",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-25",
+  "notes": "Geometría y texturas propias hechas por script. Planta: Overture/OpenStreetMap (ODbL). Alturas: LiDAR de la Environment Agency (OGL v3). Composición a partir de las descripciones de Historic England; los números 54 y 85, 40 y el vecino de Bridge Street son estimados. El letrero del pub es ficticio. Detalle en docs/etapa-1/referencias.md."
+}
