@@ -43,4 +43,10 @@ export const VIEWS: readonly View[] = [
   { name: 'Westminster Hall y St Stephen’s', x: 166, y: null, z: 428, to: [206, 21, 476], fov: 74 },
   { name: 'St Stephen’s y Victoria Tower', x: 170, y: null, z: 437, to: [217, 50, 612], fov: 44 },
   { name: 'Palacio de Westminster a vista de pájaro', x: 120, y: 92, z: 352, to: [252, 22, 500], fov: 56 },
+  { name: 'Abadía de Westminster, portada norte', x: 66, y: null, z: 430, to: [82, 26, 480], fov: 66 },
+  { name: 'Abadía y St Margaret’s', x: 172, y: null, z: 428, to: [112, 22, 474], fov: 66 },
+  { name: 'Capilla de Enrique VII', x: 178, y: null, z: 486, to: [146, 19, 509], fov: 72 },
+  { name: 'Torres occidentales', x: -52, y: null, z: 462, to: [12, 32, 504], fov: 66 },
+  { name: 'Abadía a vista de pájaro', x: 156, y: 74, z: 398, to: [76, 20, 498], fov: 56 },
+  { name: 'Torre de St Margaret’s', x: 84, y: null, z: 420, to: [108, 22, 444], fov: 66 },
 ];

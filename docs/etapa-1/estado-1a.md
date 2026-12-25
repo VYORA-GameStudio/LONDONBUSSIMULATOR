@@ -7,7 +7,7 @@
 | Elemento | Estado |
 |---|---|
 | Government Offices Great George Street, fachada a Parliament Street | Modelada en dos niveles de detalle, **aprobada por ti el 25-12-2026** |
-| Elizabeth Tower | Modelada, con las agujas en hora de Londres; falta contrastar el ornamento con fotos |
+| Elizabeth Tower | Modelada, con las agujas en hora de Londres; tejado en gris claro, como quedó tras la restauración; falta contrastar el ornamento con fotos |
 | Calzada, bordillos, aceras, marcas, farolas, semáforos, vallas, bolardos y árboles | Modelados |
 | Foreign Office, con el arco de King Charles Street | Modelado en dos niveles, **aprobado el 25-12-2026** |
 | Cabinet Office, 23 vanos a Whitehall | Modelada en dos niveles, **aprobada el 25-12-2026** |
@@ -15,13 +15,15 @@
 | Ministerio de Defensa | Edificio completo en dos niveles, pendiente de tu aprobación. Flanco sur y frente del río, estimados |
 | Cenotafio y estatua del conde Haig | Modelados, pendientes de tu aprobación |
 | Mujeres de la II Guerra Mundial, Slim, Alanbrooke y Montgomery | En su sitio y con su nombre, **con figuras neutras por decisión tuya del 25-12-2026** |
-| Casas corrientes | Comparten una sola fachada con distinto tono, por decisión tuya del 25-12-2026. Planta real; aspecto, no |
+| Casas corrientes | Un solo modelo en cuatro acabados (ladrillo rojo, ladrillo de Londres, estuco y piedra), por decisión tuya del 25-12-2026. Con portales, balcones, frontones, cornisas, mansardas, buhardillas, chimeneas y ventanas encendidas de noche. Pendiente de tu aprobación. Planta y altura medidas; aspecto, inventado |
 | Banqueting House | Modelada en dos niveles, pendiente de tu aprobación. Costado norte y frente este, estimados |
 | Horse Guards | Modelado en dos niveles, con patio, torrecilla del reloj y garitas, pendiente de tu aprobación. El frente a Horse Guards Parade va simplificado |
 | Whitehall entre Haig y Horse Guards | Calle prolongada 70 m, solo para dar frente a esos dos edificios. Bordillos e isletas de Whitehall reales; marcas, farolas y bolardos nuevos, estimados. Falta el paso de peatones con semáforo que hay junto a Horse Guards Avenue |
-| Palacio de Westminster y Westminster Hall | Exterior completo en dos niveles, con Victoria Tower, Central Tower, St Stephen's y los patios, pendiente de tu aprobación. Los frentes al río y al sur, que no se ven desde la calle, van simplificados. Qué es estimado: [referencias.md](referencias.md) |
-| Suelo al sur de Parliament Square | **Sin modelar.** El sector acaba ahí: Old Palace Yard y Cromwell Green son un plano neutro, sin estatuas ni verjas |
-| Abadía de Westminster, St Margaret's, 10 Downing Street y Old War Office | **Volúmenes lisos sin modelar**: son monumentos y no deben llevar la fachada corriente |
+| Palacio de Westminster y Westminster Hall | Exterior completo en dos niveles, con Victoria Tower, Central Tower, St Stephen's y los patios, **aprobado por ti el 25-12-2026**. Los frentes al río y al sur, que no se ven desde la calle, van simplificados. Qué es estimado: [referencias.md](referencias.md) |
+| Abadía de Westminster, sala capitular y Weston Tower | Exterior completo en dos niveles, pendiente de tu aprobación. El lado sur va simplificado y el claustro sigue como volumen corriente. Qué es estimado: [referencias.md](referencias.md) |
+| St Margaret's | Exterior completo en dos niveles, pendiente de tu aprobación. Planta y alturas medidas; **el detalle es estimado, porque no se ha podido contrastar con fotos** |
+| Suelo al sur de Parliament Square | **Sin modelar.** El sector acaba ahí: Old Palace Yard, Cromwell Green y el entorno de la Abadía son un plano neutro, sin césped, estatuas ni verjas |
+| 10 Downing Street y Old War Office | **Volúmenes lisos sin modelar**: son monumentos y no deben llevar la fachada corriente |
 | Versión para móvil | Calidad media, pantalla completa en horizontal y controles táctiles. Probada por ti en un iPhone 18 Pro Max el 25-12-2026: gráficos bien, algún pantallazo negro (corregido, falta que lo confirmes) y margen para ir más fluida. Detalle en [movil.md](movil.md) |
 | Autobús New Routemaster | Exterior propio en dos niveles de detalle, **aprobado por ti el 25-12-2026**. Circula guiado, para en su parada y abre puertas. Interior provisional. Detalle en [autobus.md](autobus.md) |
 
@@ -45,7 +47,7 @@ No hay logotipos de TfL: las paradas usan una placa neutra.
 
 ## Probado sin GPU
 
-Las 33 vistas se dibujan en WebGL sin errores, con un máximo de 2,67 millones de triángulos y 363 llamadas (antes, unas 1.600). **Falta medirlo en tu PC.** Las vistas nuevas se han probado también de noche (29, 31 y 33), en nublado y en WebGPU (29 y 32). El motor sigue sin decidir.
+Las 39 vistas se dibujan en WebGL sin errores, con un máximo de 2,81 millones de triángulos y 288 llamadas. **Falta medirlo en tu PC.** Las vistas nuevas se han probado también de noche (8, 34 y 38), en nublado (34 y 35) y en WebGPU (34 y 38), y la versión móvil, en dos teléfonos emulados. El motor sigue sin decidir.
 
 ## Antes de publicar
 
