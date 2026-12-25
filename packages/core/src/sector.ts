@@ -7,6 +7,12 @@ export const SECTOR_FORMAT = 1;
 export type Origin = 'real' | 'estimado' | 'artístico' | 'real+estimado';
 export type Point2 = readonly [x: number, z: number];
 
+/** Contorno con huecos. */
+export interface Area {
+  readonly outline: readonly Point2[];
+  readonly holes?: readonly (readonly Point2[])[];
+}
+
 export interface Lane {
   readonly id: string;
   /** Eje del carril en el sentido de la marcha. */
@@ -26,7 +32,8 @@ export interface SectorData {
   readonly id: string;
   readonly bounds: readonly [number, number, number, number];
   readonly ground: { readonly x: number; readonly z: number; readonly cell: number; readonly columns: number; readonly rows: number; readonly heights: readonly number[] };
-  readonly blocks: readonly { readonly id: string; readonly kerb: readonly Point2[]; readonly outline: readonly Point2[]; readonly origin: Origin }[];
+  /** Aceras y todo lo que no es calzada ni agua. */
+  readonly blocks: readonly (Area & { readonly id: string; readonly origin: Origin })[];
   readonly islands: readonly { readonly outline: readonly Point2[]; readonly fence: boolean; readonly origin: Origin }[];
   readonly axis: readonly Point2[];
   readonly lanes: readonly Lane[];
@@ -34,7 +41,11 @@ export interface SectorData {
   readonly signals: readonly { readonly at: Point2; readonly faces: 'N' | 'S'; readonly crossing: number; readonly origin: Origin }[];
   readonly barriers: readonly { readonly kind: string; readonly line: readonly Point2[]; readonly origin: Origin }[];
   readonly props: readonly { readonly kind: string; readonly at: Point2; readonly origin: Origin }[];
-  readonly greens: readonly { readonly outline: readonly Point2[]; readonly origin: Origin }[];
+  readonly greens: readonly (Area & { readonly origin: Origin })[];
+  readonly gravel: readonly Area[];
+  readonly water: readonly (Area & { readonly kind: 'river' | 'lake'; /** Altura de la lámina. */ readonly level: number; readonly origin: Origin })[];
+  /** Eje del tablero sobre el río, de orilla a orilla. */
+  readonly bridge: readonly [Point2, Point2];
   /** `turn`: grados sobre la vertical, con el frente mirando al sur en 0. */
   readonly monuments: readonly { readonly id: string; readonly at: Point2; readonly turn: number; readonly origin: Origin }[];
   readonly buildings: readonly { readonly id: string; readonly outline: readonly Point2[]; readonly height: number; readonly origin: Origin; /** Monumento sin modelar todavía. */ readonly pending?: string }[];
@@ -50,7 +61,7 @@ export function parseSector(value: unknown): SectorData {
   const data = value as Partial<SectorData> | null;
   if (typeof data !== 'object' || data === null) throw new Error('sector: no es un objeto');
   if (data.format !== SECTOR_FORMAT) throw new Error(`sector: formato ${String(data.format)}, se esperaba ${SECTOR_FORMAT}`);
-  for (const key of ['blocks', 'lanes', 'crossings', 'signals', 'greens', 'monuments', 'buildings', 'solids', 'landmarks', 'sources'] as const) {
+  for (const key of ['blocks', 'lanes', 'crossings', 'signals', 'greens', 'water', 'monuments', 'buildings', 'solids', 'landmarks', 'sources'] as const) {
     if (!Array.isArray(data[key]) || data[key].length === 0) throw new Error(`sector ${data.id}: falta «${key}»`);
   }
   const g = data.ground;
@@ -80,22 +91,44 @@ export function groundHeight(ground: SectorData['ground'], x: number, z: number)
 
 const KERB = 0.125;
 
+/** Tamaño de las casillas en que se reparten los bordillos, y alcance de la búsqueda. */
+const TILE = 12;
+const REACH = 9;
+const DECK_HALF = 12.4;
+
 /** Suelo pisable de un sector: calzada con bombeo o acera, igual que la malla de `pipeline/blender/city`. */
 export class Terrain {
   readonly #sector: SectorData;
-  readonly #edges: readonly (readonly [Point2, Point2])[];
+  readonly #pavements: readonly Boxed[];
+  readonly #water: readonly Boxed[];
+  /** Bordillos que pasan a menos de `REACH` de cada casilla. */
+  readonly #edges = new Map<string, (readonly [Point2, Point2])[]>();
 
   constructor(sector: SectorData) {
     this.#sector = sector;
-    const open = sector.blocks.map((b) => b.kerb);
-    const closed = sector.islands.map((i) => [...i.outline, i.outline[0]!]);
-    this.#edges = [...open, ...closed].flatMap((line) => line.slice(1).map((p, i) => [line[i]!, p] as const));
+    this.#pavements = [...sector.blocks, ...sector.islands].map(boxed);
+    this.#water = sector.water.map(boxed);
+    for (const { area } of this.#pavements) {
+      for (const ring of [area.outline, ...(area.holes ?? [])]) {
+        ring.forEach((a, i) => {
+          const b = ring[(i + 1) % ring.length]!;
+          const range = (k: 0 | 1): [number, number] => [Math.floor((Math.min(a[k], b[k]) - REACH) / TILE), Math.floor((Math.max(a[k], b[k]) + REACH) / TILE)];
+          const [[x0, x1], [z0, z1]] = [range(0), range(1)];
+          for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+            const key = `${x},${z}`;
+            const list = this.#edges.get(key);
+            if (list) list.push([a, b]);
+            else this.#edges.set(key, [[a, b]]);
+          }
+        });
+      }
+    }
   }
 
-  /** Distancia al bordillo más cercano. */
+  /** Distancia al bordillo más cercano, hasta 9 m. */
   kerbDistance(x: number, z: number): number {
-    let best = Infinity;
-    for (const [[ax, az], [bx, bz]] of this.#edges) {
+    let best = REACH;
+    for (const [[ax, az], [bx, bz]] of this.#edges.get(`${Math.floor(x / TILE)},${Math.floor(z / TILE)}`) ?? []) {
       const [dx, dz] = [bx - ax, bz - az];
       const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
       best = Math.min(best, Math.hypot(ax + dx * t - x, az + dz * t - z));
@@ -104,13 +137,36 @@ export class Terrain {
   }
 
   onPavement(x: number, z: number): boolean {
-    return [...this.#sector.blocks, ...this.#sector.islands].some((b) => contains(b.outline, x, z));
+    return this.#pavements.some((b) => within(b, x, z));
+  }
+
+  /** Sobre el río o el lago, y no sobre el puente. */
+  onWater(x: number, z: number): boolean {
+    const [[ax, az], [bx, bz]] = this.#sector.bridge;
+    const length = Math.hypot(bx - ax, bz - az);
+    const [ux, uz] = [(bx - ax) / length, (bz - az) / length];
+    if (Math.abs((x - ax) * uz - (z - az) * ux) < DECK_HALF) return false;
+    return this.#water.some((b) => within(b, x, z));
   }
 
   height(x: number, z: number): number {
-    const d = Math.min(this.kerbDistance(x, z), 9);
+    const d = this.kerbDistance(x, z);
     return groundHeight(this.#sector.ground, x, z) + (this.onPavement(x, z) ? KERB + 0.012 * d : 0.018 * d);
   }
+}
+
+interface Boxed {
+  readonly area: Area;
+  readonly box: readonly [number, number, number, number];
+}
+
+function boxed(area: Area): Boxed {
+  const [xs, zs] = [area.outline.map((p) => p[0]), area.outline.map((p) => p[1])];
+  return { area, box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] };
+}
+
+function within({ area, box }: Boxed, x: number, z: number): boolean {
+  return x >= box[0] && z >= box[1] && x <= box[2] && z <= box[3] && contains(area.outline, x, z) && !area.holes?.some((h) => contains(h, x, z));
 }
 
 export function contains(polygon: readonly Point2[], x: number, z: number): boolean {

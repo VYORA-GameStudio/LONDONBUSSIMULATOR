@@ -9,7 +9,8 @@ from mesh import Mesh
 BARK, LEAF = "corteza", "follaje"
 
 
-def tree(seed, height=19.0):
+def tree(seed, height=19.0, far=False):
+    """Con `far`, la misma silueta con pocas tarjetas grandes y solo el tronco y las ramas maestras."""
     m, rng, tips = Mesh(), random.Random(seed), []
 
     def branch(start, direction, length, radius, level):
@@ -20,7 +21,8 @@ def tree(seed, height=19.0):
             d = (d + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-.3, .8))) * wobble).normalized()
             p = p + d * length / n
             points.append(p.copy())
-        m.tube(points, lambda t: radius * (1 - .45 * t) * (1 + (.5 * max(0, 1 - t * 9) if level == 0 else 0)), BARK, 9 if level == 0 else 5)
+        if not far or level < 2:
+            m.tube(points, lambda t: radius * (1 - .45 * t) * (1 + (.5 * max(0, 1 - t * 9) if level == 0 else 0)), BARK, (5 if far else 9) if level == 0 else 3 if far else 5)
         if level == 3:
             tips.extend(points[2:])
             return
@@ -35,10 +37,10 @@ def tree(seed, height=19.0):
     branch(Vector((0, 0, -.1)), Vector((0, 0, 1)), height * .46, .3, 0)
     middle = sum(tips, Vector()) / len(tips)
     leaves = []
-    for tip in tips:
-        for _ in range(3):
+    for tip in tips[::2] if far else tips:
+        for _ in range(1 if far else 3):
             c = tip + Vector((rng.gauss(0, .7), rng.gauss(0, .7), rng.gauss(0, .55)))
-            size = rng.uniform(.8, 1.3)
+            size = rng.uniform(1.7, 2.5) if far else rng.uniform(.8, 1.3)
             spin = Matrix.Rotation(rng.uniform(0, 6.28), 4, "Z") @ Matrix.Rotation(rng.uniform(.2, 1.35), 4, "X") @ Matrix.Rotation(rng.uniform(0, 6.28), 4, "Z")
             leaves.append((c, [c + spin @ Vector((x * size, y * size, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
     return m, leaves, middle

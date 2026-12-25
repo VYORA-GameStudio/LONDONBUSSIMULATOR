@@ -54,6 +54,30 @@ test('el suelo no tiene escalones de más de 2 cm fuera de los bordillos', () =>
   }
 });
 
+test('el río corta el paso y el puente lo salva', () => {
+  const [[ax, az], [bx, bz]] = sector.bridge;
+  const [x, z] = [(ax + bx) / 2, (az + bz) / 2];
+  const river = sector.water.find((w) => w.kind === 'river')!;
+  assert.ok(terrain.onWater(x, z - 60), 'al norte del puente hay agua');
+  assert.ok(!terrain.onWater(x, z), 'el tablero se pisa');
+  assert.ok(!terrain.onWater(160, 200), 'la calle está seca');
+  assert.ok(terrain.height(x, z) > river.level + 6, 'el tablero va por encima del agua');
+});
+
+test('se llega andando de Parliament Square al puente por suelo continuo', () => {
+  for (let x = 200; x < 590; x += 1) {
+    const z = 336 + (x - 341) / 50;
+    assert.ok(!terrain.onWater(x, z), `agua en x=${x}`);
+    if (terrain.kerbDistance(x, z) > 1 && terrain.kerbDistance(x + 1, z) > 1) assert.ok(Math.abs(terrain.height(x + 1, z) - terrain.height(x, z)) < 0.12, `escalón en x=${x}`);
+  }
+});
+
+test('ningún árbol ni farola cae en el agua o en la calzada nueva', () => {
+  const kinds = new Set(['arbol', 'farola']);
+  for (const { kind, at: [x, z] } of sector.props) if (kinds.has(kind)) assert.ok(!terrain.onWater(x, z), `${kind} en el agua (${x}, ${z})`);
+  for (const { kind, at: [x, z], origin } of sector.props) if (kind === 'farola' && origin === 'estimado') assert.ok(terrain.onPavement(x, z), `farola en la calzada (${x}, ${z})`);
+});
+
 test('Path y contains', () => {
   const path = new Path([[0, 0], [3, 4], [3, 10]]);
   assert.equal(path.length, 11);

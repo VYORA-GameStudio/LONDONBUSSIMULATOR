@@ -10,23 +10,66 @@ BLACK, GOLD, GREY, LENS, LAMP, RED = "negro", "dorado", "gris", "lente", "crista
 
 def lamp():
     """Farola de fundición con farol acristalado, 8,2 m."""
-    m = Mesh()
-    m.lathe([(.3, 0), (.3, .12), (.25, .16), (.24, .5), (.27, .56), (.22, .62), (.19, .7), (.18, 1.3), (.21, 1.36), (.21, 1.42), (.13, 1.5), (.1, 1.7)], (0, 0), BLACK, 16)
-    m.lathe([(.1, 1.7), (.115, 1.74), (.115, 1.8), (.085, 1.86), (.075, 4.2), (.095, 4.24), (.095, 4.32), (.07, 4.38), (.055, 6.7)], (0, 0), BLACK, 14)
-    m.lathe([(.118, 1.74), (.13, 1.77), (.118, 1.8)], (0, 0), GOLD, 14)
-    m.lathe([(.055, 6.7), (.12, 6.76), (.12, 6.82), (.06, 6.9), (.07, 7.02), (.17, 7.12), (.19, 7.16)], (0, 0), GOLD, 14)
-    m.lathe([(.19, 7.16), (.31, 7.85)], (0, 0), LAMP, 8, flat=True)
-    for k in range(8):
+    m, far = Mesh(), p.Detail.far
+    seg = lambda n: max(5, n // 3) if far else n  # noqa: E731
+    m.lathe([(.3, 0), (.3, .12), (.25, .16), (.24, .5), (.27, .56), (.22, .62), (.19, .7), (.18, 1.3), (.21, 1.36), (.21, 1.42), (.13, 1.5), (.1, 1.7)], (0, 0), BLACK, seg(16))
+    m.lathe([(.1, 1.7), (.115, 1.74), (.115, 1.8), (.085, 1.86), (.075, 4.2), (.095, 4.24), (.095, 4.32), (.07, 4.38), (.055, 6.7)], (0, 0), BLACK, seg(14))
+    m.lathe([(.118, 1.74), (.13, 1.77), (.118, 1.8)], (0, 0), GOLD, seg(14))
+    m.lathe([(.055, 6.7), (.12, 6.76), (.12, 6.82), (.06, 6.9), (.07, 7.02), (.17, 7.12), (.19, 7.16)], (0, 0), GOLD, seg(14))
+    m.lathe([(.19, 7.16), (.31, 7.85)], (0, 0), LAMP, seg(8), flat=True)
+    for k in range(0 if far else 8):
         a = 2 * math.pi * k / 8
         c, s = math.cos(a), math.sin(a)
         m.tube([(.195 * c, .195 * s, 7.15), (.32 * c, .32 * s, 7.86)], .013, BLACK, 4)
         m.tube([(.35 * c, .35 * s, 7.88), (.35 * c, .35 * s, 8.0)], .018, GOLD, 4)
-    m.lathe([(.32, 7.84), (.37, 7.88), (.36, 7.93), (.24, 8.06), (.13, 8.16), (.15, 8.2), (.07, 8.27), (.04, 8.36), (.055, 8.42), (.005, 8.52)], (0, 0), BLACK, 16)
+    m.lathe([(.32, 7.84), (.37, 7.88), (.36, 7.93), (.24, 8.06), (.13, 8.16), (.15, 8.2), (.07, 8.27), (.04, 8.36), (.055, 8.42), (.005, 8.52)], (0, 0), BLACK, seg(16))
+    if far:
+        return m
     m.tube([(-.42, 0, 6.45), (.42, 0, 6.45)], .022, BLACK, 6)
     for s in (-1, 1):
         p_ = [(s * .06, 0, 6.05), (s * .2, 0, 6.12), (s * .3, 0, 6.28), (s * .4, 0, 6.42)]
         m.tube(p_, .016, BLACK, 5)
         m.lathe([(.005, 6.41), (.035, 6.45), (.005, 6.49)], (s * .43, 0), GOLD, 8)
+    return m
+
+
+def dolphin_lamp():
+    """Farola del Embankment (G. Vulliamy, 1870): dos peces enroscados a un fuste estriado, con globo. Interpretación propia."""
+    m, far = Mesh(), p.Detail.far
+    m.sweep([(.1, 1.05), (.1, 1.2), (0, 1.26), (0, 1.75), (.08, 1.8), (.08, 1.92), (-.34, 1.95)], [(-.38, -.38), (.38, -.38), (.38, .38), (-.38, .38)], STONE, closed=True)
+    m.lathe([(.3, 1.92), (.28, 2.0), (.12, 2.12), (.09, 2.3), (.075, 4.0), (.13, 4.06), (.06, 4.14), (.05, 4.3), (.16, 4.4), (.2, 4.46)], (0, 0), BLACK, 6 if far else 14)
+    n = 7 if far else 26
+    for s in (0, math.pi):  # cabeza abajo, cola enroscada hacia arriba
+        line = [((.36 - .25 * t) * math.cos(s + 5.2 * t), (.36 - .25 * t) * math.sin(s + 5.2 * t), 2.12 + 1.75 * t ** .8) for t in (i / n for i in range(n + 1))]
+        m.tube(line, lambda t: .17 * (1 - t) ** .7 + .03, BLACK, 4 if far else 8)
+        if not far:
+            p.blob(m, (line[0][0] * 1.05, line[0][1] * 1.05, 2.15), .2, mat=BLACK)
+            x, y, z = line[-1]
+            m.tube([(x * 2.2, y * 2.2, z + .22), (x, y, z), (x * 2.0, y * 2.0, z - .12)], .035, BLACK, 5)
+    m.lathe([(.16, 4.44), (.26, 4.6), (.29, 4.76), (.25, 4.94), (.13, 5.06)], (0, 0), LAMP, 8 if far else 16)
+    m.lathe([(.14, 5.05), (.1, 5.1), (.05, 5.16), (.06, 5.24), (.005, 5.32)], (0, 0), BLACK, 5 if far else 12)
+    return m
+
+
+def park_fence(length):
+    """Verja de parque de hierro, 1,25 m, con puntas."""
+    m, far = Mesh(), p.Detail.far
+    m.box(-.03, .03, -.03, .03, 0, 1.4, BLACK, "d")
+    for z in (.16, 1.1):
+        m.box(.03, length - .03, -.018, .018, z - .02, z + .02, BLACK, "lr")
+    n = 5 if far else round(length / .125)
+    w = .016 if far else .008
+    for i in range(1, n):
+        x = length * i / n
+        m.box(x - w, x + w, -w, w, .16, 1.28, BLACK, "d")
+    return m
+
+
+def low_wall(length):
+    """Muro bajo de piedra con albardilla (altura estimada)."""
+    m = Mesh()
+    m.box(0, length, -.17, .17, -.3, .82, STONE, "tdlr")
+    m.box(0, length, -.23, .23, .82, .96, STONE, "lr")
     return m
 
 

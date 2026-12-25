@@ -21,10 +21,15 @@ class Sector:
         self.grid = np.array(g["heights"]).reshape(g["rows"], g["columns"])
         self.g = g
         flip = lambda pts: [(x, NORTH - z) for x, z in pts]  # noqa: E731
-        self.blocks = [(smooth(flip(b["kerb"])), flip(b["outline"])[len(b["kerb"]):]) for b in self.data["blocks"]]
+        ring = lambda pts: fine(flip(pts))  # noqa: E731
+        self.blocks = [(ring(b["outline"]), [ring(h) for h in b.get("holes", [])]) for b in self.data["blocks"]]
+        self.gravel = [(ring(b["outline"]), [ring(h) for h in b.get("holes", [])]) for b in self.data["gravel"]]
+        self.water = [(flip(b["outline"]), [flip(h) for h in b.get("holes", [])]) for b in self.data["water"]]
+        (ax, ay), (bx, by) = flip(self.data["bridge"])
+        self.deck = [(ax - 1, ay + 13), (ax - 1, ay - 13), (bx + 1, by - 13), (bx + 1, by + 13)]
         self.islands = [smooth(flip(i["outline"]), True) for i in self.data["islands"]]
         self.crossings = [(NORTH - c["z"], c["x"]) for c in self.data["crossings"]]
-        lines = [np.array(k) for k, _ in self.blocks] + [np.array(i + i[:1]) for i in self.islands]
+        lines = [np.array(r + r[:1]) for k, holes in self.blocks for r in (k, *holes)] + [np.array(i + i[:1]) for i in self.islands]
         self.a = np.vstack([k[:-1] for k in lines])
         self.b = np.vstack([k[1:] for k in lines])
 
@@ -39,15 +44,19 @@ class Sector:
         return (h[j, i] * (1 - s) + h[j, i + 1] * s) * (1 - t) + (h[j + 1, i] * (1 - s) + h[j + 1, i + 1] * s) * t
 
     def edge(self, p):
-        """Distancia al bordillo más cercano."""
+        """Distancia al bordillo más cercano, hasta 10 m. Por casillas de 20 m: solo compara con los bordillos cercanos."""
         p = np.atleast_2d(np.asarray(p, float))
-        out = np.empty(len(p))
-        ab = self.b - self.a
-        ll = (ab ** 2).sum(1)
-        for k in range(0, len(p), 2000):
-            q = p[k:k + 2000, None]
-            t = np.clip(((q - self.a) * ab).sum(2) / ll, 0, 1)
-            out[k:k + 2000] = np.sqrt((((self.a + ab * t[..., None]) - q) ** 2).sum(2).min(1))
+        out = np.full(len(p), 10.0)
+        cell = np.floor(p / 20).astype(int)
+        order = np.lexsort(cell.T)
+        low, high = np.minimum(self.a, self.b), np.maximum(self.a, self.b)
+        for group in np.split(order, np.flatnonzero(np.any(np.diff(cell[order], axis=0), axis=1)) + 1):
+            x, y = cell[group[0]] * 20
+            near = (high[:, 0] > x - 10) & (low[:, 0] < x + 30) & (high[:, 1] > y - 10) & (low[:, 1] < y + 30)
+            if near.any():
+                a, ab, q = self.a[near], (self.b - self.a)[near], p[group][:, None]
+                t = np.clip(((q - a) * ab).sum(2) / np.maximum((ab ** 2).sum(1), 1e-9), 0, 1)
+                out[group] = np.minimum(10, np.sqrt((((a + ab * t[..., None]) - q) ** 2).sum(2).min(1)))
         return out
 
     def road(self, p):
@@ -77,6 +86,37 @@ def smooth(points, closed=False, rounds=2):
             out += [(ax * .8 + bx * .2, ay * .8 + by * .2), (ax * .2 + bx * .8, ay * .2 + by * .8)]
         points = out if closed else out + [points[-1]]
     return resample(points + points[:1], .9)[:-1] if closed else resample(points, .9)
+
+
+def fine(ring):
+    """Contorno cerrado, más denso junto a la calle principal que en el resto."""
+    out = []
+    for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
+        step = .9 if 125 < ax < 185 and ay > 560 else 4
+        n = max(1, math.ceil(math.hypot(bx - ax, by - ay) / step))
+        out += [(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for i in range(n)]
+    kept = [out[0]]
+    for q in out[1:]:
+        if math.dist(q, kept[-1]) > .25 and math.dist(q, kept[0]) > .25:
+            kept.append(q)
+    return kept
+
+
+def signed(ring):
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1]))
+
+
+def within(shape, p):
+    """Dentro de un contorno con huecos; descarta antes por el rectángulo que lo contiene."""
+    outline, holes = shape
+    q, hit = np.array(outline), np.zeros(len(p), bool)
+    box = np.flatnonzero(np.all((p >= q.min(0)) & (p <= q.max(0)), axis=1))
+    if len(box):
+        ok = inside(outline, p[box])
+        for hole in holes:
+            ok &= ~inside(hole, p[box])
+        hit[box] = ok
+    return hit
 
 
 def resample(points, step):
@@ -123,42 +163,39 @@ def surfaces(sector, m):
         edges.extend((start + i, start + i + 1) for i in range(len(points) - 1))
         if closed:
             edges.append((start + len(points) - 1, start))
-    outlines, inners = [], []
-    for kerb, rest in sector.blocks:
-        poly = kerb + rest
-        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1]))
-        side = 1 if area > 0 else -1
-        inner = offset(kerb, side * KERB_W)
-        outlines.append(poly)
-        inners.append(inner + rest)
-        ring(kerb, False)
-        ring(inner, False)
-    for isle in sector.islands:
-        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(isle, isle[1:] + isle[:1]))
-        inner = offset(isle, KERB_W * .6 * (1 if area > 0 else -1), True)
-        outlines.append(isle)
-        inners.append(inner)
-        ring(isle, True)
-        ring(inner, True)
+    def edging(line, solid, width):
+        """El borde interior del bordillo: hacia dentro del contorno o hacia fuera del hueco."""
+        return offset(line, width * (1 if (signed(line) > 0) == solid else -1), True)
+    raised, cores = [], []
+    for outline, holes in [*sector.blocks, *((i, []) for i in sector.islands)]:
+        width = KERB_W if holes or len(outline) > 40 else KERB_W * .6
+        raised.append((outline, holes))
+        cores.append((edging(outline, True, width), [edging(h, False, width) for h in holes]))
+        for r in (outline, *holes, cores[-1][0], *cores[-1][1]):
+            ring(r, True)
+    for outline, holes in sector.gravel:
+        for r in (outline, *holes):
+            ring(r, True)
     ring([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], True)
-    grid = [(x, y) for x in np.arange(x0 + 1, x1, 2.5) for y in np.arange(y0 + 1, y1, 2.5) if 125 < x < 185 or (x + y) % 10 < 2.4]
-    grid = np.array(grid)
+    grid = np.array([(x, y) for x in np.arange(x0 + 1, x1, 2.5) for y in np.arange(y0 + 1, y1, 2.5) if 125 < x < 185 and y > 660 or (x // 2.5 + y // 2.5) % 4 < 1 and (x // 2.5) % 2 < 1])
     grid = grid[sector.edge(grid) > .7]
     coords.extend(map(tuple, grid))
     verts, _, faces, *_ = delaunay_2d_cdt([Vector(c) for c in coords], edges, [], 0, 1e-4)
     v = np.array([(a.x, a.y) for a in verts])
     f = np.array([t for t in faces if len(t) == 3])
     c = v[f].mean(1)
-    block, core = np.zeros(len(c), bool), np.zeros(len(c), bool)
-    for poly, inner in zip(outlines, inners):
-        block |= inside(poly, c)
-        core |= inside(inner, c)
+    block, core, gravel, wet = (np.zeros(len(c), bool) for _ in range(4))
+    for shapes, mask in ((raised, block), (cores, core), (sector.gravel, gravel), (sector.water, wet)):
+        for shape in shapes:
+            mask |= within(shape, c)
     core &= block
+    gravel &= core
+    keep = block | ~wet | inside(sector.deck, c)
     d = sector.edge(v)
     road, pave = sector.road(v), sector.pavement(v)
-    signed = np.cross(np.c_[v[f[:, 1]] - v[f[:, 0]], np.zeros(len(f))], np.c_[v[f[:, 2]] - v[f[:, 0]], np.zeros(len(f))])[:, 2]
-    f = np.where((signed < 0)[:, None], f[:, ::-1], f)
-    for mask, z, mat in ((~block, road, "asfalto"), (block & ~core, pave, "granito_claro"), (core, pave, "losa")):
+    turn = np.cross(np.c_[v[f[:, 1]] - v[f[:, 0]], np.zeros(len(f))], np.c_[v[f[:, 2]] - v[f[:, 0]], np.zeros(len(f))])[:, 2]
+    f = np.where((turn < 0)[:, None], f[:, ::-1], f)
+    for mask, z, mat in ((~block & keep, road, "asfalto"), (block & ~core, pave, "granito_claro"), (core & ~gravel, pave, "losa"), (gravel, pave, "grava")):
         used, index = np.unique(f[mask], return_inverse=True)
         base = len(m.verts)
         m.verts += [(v[i, 0], v[i, 1], z[i]) for i in used]
@@ -166,14 +203,13 @@ def surfaces(sector, m):
             m.faces.append(tuple(int(base + i) for i in tri))
             m.mats.append(m._mat(mat))
             m.smooth.append(True)
-    # cara vertical del bordillo, con canto redondeado y 5 cm bajo la calzada
-    for line, closed in [(k, False) for k, _ in sector.blocks] + [(i, True) for i in sector.islands]:
-        p = np.array(line)
-        top, low = sector.pavement(p), sector.base(p)
-        rows = [[(x, y, h - .05) for (x, y), h in zip(line, low)], [(x, y, h) for (x, y), h in zip(line, top)]]
-        probe = np.array([offset(line, .05, closed)[len(line) // 2]])
-        is_block = any(inside(poly, probe)[0] for poly in outlines)
-        m.grid(rows, "granito_claro", close=closed, flip=is_block, smooth=False)
+    # cara vertical del bordillo, 5 cm bajo la calzada
+    for outline, holes in raised:
+        for line, solid in ((outline, True), *((h, False) for h in holes)):
+            p = np.array(line)
+            top, low = sector.pavement(p), sector.base(p)
+            rows = [[(x, y, h - .05) for (x, y), h in zip(line, low)], [(x, y, h) for (x, y), h in zip(line, top)]]
+            m.grid(rows, "granito_claro", close=True, flip=(signed(line) > 0) != solid, smooth=False)
     return d
 
 

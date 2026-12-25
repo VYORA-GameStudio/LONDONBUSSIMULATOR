@@ -20,7 +20,7 @@ from common import RAW, record, zone
 
 RELEASE = "2026-12-16.0"
 LAYERS = {"building": "buildings", "building_part": "buildings", "segment": "transportation", "connector": "transportation",
-          "infrastructure": "base", "land": "base", "land_use": "base"}
+          "infrastructure": "base", "land": "base", "land_use": "base", "water": "base"}
 
 
 def main():
