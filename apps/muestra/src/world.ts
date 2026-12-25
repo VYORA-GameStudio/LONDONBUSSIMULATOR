@@ -6,6 +6,7 @@ import { type Point2, type SectorData, Terrain, contains } from '#core';
 import streetUrl from '../../../assets-src/street/street.glb?url';
 import piecesUrl from '../../../assets-src/street/piezas.glb?url';
 import monumentsUrl from '../../../assets-src/landmarks/monuments.glb?url';
+import eyeUrl from '../../../assets-src/landmarks/london_eye.glb?url';
 import towerUrl from '../../../assets-src/landmarks/elizabeth_tower.glb?url';
 import { Batches } from './batches.ts';
 import { buildHouses, loadHouses } from './houses.ts';
@@ -21,6 +22,11 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export const load = async (url: string): Promise<Group> => (await loader.loadAsync(url)).scene;
 
 const LENS_Z = [3.18, 2.86, 2.54] as const;
+/** London Eye: cota del eje y duración de una vuelta, unos 30 minutos. */
+const AXLE = 73.5;
+const TURN_TIME = 1800;
+/** Giro de un semáforo según el lado al que mira. */
+const TURN = { S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 } as const;
 const LENS_ON = [0xff2a1c, 0xffa21a, 0x19e07c] as const;
 
 export class World {
@@ -37,12 +43,13 @@ export class World {
   readonly #lenses: InstancedMesh;
   readonly #scatter: Scatter;
   readonly #water: Water;
+  readonly #wheel = new Group();
   readonly #lamps: Vector3[] = [];
   readonly #pool: PointLight[] = [];
   readonly #houses: readonly MeshStandardMaterial[];
   #night = false;
 
-  private constructor(scene: Scene, sector: SectorData, street: Group, pieces: Group, tower: Group, monuments: Group, blocks: readonly Block[], houses: MeshStandardMaterial[]) {
+  private constructor(scene: Scene, sector: SectorData, street: Group, pieces: Group, tower: Group, eye: Group, monuments: Group, blocks: readonly Block[], houses: MeshStandardMaterial[]) {
     this.#sector = sector;
     this.terrain = new Terrain(sector);
     scene.add(street, monuments);
@@ -56,8 +63,8 @@ export class World {
       const byName = new Map(far.children.map((o) => [o.name, o]));
       for (const node of near.children) this.#swaps.push({ near: node, far: byName.get(node.name), box: new Box3().setFromObject(node), close: true });
     }
-    scene.add(this.#clockTower(tower));
-    for (const root of [street, tower, monuments, ...blocks.flatMap(({ near, far }) => [near, far])]) this.#prepare(root);
+    scene.add(this.#clockTower(tower), this.#londonEye(eye));
+    for (const root of [street, tower, eye, this.#wheel, monuments, ...blocks.flatMap(({ near, far }) => [near, far])]) this.#prepare(root);
     this.#batches = new Batches(blocks.flatMap(({ near, far }) => [...near.children, ...far.children]));
     for (const { far } of this.#swaps) if (far) this.#batches.show(far, false);
     scene.add(this.#batches.root);
@@ -84,11 +91,11 @@ export class World {
   static async create(scene: Scene, sector: SectorData): Promise<World> {
     const marks = sector.landmarks.filter((m) => m.asset.startsWith('buildings/'));
     const level = (asset: string, n: number): Promise<Group> => load(BLOCKS[`../../../assets-src/${asset}/lod${n}.glb`]!);
-    const [street, pieces, tower, monuments, houses, ...blocks] = await Promise.all([
-      load(streetUrl), load(piecesUrl), load(towerUrl), load(monumentsUrl), loadHouses(),
+    const [street, pieces, tower, eye, monuments, houses, ...blocks] = await Promise.all([
+      load(streetUrl), load(piecesUrl), load(towerUrl), load(eyeUrl), load(monumentsUrl), loadHouses(),
       ...marks.map(async (mark) => ({ mark, near: await level(mark.asset, 0), far: await level(mark.asset, 1) })),
     ] as const);
-    return new World(scene, sector, street as Group, pieces as Group, tower as Group, monuments as Group, blocks as Block[], houses as MeshStandardMaterial[]);
+    return new World(scene, sector, street as Group, pieces as Group, tower as Group, eye as Group, monuments as Group, blocks as Block[], houses as MeshStandardMaterial[]);
   }
 
   /** Elizabeth Tower en su sitio, con las agujas en hora de Londres. */
@@ -122,11 +129,22 @@ export class World {
     return root;
   }
 
+  /** London Eye en su sitio; la rueda cuelga de un grupo centrado en su eje para poder girar. */
+  #londonEye(eye: Group): Group {
+    const root = placed(this.#sector.landmarks.find((m) => m.id === 'london-eye')!);
+    root.add(eye);
+    this.#wheel.position.y = AXLE;
+    root.add(this.#wheel);
+    root.updateMatrixWorld(true);
+    this.#wheel.attach(eye.getObjectByName('rueda')!);
+    return root;
+  }
+
   /** Un solo material por nombre: las imágenes van una vez, en el primer bloque que las usa. */
   #shareTextures(blocks: readonly Block[], ...others: readonly Group[]): void {
     const known = new Map<string, MeshStandardMaterial>();
     const roots = [...blocks.map((b) => b.near), ...blocks.map((b) => b.far), ...others];
-    for (const root of roots) root.traverse((o) => o instanceof Mesh && !known.has(materialName(o)) && known.set(materialName(o), o.material as MeshStandardMaterial));
+    for (const root of roots) root.traverse((o) => o instanceof Mesh && !known.get(materialName(o))?.map && (!known.has(materialName(o)) || (o.material as MeshStandardMaterial).map) && known.set(materialName(o), o.material as MeshStandardMaterial));
     for (const material of known.values()) {
       const source = known.get(material.userData['mapa'] as string);
       if (source && source !== material) Object.assign(material, { map: source.map, normalMap: source.normalMap, roughnessMap: source.roughnessMap, metalnessMap: source.metalnessMap, roughness: source.roughness, metalness: source.metalness });
@@ -161,11 +179,11 @@ export class World {
     const mesh = new InstancedMesh(geometry, new MeshBasicMaterial({ toneMapped: false }), this.#sector.signals.length * 3);
     const o = new Object3D();
     this.#sector.signals.forEach((s, i) => {
-      const south = s.faces === 'S';
       const [x, z] = s.at;
       LENS_Z.forEach((y, k) => {
-        o.position.set(x, this.terrain.height(x, z) + y, z + (south ? 0.289 : -0.289));
-        o.rotation.y = south ? 0 : Math.PI;
+        const turn = TURN[s.faces];
+        o.position.set(x + Math.sin(turn) * 0.289, this.terrain.height(x, z) + y, z + Math.cos(turn) * 0.289);
+        o.rotation.y = turn;
         o.updateMatrix();
         mesh.setMatrixAt(i * 3 + k, o.matrix);
         mesh.setColorAt(i * 3 + k, new Color(0x050505));
@@ -194,6 +212,7 @@ export class World {
     for (const m of this.#houses) m.emissiveIntensity = this.#night ? 0.55 : 0;
     each(/^cristal_farola$/, (m) => (m.emissive.set(0xffc27a), (m.emissiveIntensity = this.#night ? 9 : 0)));
     each(/^esfera$/, (m) => (m.emissive.set(0xfff0c8), (m.emissiveIntensity = this.#night ? 1.6 : 0)));
+    each(/^luz_noria$/, (m) => (m.emissive.set(0x9db8ff), (m.emissiveIntensity = this.#night ? 4 : 0)));
     each(/^estor$/, (m) => (m.emissive.set(0xffb46a), (m.emissiveIntensity = this.#night ? 0.9 : 0)));
   }
 
@@ -201,6 +220,7 @@ export class World {
   update(camera: Camera, time: number, detailRadius: number): void {
     this.#scatter.update(camera, detailRadius);
     this.#water.update(time);
+    this.#wheel.rotation.z = (time / TURN_TIME) * 2 * Math.PI;
     for (const swap of this.#swaps) {
       const distance = swap.box.distanceToPoint(camera.position);
       // un margen de 6 m evita que una pieza cambie de detalle una y otra vez en el límite

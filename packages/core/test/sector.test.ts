@@ -78,6 +78,22 @@ test('ningún árbol ni farola cae en el agua o en la calzada nueva', () => {
   for (const { kind, at: [x, z], origin } of sector.props) if (kind === 'farola' && origin === 'estimado') assert.ok(terrain.onPavement(x, z), `farola en la calzada (${x}, ${z})`);
 });
 
+test('la calzada llega libre de Bridge Street al otro lado del puente', () => {
+  const [[ax, az], [bx, bz]] = sector.bridge;
+  for (let x = 336; x < bx; x += 0.5) {
+    const z = az + ((x - ax) * (bz - az)) / (bx - ax);
+    for (const side of [-3, 0, 3]) assert.ok(!terrain.onPavement(x, z + side), `acera en la calzada (${x}, ${(z + side).toFixed(1)})`);
+  }
+  for (const { kind, at: [x, z] } of sector.props) if (kind === 'delfin') assert.ok(Math.abs(x - ax) > 30 || Math.abs(z - az) > 11, `farola del pretil en la boca del puente (${x}, ${z})`);
+});
+
+test('las marcas viales tienen recorrido y ninguna cae en el agua', () => {
+  for (const { kind, line } of sector.marks) {
+    assert.ok(line.length > 1, kind);
+    for (const [x, z] of line) assert.ok(!terrain.onWater(x, z), `${kind} en el agua (${x}, ${z})`);
+  }
+});
+
 test('Path y contains', () => {
   const path = new Path([[0, 0], [3, 4], [3, 10]]);
   assert.equal(path.length, 11);

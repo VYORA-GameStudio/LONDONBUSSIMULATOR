@@ -71,7 +71,7 @@ def markings(s):
         for d in (.22, .37):
             paint.dashed(street.offset(run, side * d), .075, 1000, 0, YELLOW, [(y - 5, y + 5) for y, _ in crossings] + [(748, 776), (822, 850), (1084, 1096.5)])
     for line in s.data["marks"]:  # eje de las demás calles
-        paint.dashed(street.resample([(x, street.NORTH - z) for x, z in line], 1), .1, 2, 4, WHITE)
+        STROKES[line["kind"]](paint, s, [(x, street.NORTH - z) for x, z in line["line"]])
     # dársenas pintadas y rótulos de calzada
     for lane, a, b, heading in (("N0", 749, 775, 1), ("S0", 823, 849, -1)):
         near, far = street.offset(lanes[lane], 1.5), street.offset(lanes[lane], -1.45)
@@ -98,6 +98,66 @@ def markings(s):
                     w, z = y - 1.2 + .6 * i, y - .6 + .6 * i
                     paint.quad([(u, w), (v, w), (v, z), (u, z)], "tactil", .006, s.pavement)
     return m
+
+
+def stroke(width, mark, gap, mat):
+    return lambda paint, s, line: paint.dashed(street.resample(line, 1), width, mark, gap, mat)
+
+
+def frame(a, b):
+    """Ejes de avance y de izquierda, y punto de partida, para dibujar un símbolo de `a` hacia `b`."""
+    d = math.dist(a, b)
+    ux, uy = (b[0] - a[0]) / d, (b[1] - a[1]) / d
+    return lambda u, v: (a[0] + ux * v - uy * u, a[1] + uy * v + ux * u)
+
+
+def walk(paint, s, line):
+    """Paso peatonal con semáforo: tacos blancos a los lados y losa táctil en los rebajes."""
+    a, b = line
+    at, n = frame(a, b), math.dist(a, b)
+    for u in (-1.6, 1.6):
+        for v in np.arange(.4, n - .3, .42):
+            paint.quad([at(u + p, v + q) for p, q in ((.05, 0), (.05, .1), (-.05, .1), (-.05, 0))], WHITE)
+    for start, sign in ((0, -1), (n, 1)):
+        for i in range(4):
+            for j in range(2):
+                v0, v1 = sorted((start + sign * (.34 + .6 * j), start + sign * (.94 + .6 * j)))
+                quad = [at(u, v) for u, v in ((1.2 - .6 * i, v0), (1.2 - .6 * i, v1), (.6 - .6 * i, v1), (.6 - .6 * i, v0))]
+                if all(any(street.within(k, np.array([q]))[0] for k in s.blocks) for q in quad):
+                    paint.quad(quad, "tactil", .006, s.pavement)
+
+
+def bicycle(paint, s, line):
+    """Símbolo de bicicleta de 1,7 m, con el sentido de `line`."""
+    at = frame(*line)
+    def draw(points, width=.06):
+        for p, q in zip(points, points[1:]):
+            paint.ribbon([at(*p), at(*q)], width, WHITE)
+    for c in (-.34, .34):
+        draw([(c + .23 * math.cos(math.pi * i / 5), .3 + .36 * math.sin(math.pi * i / 5)) for i in range(11)])
+    draw([(-.34, .3), (-.16, .95), (.2, .95), (0, .3), (-.34, .3)])
+    draw([(0, .3), (-.2, 1.12), (-.3, 1.12)])
+    draw([(.34, .3), (.18, 1.2), (.32, 1.3)])
+
+
+def grate(paint, s, line):
+    at = frame(*line)
+    paint.quad([at(u, v) for u, v in ((.2, 0), (.2, .5), (-.2, .5), (-.2, 0))][::-1], "hierro", .004)
+    for i in range(5):
+        paint.quad([at(u, v) for u, v in ((.15, .05 + .09 * i), (.15, .09 + .09 * i), (-.15, .09 + .09 * i), (-.15, .05 + .09 * i))][::-1], "interior", .007)
+
+
+def cover(paint, s, line):
+    at = frame(*line)
+    paint.quad([at(u, v) for u, v in ((.34, 0), (.34, .7), (-.34, .7), (-.34, 0))][::-1], "granito", .004)
+    for a, b in ((.02, .34), (.36, .68)):
+        paint.quad([at(u, v) for u, v in ((.32, a), (.32, b), (-.32, b), (-.32, a))][::-1], "hierro", .007)
+
+
+STROKES = {
+    "eje": stroke(.12, 4, 2, WHITE), "carril": stroke(.1, 2, 4, WHITE), "bici_eje": stroke(.08, 1, 1.5, WHITE), "continua": stroke(.15, 1e4, 0, WHITE), "alto": stroke(.3, 1e4, 0, WHITE),
+    "roja": lambda paint, s, line: len(line) > 1 and paint.ribbon(line, .075, RED), "paso": walk, "bici": bicycle, "sumidero": grate, "registro": cover,
+}
 
 
 def avenue(s):
@@ -181,9 +241,11 @@ def quays(s):
             back = np.array(street.offset(line, -1.2))
             top = s.pavement(back)
             river = q["kind"] == "river"
-            free = ok & ~street.inside(s.deck, back)
+            crossed = street.inside(s.landing, back) | street.inside(s.landing, p)
+            free = ok & ~crossed
             for solid in solids:
                 free &= ~street.inside(solid, back)
+            top = np.where(crossed, top - .4, top)  # bajo el arranque del puente no asoma nada
             for i in range(len(line) - 1):
                 (ax, ay), (bx, by), d = line[i], line[i + 1], math.dist(line[i], line[i + 1])
                 if not (ok[i] and ok[i + 1]) or d < .01:
@@ -235,7 +297,7 @@ def furnish(s, mats, col):
                 if not any(abs((a[1] + c[1]) / 2 - y) < 2.4 for y, _ in s.crossings):
                     put("valla", lambda: props.fence_module(2.0), *a, math.atan2(c[1] - a[1], c[0] - a[0]), (math.dist(a, c) / 2, 1, 1))
     for q in s.data["signals"]:
-        put("semaforo", props.signal, q["at"][0], street.NORTH - q["at"][1], 0 if q["faces"] == "S" else math.pi)
+        put("semaforo", props.signal, q["at"][0], street.NORTH - q["at"][1], {"S": 0, "E": math.pi / 2, "N": math.pi, "W": -math.pi / 2}[q["faces"]])
     for q in s.data["props"]:
         x, y = q["at"][0], street.NORTH - q["at"][1]
         if q["kind"] == "parada" and 140 < x < 180:

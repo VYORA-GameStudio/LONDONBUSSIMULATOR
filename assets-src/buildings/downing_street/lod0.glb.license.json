@@ -1,0 +1,8 @@
+{
+  "title": "Downing Street 10, 11 y 12",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-25",
+  "notes": "Modelo propio hecho con pipeline/blender/city. Planta de Overture Maps y alturas de LiDAR de la Environment Agency; los detalles sin fuente son interpretación (docs/etapa-1/referencias.md)."
+}

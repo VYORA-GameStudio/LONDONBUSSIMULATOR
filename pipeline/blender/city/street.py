@@ -26,7 +26,9 @@ class Sector:
         self.gravel = [(ring(b["outline"]), [ring(h) for h in b.get("holes", [])]) for b in self.data["gravel"]]
         self.water = [(flip(b["outline"]), [flip(h) for h in b.get("holes", [])]) for b in self.data["water"]]
         (ax, ay), (bx, by) = flip(self.data["bridge"])
-        self.deck = [(ax - 1, ay + 13), (ax - 1, ay - 13), (bx + 1, by - 13), (bx + 1, by + 13)]
+        self.deck = [(ax - 9, ay + 13), (ax - 9, ay - 13), (bx + 9, by - 13), (bx + 9, by + 13)]
+        self.landing = [(ax - 9, ay + 13.2), (ax - 9, ay - 13.2), (bx + 9, by - 13.2), (bx + 9, by + 13.2)]  # tablero y arranques
+        self.walks = [[(x, NORTH - z) for x, z in m["line"]] for m in self.data["marks"] if m["kind"] == "paso"]
         self.islands = [smooth(flip(i["outline"]), True) for i in self.data["islands"]]
         self.crossings = [(NORTH - c["z"], c["x"]) for c in self.data["crossings"]]
         lines = [np.array(r + r[:1]) for k, holes in self.blocks for r in (k, *holes)] + [np.array(i + i[:1]) for i in self.islands]
@@ -70,6 +72,12 @@ class Sector:
             near = (p[:, 0] > x0 - 4) & (p[:, 0] < x1 + 4)
             t = np.clip((np.abs(p[:, 1] - y) - 1.5) / 1.1, 0, 1)
             h = np.where(near, np.minimum(h, .008 + (KERB - .008) * t), h)
+        for a, b in self.walks:
+            a, b = np.array(a), np.array(b)
+            u = (b - a) / np.hypot(*(b - a))
+            along, across = (p - a) @ u, np.abs((p - a) @ np.array([-u[1], u[0]]))
+            near = (along > -3) & (along < np.hypot(*(b - a)) + 3)
+            h = np.where(near, np.minimum(h, .008 + (KERB - .008) * np.clip((across - 1.5) / 1.1, 0, 1)), h)
         return h
 
     def pavement(self, p):
@@ -92,7 +100,7 @@ def fine(ring):
     """Contorno cerrado, más denso junto a la calle principal que en el resto."""
     out = []
     for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
-        step = .9 if 125 < ax < 185 and ay > 560 else 4
+        step = .9 if 125 < ax < 185 and ay > 560 else 2 if 180 < ax < 345 and 650 < ay < 700 else 4
         n = max(1, math.ceil(math.hypot(bx - ax, by - ay) / step))
         out += [(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for i in range(n)]
     kept = [out[0]]
