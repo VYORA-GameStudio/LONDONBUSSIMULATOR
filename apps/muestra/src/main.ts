@@ -46,10 +46,10 @@ async function main(): Promise<void> {
   engine.canvas.addEventListener('webglcontextlost', () => fail('el dispositivo se ha quedado sin memoria gráfica. Recarga la página.'));
   document.body.prepend(engine.canvas);
   const scene = new Scene();
-  const camera = new PerspectiveCamera(55, 1, 0.1, 1500);
+  const camera = new PerspectiveCamera(55, 1, 0.25, 1500);
   const sector = parseSector(raw);
   const world = await World.create(scene, sector);
-  const walker = new Walker(camera, engine.canvas, world.terrain, world.blocked);
+  const walker = new Walker(camera, engine.canvas, world.terrain, world.blocked, sector.bounds);
 
   const sun = new DirectionalLight(0xffffff, 1);
   sun.castShadow = true;
@@ -88,11 +88,23 @@ async function main(): Promise<void> {
   const buses = fleet.map((b) => b.guide);
 
   let follow = false;
+  /** Vuelta que da el dedo alrededor del autobús mientras se le sigue. */
+  let orbit = 0;
+  const setFollow = (on: boolean): void => {
+    if (follow && !on) walker.land();
+    [follow, orbit] = [on, 0];
+    walker.steer = on ? (yaw) => (orbit += yaw) : null;
+  };
+  const setFlying = (on: boolean): void => {
+    setFollow(false);
+    if (on) walker.flying = true;
+    else walker.land();
+  };
   let current = 0;
   const goTo = (i: number): void => {
     const v = VIEWS[i];
     if (!v) return;
-    follow = false;
+    setFollow(false);
     current = i;
     const y = v.y ?? world.terrain.height(v.x, v.z) + 1.65;
     const [dx, dy, dz] = [v.to[0] - v.x, v.to[1] - y, v.to[2] - v.z];
@@ -121,24 +133,25 @@ async function main(): Promise<void> {
   addEventListener('keydown', (e) => {
     if (/^Digit\d$/.test(e.code)) goTo((Number(e.code.slice(5)) + 9) % 10);
     if (mobile) return; // en el móvil mandan los botones
-    if (e.code === 'KeyV') walker.flying = !walker.flying;
-    if (e.code === 'KeyB') follow = !follow;
+    if (e.code === 'KeyV') setFlying(!walker.flying || follow);
+    if (e.code === 'KeyB') setFollow(!follow);
     if (e.code === 'KeyH') document.body.classList.toggle('clean');
   });
   const p = Object.entries(sector.provenance).reduce((sum, [, c]) => sum + (c['real'] ?? 0), 0);
-  $('note').textContent = `Modelado: las Government Offices de Great George Street y el Foreign Office por todos sus lados, el frente de la Cabinet Office, el Ministerio de Defensa, Banqueting House, Horse Guards, el Parlamento con Westminster Hall, la Abadía, St Margaret’s, seis monumentos, Elizabeth Tower, puente de Westminster, Downing Street 10, 11 y 12, London Eye, río, árboles, autobús y calle. County Hall y el hospital St Thomas’ llevan de momento la fachada corriente. Las casas corrientes (${sector.buildings.filter((b) => !b.pending).length}) comparten un mismo modelo en cuatro acabados: planta real, aspecto no. Los volúmenes lisos son monumentos pendientes. La composición de varias casas de la acera este es estimada, y el letrero del pub, ficticio. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Autobuses guiados por el carril, sin física; interior provisional.`;
+  $('note').textContent = `Modelado: las Government Offices de Great George Street y el Foreign Office por todos sus lados, el frente de la Cabinet Office, el Ministerio de Defensa, Banqueting House, Horse Guards, el Parlamento con Westminster Hall, la Abadía, St Margaret’s, seis monumentos, Elizabeth Tower, puente de Westminster, Downing Street 10, 11 y 12, London Eye, Old War Office, County Hall, río, árboles, autobús y calle. El hospital St Thomas’ lleva de momento la fachada corriente. Las casas corrientes (${sector.buildings.filter((b) => !b.pending).length}) comparten un mismo modelo en cuatro acabados: planta real, aspecto no. La composición de varias casas de la acera este es estimada, y el letrero del pub, ficticio. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Autobuses guiados por el carril, sin física; interior provisional.`;
 
-  const ui = mobile ? new MobileUi(walker, { view: (step) => goTo((current + step + VIEWS.length) % VIEWS.length), follow: () => (follow = !follow) }) : null;
+  const ui = mobile ? new MobileUi(walker, { view: (step) => goTo((current + step + VIEWS.length) % VIEWS.length), follow: () => setFollow(!follow), fly: () => setFlying(!walker.flying || follow) }) : null;
   const governor = new ResolutionGovernor();
   let stale = false;
   const resize = (): void => {
     stale = false;
-    engine.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, 2) * preset.renderScale * governor.scale);
-    camera.aspect = innerWidth / innerHeight;
+    const [width, height] = [engine.canvas.clientWidth || innerWidth, engine.canvas.clientHeight || innerHeight]; // lo que ocupa de verdad: en iPhone, innerHeight llega tarde al girar
+    engine.resize(width, height, Math.min(devicePixelRatio, 2) * preset.renderScale * governor.scale);
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
   };
   // cambiar el tamaño borra el lienzo: se hace justo antes de dibujar, o se vería un fotograma negro
-  addEventListener('resize', () => (stale = true));
+  new ResizeObserver(() => (stale = true)).observe(engine.canvas);
   resize();
   setMood(params.get('luz') && params.get('luz')! in MOODS ? (params.get('luz') as Mood) : 'sol');
   goTo(Number(params.get('vista') ?? 1) - 1);
@@ -146,11 +159,13 @@ async function main(): Promise<void> {
   const focus = new Vector3();
   const place = (time: number, dt: number): void => {
     for (const bus of buses) bus.update(dt, time);
-    if (follow && !walker.moving) {
+    if (follow && walker.moving) setFollow(false); // andar es dejar de seguirlo
+    if (follow) {
       const { position, rotation } = buses[0]!.object;
-      const [s, c] = [Math.sin(rotation.y), Math.cos(rotation.y)];
+      const [s, c] = [Math.sin(rotation.y + orbit), Math.cos(rotation.y + orbit)];
+      const [ahead, side] = [Math.sin(rotation.y) * 4, Math.cos(rotation.y) * 4];
       camera.position.lerp(focus.set(position.x + s * 13 - c * 5, position.y + 4.2, position.z + c * 13 + s * 5), Math.min(1, dt * 3));
-      const [dx, dy, dz] = [position.x - s * 4 - camera.position.x, position.y + 2.4 - camera.position.y, position.z - c * 4 - camera.position.z];
+      const [dx, dy, dz] = [position.x - ahead - camera.position.x, position.y + 2.4 - camera.position.y, position.z - side - camera.position.z];
       [walker.yaw, walker.pitch, walker.flying] = [Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz)), true];
     }
     walker.update(dt);
@@ -174,6 +189,7 @@ async function main(): Promise<void> {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     requestAnimationFrame(frame);
+    ui?.check();
     if (ui && !ui.playing) return void ([frames, since] = [0, now]); // en vertical o en la entrada no gasta batería
     clock += dt;
     place(clock, dt);
@@ -223,7 +239,7 @@ async function main(): Promise<void> {
         const [hit] = new Raycaster(w, new Vector3(0, -1, 0), 0, 3).intersectObjects(world.road);
         return hit ? hit.distance - 0.475 : NaN;
       })),
-      device: () => ({ mobile, quality, scale: governor.scale, playing: ui?.playing ?? true, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: walker.yaw, fov: camera.fov, follow }),
+      device: () => ({ mobile, quality, scale: governor.scale, playing: ui?.playing ?? true, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: walker.yaw, fov: camera.fov, follow, flying: walker.flying, running: walker.running, free: !world.blocked(camera.position.x, camera.position.z) }),
       pixels: (w: number, h: number) => engine.pixels?.(scene, camera, w, h),
       buses: () => buses.map((b) => [b.object.position.x, b.object.position.z, b.speed, b.doors]),
     },

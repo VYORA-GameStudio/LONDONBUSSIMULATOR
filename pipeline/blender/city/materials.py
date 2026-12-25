@@ -6,11 +6,11 @@ import bpy
 from mesh import UV_SPAN
 
 STONES = ("piedra_lisa", "piedra_sillar", "piedra_rustica", "piedra_vermiculada")
-BRICKS = ("ladrillo_rojo", "ladrillo_gris", "ladrillo_ambar", "terracota", "piedra_bath", "arenisca", "ladrillo_negro", "pizarra")
-SOURCE = {"ladrillo_rojo": "ladrillo", "ladrillo_gris": "ladrillo", "ladrillo_ambar": "ladrillo", "ladrillo_negro": "ladrillo", "terracota": "piedra_lisa", "piedra_bath": "piedra_lisa", "arenisca": "piedra_lisa"}  # comparten imagen
+BRICKS = ("ladrillo_rojo", "ladrillo_gris", "ladrillo_ambar", "terracota", "piedra_bath", "arenisca", "ladrillo_negro", "teja", "pizarra")
+SOURCE = {"ladrillo_rojo": "ladrillo", "ladrillo_gris": "ladrillo", "ladrillo_ambar": "ladrillo", "ladrillo_negro": "ladrillo", "teja": "ladrillo", "terracota": "piedra_lisa", "piedra_bath": "piedra_lisa", "arenisca": "piedra_lisa"}  # comparten imagen
 TINTS = {  # tono lineal que se hornea en los vértices
     "ladrillo_rojo": (.80, .25, .15), "ladrillo_gris": (.66, .52, .34), "ladrillo_ambar": (.95, .62, .30),
-    "terracota": (.98, .62, .33), "piedra_bath": (1, .84, .58), "arenisca": (.72, .30, .20), "ladrillo_negro": (.058, .06, .066),
+    "terracota": (.98, .62, .33), "piedra_bath": (1, .84, .58), "arenisca": (.72, .30, .20), "ladrillo_negro": (.058, .06, .066), "teja": (.36, .17, .11),
 }
 GROUND = ("asfalto", "losa", "grava", "granito_claro", "tactil", "cesped")
 

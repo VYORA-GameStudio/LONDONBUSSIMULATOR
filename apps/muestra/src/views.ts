@@ -70,5 +70,11 @@ export const VIEWS: readonly View[] = [
   { name: 'London Eye desde el puente', x: 500, y: null, z: 328, to: [600, 66, 60], fov: 50 },
   { name: 'Al pie del London Eye', x: 626, y: null, z: 84, to: [604, 48, 54], fov: 88 },
   { name: 'London Eye desde el Embankment', x: 337, y: null, z: 120, to: [600, 70, 58], fov: 46 },
+  { name: 'Old War Office desde Whitehall', x: 122.5, y: null, z: -79, to: [146, 18, -124], fov: 66 },
+  { name: 'Entrada del Old War Office', x: 122, y: null, z: -139, to: [142, 14, -148], fov: 78 },
+  { name: 'Torres del Old War Office', x: 96, y: 44, z: -222, to: [170, 18, -160], fov: 56 },
+  { name: 'County Hall desde el puente', x: 545, y: null, z: 338, to: [625, 18, 215], fov: 60 },
+  { name: 'Media luna de County Hall', x: 590, y: 9, z: 201, to: [640, 19, 203], fov: 84 },
+  { name: 'County Hall a vista de pájaro', x: 510, y: 85, z: 120, to: [660, 14, 210], fov: 56 },
   { name: 'La zona entera a vista de pájaro', x: 420, y: 230, z: 600, to: [185, 0, 300], fov: 50 },
 ];

@@ -174,3 +174,16 @@ Planta y niveles: partes 3D de OpenStreetMap, vía Overture: reloj entre 48,5 y 
 - **Estimado:** celosía de la llanta, herrajes y costillas de las cápsulas, anclaje de los tirantes, plataforma, pantalán y color de la luz nocturna.
 - **Simplificado:** las cápsulas son cuerpos de revolución y giran con la rueda, así que no llevan suelo ni asientos.
 - Sin marca ni patrocinador.
+
+## Old War Office
+
+- **Documentado:** William Young, 1898; terminado por Clyde Young y sir John Taylor en 1906. Piedra de Portland, planta de trapecio, frente principal a Whitehall con la entrada en el centro, columnas jónicas desde la segunda planta en los frentes oeste y norte, figuras en la cubierta y cuatro torres de esquina con cúpula ([folleto del Ministerio de Defensa](https://assets.publishing.service.gov.uk/media/5a795d2540f0b63d72fc52d9/old_war_office_build.pdf)).
+- **Compuesto sobre las fotos de ese folleto:** plantas, torres, pabellones con gran arco y frontón curvo, columnata, ático y pórtico. Las fotos son solo consulta y no se redistribuyen.
+- **Medido:** planta de Overture; cornisas, cubierta, cúpulas (42,7 a 43,1 m), centros de torre y patios, del LiDAR.
+- **Estimado:** número de vanos de los frentes norte, este y sur, y los patios. Las figuras son neutras y faltan los pequeños patios de luces.
+
+## County Hall
+
+- **Documentado:** Ralph Knott, inaugurado el 17 de julio de 1922; barroco eduardiano, media luna con columnas hacia el río y aguja central ([Survey of London](https://www.british-history.ac.uk/node/99594), [Wikipedia](https://en.wikipedia.org/wiki/County_Hall,_London)). El texto completo del Survey no se pudo leer desde aquí.
+- **Medido:** plantas del edificio y de la terraza, de Overture; aleros, cumbrera, posición de 28 chimeneas, patios, sala del consejo, terraza y aguja (58 m), del LiDAR.
+- **Estimado:** ancho y dibujo de los vanos, orden de las columnas y dónde se repiten fuera de la media luna, buhardillas, material y color del tejado, frente de la terraza y remate de la aguja. **No se ha podido contrastar con fotos.** La talla de C. H. Mabey no está.

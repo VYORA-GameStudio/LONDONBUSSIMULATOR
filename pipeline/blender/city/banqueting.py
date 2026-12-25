@@ -22,7 +22,7 @@ COLUMNS = (2, 3, 4, 5)  # medias columnas en los tres vanos centrales; el resto,
 W = .92
 
 
-def ionic(m, x, y, z, w, d, turned=False):
+def ionic(m, x, y, z, w, d, coils=17):
     """Capitel jónico de volutas en ángulo, como los de Scamozzi que siguió Jones. `z` es su coronación."""
     a, b, h = x - w / 2, x + w / 2, .55
     m.sweep([(0, z - h), (.05, z - h + .03), (.05, z - h + .07), (0, z - h + .1), (.04, z - .3), (.1, z - .2), (.1, z - .1), (.15, z - .08), (.15, z), (-.05, z)],
@@ -32,8 +32,8 @@ def ionic(m, x, y, z, w, d, turned=False):
     for s in (-1, 1):
         cx, cz = x + s * (w / 2 + .05), z - .38
         out = (s * .8, -.6)
-        turns = [(.29 - .0165 * i, math.pi / 2 - i * .62) for i in range(17)]
-        m.tube([(cx + out[0] * r * math.cos(t), y - .13 - out[1] * r * math.cos(t), cz + r * math.sin(t)) for r, t in turns], lambda t: .06 - .025 * t, STONE, 6)
+        turns = [(.29 - .0165 * i, math.pi / 2 - i * .62) for i in range(coils)]
+        m.tube([(cx + out[0] * r * math.cos(t), y - .13 - out[1] * r * math.cos(t), cz + r * math.sin(t)) for r, t in turns], lambda t: .06 - .025 * t, STONE, 6 if coils > 12 else 5)
         p.blob(m, (cx, y - .15, cz), .07, 1, 7)
     for i in range(3):  # ovas del equino
         p.blob(m, (x + (i - 1) * w * .2, y - .05, z - .27), .055, 1.2, 6)

@@ -1,5 +1,5 @@
 import { stickVector } from './stick.ts';
-import type { Walker } from './walker.ts';
+import { type Walker, capture } from './walker.ts';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const RADIUS = 56;
@@ -26,22 +26,24 @@ export class MobileUi {
   #started = false;
   #awake: { release(): Promise<void> } | null = null;
 
-  constructor(walker: Walker, actions: { view(step: number): void; follow(): void }) {
+  constructor(walker: Walker, actions: { view(step: number): void; follow(): void; fly(): void }) {
     this.#walker = walker;
     this.#stick();
-    const toggle = (id: string, edit: () => boolean): void => {
-      $(id).onclick = () => $(id).setAttribute('aria-pressed', String(edit()));
+    // al posar el dedo, no al hacer clic: con la palanca pulsada, el móvil no envía el clic de un segundo dedo
+    const press = (id: string, act: () => void): void => {
+      $(id).onpointerdown = act;
+      $(id).onclick = (e) => e.detail === 0 && act(); // teclado y lectores de pantalla
     };
-    toggle('run', () => (walker.running = !walker.running));
-    toggle('menu', () => document.body.classList.toggle('abierto'));
-    $('fly').onclick = () => (walker.flying = !walker.flying);
-    $('ride').onclick = () => actions.follow();
-    $('prev').onclick = () => actions.view(-1);
-    $('next').onclick = () => actions.view(1);
+    press('run', () => $('run').setAttribute('aria-pressed', String((walker.running = !walker.running))));
+    press('menu', () => $('menu').setAttribute('aria-pressed', String(document.body.classList.toggle('abierto'))));
+    press('fly', () => actions.fly());
+    press('ride', () => actions.follow());
+    press('prev', () => actions.view(-1));
+    press('next', () => actions.view(1));
     for (const [id, way] of [['up', 1], ['down', -1]] as const) {
       const button = $(id);
-      button.onpointerdown = (e) => (button.setPointerCapture(e.pointerId), (walker.rise = way));
-      button.onlostpointercapture = () => (walker.rise = 0);
+      button.onpointerdown = (e) => ((walker.rise = way), capture(button, e.pointerId));
+      button.onpointerup = button.onpointercancel = button.onlostpointercapture = () => (walker.rise = 0);
     }
     $('fill').onclick = () => void (document.fullscreenElement ? document.exitFullscreen() : fill());
     $('play').onclick = async () => {
@@ -54,6 +56,7 @@ export class MobileUi {
     };
     const gate = (): void => this.#gate();
     for (const event of ['resize', 'orientationchange']) addEventListener(event, gate);
+    this.#guard();
     document.addEventListener('fullscreenchange', gate);
     document.addEventListener('visibilitychange', () => !document.hidden && this.#started && void this.#stayAwake());
     for (const event of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(event, (e) => e.preventDefault());
@@ -66,6 +69,15 @@ export class MobileUi {
     return this.#started && innerWidth > innerHeight;
   }
 
+  /** Que ningún gesto del navegador (deslizar, ampliar, seleccionar, volver atrás desde el borde) se cuele en el juego. */
+  #guard(): void {
+    const own = (e: Event): boolean => !(e.target as Element).closest?.('.panel, button, a');
+    document.addEventListener('touchstart', (e) => own(e) && e.cancelable && e.preventDefault(), { passive: false });
+    document.addEventListener('touchmove', (e) => !(e.target as Element).closest?.('.panel') && e.cancelable && e.preventDefault(), { passive: false });
+    // sin dedos en la pantalla no puede quedar nada pulsado, aunque se haya perdido algún aviso
+    for (const end of ['touchend', 'touchcancel'] as const) document.addEventListener(end, (e) => e.touches.length === 0 && this.#walker.release());
+  }
+
   /** Refleja lo que cambia por otras vías: volar, seguir al autobús o cambiar de vista. */
   sync(view: string, following: boolean): void {
     if ($('place').textContent !== view) $('place').textContent = view;
@@ -73,6 +85,11 @@ export class MobileUi {
     const flying = this.#walker.flying && !following;
     $('fly').setAttribute('aria-pressed', String(flying));
     document.body.classList.toggle('volando', flying);
+  }
+
+  /** Al girar, el iPhone avisa a veces antes de tener las medidas nuevas: se revisa en cada fotograma. */
+  check(): void {
+    if ($('gate').hidden !== this.playing) this.#gate();
   }
 
   #gate(): void {
@@ -91,6 +108,7 @@ export class MobileUi {
     const knob = $('knob');
     let id = -1;
     let from = [0, 0] as [number, number];
+    let rest = [0, 0] as [number, number]; // centro de la palanca en reposo
     const drop = (): void => {
       id = -1;
       this.#walker.stick = [0, 0];
@@ -100,20 +118,28 @@ export class MobileUi {
     zone.addEventListener('pointerdown', (e) => {
       if (id !== -1) return;
       id = e.pointerId;
-      zone.setPointerCapture(id);
+      capture(zone, id);
       // la palanca acude a donde cae el pulgar
-      const rest = base.getBoundingClientRect();
+      base.style.transform = '';
+      const box = base.getBoundingClientRect();
+      rest = [box.x + box.width / 2, box.y + box.height / 2];
       from = [e.clientX, e.clientY];
-      base.style.transform = `translate(${e.clientX - rest.x - rest.width / 2}px,${e.clientY - rest.y - rest.height / 2}px)`;
+      base.style.transform = `translate(${from[0] - rest[0]}px,${from[1] - rest[1]}px)`;
       base.classList.add('activa');
     });
     zone.addEventListener('pointermove', (e) => {
       if (e.pointerId !== id) return;
+      const pull = Math.hypot(e.clientX - from[0], e.clientY - from[1]);
+      if (pull > RADIUS * 1.4) { // el centro sigue al pulgar: cambiar de sentido no obliga a volver hasta el principio
+        const k = 1 - (RADIUS * 1.4) / pull;
+        from = [from[0] + (e.clientX - from[0]) * k, from[1] + (e.clientY - from[1]) * k];
+        base.style.transform = `translate(${from[0] - rest[0]}px,${from[1] - rest[1]}px)`;
+      }
       const [x, y] = stickVector(e.clientX - from[0], e.clientY - from[1], RADIUS);
       this.#walker.stick = [x, -y];
       knob.style.transform = `translate(${x * RADIUS * 0.7}px,${y * RADIUS * 0.7}px)`;
     });
-    zone.addEventListener('lostpointercapture', (e) => e.pointerId === id && drop());
+    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) zone.addEventListener(end, (e) => e.pointerId === id && drop());
     this.#walker.onrelease = drop;
   }
 

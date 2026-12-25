@@ -11,10 +11,12 @@
 | Foreign Office, resto del edificio | Frentes a Downing Street, al parque y a King Charles Street, pabellón, torre, cuatro patios y cubiertas; vanos simplificados. **Aprobado por ti el 25-12-2026** |
 | Támesis y puente de Westminster | Río desde el Embankment hasta Lambeth, con muros de ribera, farolas de delfines y el puente de siete arcos en dos niveles. **Aprobado por ti el 25-12-2026** |
 | Suelo de la zona ampliada | 890 × 811 m de St James's Park a Lambeth: calzadas, aceras, césped, caminos, lago, Horse Guards Parade, verjas, farolas y 465 árboles con posición real. **Aprobado por ti el 25-12-2026** |
-| Recorrido de Parliament Square a Lambeth | Bordillos reales de Bridge Street y de la boca del puente, carril bici separado, isletas, carriles, líneas rojas, pasos, sumideros y registros. Corregido el muro del río que cruzaba la calzada. **Pendiente de tu aprobación** |
-| Downing Street | Números 10, 11 y 12 por todos sus lados y verja de Whitehall, en dos niveles. **Pendiente de tu aprobación** |
-| London Eye | Rueda con 32 cápsulas que gira a una vuelta cada 30 minutos, patas, tirantes, plataforma y pantalán; iluminado de noche. **Pendiente de tu aprobación** |
-| Orilla de Lambeth | County Hall y el hospital St Thomas' llevan la fachada corriente de forma **provisional**; la pasarela del lago **no está** |
+| Recorrido de Parliament Square a Lambeth | Bordillos reales de Bridge Street y de la boca del puente, carril bici separado, isletas, carriles, líneas rojas, pasos, sumideros y registros. Corregido el muro del río que cruzaba la calzada. **Aprobado por ti el 25-12-2026** |
+| Downing Street | Números 10, 11 y 12 por todos sus lados y verja de Whitehall, en dos niveles. **Aprobado por ti el 25-12-2026** |
+| London Eye | Rueda con 32 cápsulas que gira a una vuelta cada 30 minutos, patas, tirantes, plataforma y pantalán; iluminado de noche. **Aprobado por ti el 25-12-2026** |
+| Old War Office | Edificio completo en dos niveles: columnatas, pabellones, cuatro torres con cúpula, pórtico y patios. **Pendiente de tu aprobación.** La mitad norte queda fuera del suelo modelado y se ve sobre un plano liso. Qué es estimado: [referencias.md](referencias.md) |
+| County Hall | Edificio completo en dos niveles: media luna de columnas con su terraza, tejado, chimeneas, aguja y patios. **Pendiente de tu aprobación.** Planta y alturas medidas; **la fachada es estimada, porque no se ha podido contrastar con fotos** |
+| Orilla de Lambeth | El hospital St Thomas' lleva la fachada corriente de forma **provisional**; la pasarela del lago **no está** |
 | Elizabeth Tower | Modelada, con las agujas en hora de Londres; tejado en gris claro, como quedó tras la restauración; falta contrastar el ornamento con fotos |
 | Calzada, bordillos, aceras, marcas, farolas, semáforos, vallas, bolardos y árboles | Modelados |
 | Foreign Office, con el arco de King Charles Street | Modelado en dos niveles, **aprobado el 25-12-2026** |
@@ -23,15 +25,14 @@
 | Ministerio de Defensa | Edificio completo en dos niveles, **aprobado por ti el 25-12-2026**. Flanco sur y frente del río, estimados |
 | Cenotafio y estatua del conde Haig | Modelados, **aprobados por ti el 25-12-2026** |
 | Mujeres de la II Guerra Mundial, Slim, Alanbrooke y Montgomery | En su sitio y con su nombre, **con figuras neutras por decisión tuya del 25-12-2026** |
-| Casas corrientes | Un solo modelo en cuatro acabados (ladrillo rojo, ladrillo de Londres, estuco y piedra), por decisión tuya del 25-12-2026. Con portales, balcones, frontones, cornisas, mansardas, buhardillas, chimeneas y ventanas encendidas de noche. Pendiente de tu aprobación. Planta y altura medidas; aspecto, inventado |
+| Casas corrientes | Un solo modelo en cuatro acabados (ladrillo rojo, ladrillo de Londres, estuco y piedra), por decisión tuya del 25-12-2026. Con portales, balcones, frontones, cornisas, mansardas, buhardillas, chimeneas y ventanas encendidas de noche. Aprobadas por ti el 25-12-2026. Planta y altura medidas; aspecto, inventado |
 | Banqueting House | Modelada en dos niveles, **aprobado por ti el 25-12-2026**. Costado norte y frente este, estimados |
 | Horse Guards | Modelado en dos niveles, con patio, torrecilla del reloj y garitas, **aprobado por ti el 25-12-2026**. El frente a Horse Guards Parade va simplificado |
 | Whitehall entre Haig y Horse Guards | Calle prolongada 70 m, solo para dar frente a esos dos edificios. Bordillos e isletas de Whitehall reales; marcas, farolas y bolardos nuevos, estimados. Falta el paso de peatones con semáforo que hay junto a Horse Guards Avenue |
 | Palacio de Westminster y Westminster Hall | Exterior completo en dos niveles, con Victoria Tower, Central Tower, St Stephen's y los patios, **aprobado por ti el 25-12-2026**. Los frentes al río y al sur, que no se ven desde la calle, van simplificados. Qué es estimado: [referencias.md](referencias.md) |
 | Abadía de Westminster, sala capitular y Weston Tower | Exterior completo en dos niveles, **aprobado por ti el 25-12-2026**. El lado sur va simplificado y el claustro sigue como volumen corriente. Qué es estimado: [referencias.md](referencias.md) |
 | St Margaret's | Exterior completo en dos niveles, **aprobado por ti el 25-12-2026**. Planta y alturas medidas; **el detalle es estimado, porque no se ha podido contrastar con fotos** |
-| Old War Office | **Volumen liso sin modelar**: es un monumento y no debe llevar la fachada corriente |
-| Versión para móvil | Calidad media, pantalla completa en horizontal y controles táctiles. Probada por ti en un iPhone 18 Pro Max el 25-12-2026: gráficos bien, algún pantallazo negro (corregido, falta que lo confirmes) y margen para ir más fluida. Detalle en [movil.md](movil.md) |
+| Versión para móvil | Calidad media, pantalla completa en horizontal y controles táctiles. Probada por ti en un iPhone 18 Pro Max el 25-12-2026: gráficos bien, algún pantallazo negro y margen para ir más fluida. Después avisaste de fallos en la pantalla y en la palanca: **corregidos en la prueba emulada, falta que lo confirmes en tu teléfono**. Detalle en [movil.md](movil.md) |
 | Autobús New Routemaster | Exterior propio en dos niveles de detalle, **aprobado por ti el 25-12-2026**. Circula guiado, para en su parada y abre puertas. Interior provisional. Detalle en [autobus.md](autobus.md) |
 
 ## Qué es real y qué no
@@ -56,7 +57,7 @@ En la zona ampliada son reales plantas, orillas, césped, caminos, verjas, ejes 
 
 ## Probado sin GPU
 
-Las 61 vistas se dibujan en WebGL sin errores, con un máximo de 3,52 millones de triángulos y 348 llamadas en calidad alta (antes, 3,40 y 324). **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (53, 57 y 60), en nublado (59) y en WebGPU (57), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
+Las 67 vistas se dibujan en WebGL sin errores, con un máximo de 3,83 millones de triángulos y 349 llamadas en calidad alta (antes, 3,52 y 348). **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (61 y 64), en nublado (65) y en WebGPU (61), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
 
 ## Antes de publicar
 

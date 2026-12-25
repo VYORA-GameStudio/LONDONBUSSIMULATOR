@@ -32,6 +32,15 @@ test('si bajar la resolución no ayuda, la devuelve y deja de probar', () => {
   assert.equal(changes, 2);
 });
 
+test('un tirón suelto no cambia la resolución, y las rachas no la hacen oscilar sin fin', () => {
+  const calm = new ResolutionGovernor();
+  for (let i = 0; i < 60; i++) assert.equal(calm.measure(i % 5 ? 60 : 30), false);
+  const g = new ResolutionGovernor();
+  let changes = 0;
+  for (let i = 0; i < 600; i++) if (g.measure(i % 20 < 10 ? 35 : 60)) changes++; // vistas pesadas y ligeras que no dependen de la resolución
+  assert.ok(changes <= 14, `${changes} cambios`);
+});
+
 test('nunca sale de sus límites', () => {
   const g = new ResolutionGovernor();
   for (let f = 5; f < 50; f += 5) g.measure(f);

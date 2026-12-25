@@ -2,6 +2,21 @@ import { MathUtils, type PerspectiveCamera, Vector3 } from 'three';
 import type { Terrain } from '#core';
 
 const EYE = 1.65;
+/** Hasta dónde se puede volar: fuera de la zona no hay nada que ver y costaría volver. */
+const CEILING = 420;
+
+/** Punto libre más cercano, en anillos de metro y medio. Si no hay ninguno, el mismo punto. */
+export function nearestFree(x: number, z: number, blocked: (x: number, z: number) => boolean, reach = 240): [number, number] {
+  if (!blocked(x, z)) return [x, z];
+  for (let r = 1.5; r < reach; r += 1.5) {
+    const n = Math.max(8, Math.ceil(r * 2));
+    for (let i = 0; i < n; i++) {
+      const [u, v] = [x + r * Math.cos((2 * Math.PI * i) / n), z + r * Math.sin((2 * Math.PI * i) / n)];
+      if (!blocked(u, v)) return [u, v];
+    }
+  }
+  return [x, z];
+}
 
 /** Cámara a pie (o en vuelo). Ratón, teclado y dedos: uno mira, dos acercan. */
 export class Walker {
@@ -14,22 +29,28 @@ export class Walker {
   /** Sube (1) o baja (−1) en vuelo. */
   rise = 0;
   onrelease: () => void = () => undefined;
+  /** Si existe, se queda con lo que gira el dedo o el ratón: sirve para rodear al autobús. */
+  steer: ((yaw: number, pitch: number) => void) | null = null;
   readonly #fingers = new Map<number, [number, number]>();
   readonly #keys = new Set<string>();
   readonly #camera: PerspectiveCamera;
   readonly #terrain: Terrain;
   readonly #step = new Vector3();
+  /** Velocidad suavizada: derecha y adelante, en metros por segundo. */
+  readonly #pace = new Vector3();
+  readonly #bounds: readonly [number, number, number, number];
   /** Devuelve `true` si el punto está dentro de un edificio. */
   readonly #blocked: (x: number, z: number) => boolean;
 
-  constructor(camera: PerspectiveCamera, canvas: HTMLCanvasElement, terrain: Terrain, blocked: (x: number, z: number) => boolean) {
+  constructor(camera: PerspectiveCamera, canvas: HTMLCanvasElement, terrain: Terrain, blocked: (x: number, z: number) => boolean, bounds: readonly [number, number, number, number]) {
+    this.#bounds = bounds;
     this.#camera = camera;
     this.#terrain = terrain;
     this.#blocked = blocked;
     camera.rotation.order = 'YXZ';
     canvas.addEventListener('pointerdown', (e) => {
-      canvas.setPointerCapture(e.pointerId);
       this.#fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      capture(canvas, e.pointerId);
     });
     canvas.addEventListener('pointermove', (e) => {
       const last = this.#fingers.get(e.pointerId);
@@ -38,11 +59,13 @@ export class Walker {
       const spread = this.#spread();
       [last[0], last[1]] = [e.clientX, e.clientY];
       if (this.#fingers.size > 1) return this.zoom((spread - this.#spread()) * 6);
-      const k = (camera.fov / 60) * (e.pointerType === 'touch' ? 0.0052 : 0.0032); // en el móvil el recorrido del dedo es corto
+      // con el dedo se mira hacia donde se arrastra, como en los juegos de móvil; con el ratón se agarra la escena
+      const k = (camera.fov / 60) * (e.pointerType === 'touch' ? -0.0052 : 0.0032);
+      if (this.steer) return this.steer(dx * k, dy * k);
       this.yaw += dx * k;
       this.pitch = MathUtils.clamp(this.pitch + dy * k, -1.5, 1.5);
     });
-    canvas.addEventListener('lostpointercapture', (e) => this.#fingers.delete(e.pointerId));
+    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) canvas.addEventListener(end, (e) => this.#fingers.delete(e.pointerId));
     canvas.addEventListener('wheel', (e) => this.zoom(e.deltaY), { passive: true });
     addEventListener('keydown', (e) => !(e.target instanceof HTMLSelectElement) && this.#keys.add(e.code));
     addEventListener('keyup', (e) => this.#keys.delete(e.code));
@@ -79,25 +102,48 @@ export class Walker {
     this.#camera.fov = fov;
     this.#camera.updateProjectionMatrix();
     [this.yaw, this.pitch] = [yaw, pitch];
+    this.#pace.set(0, 0, 0);
+  }
+
+  /** Deja de volar en el punto pisable más cercano: dentro de un edificio o en el río no se podría dar un paso. */
+  land(): void {
+    this.flying = false;
+    const p = this.#camera.position;
+    const [x0, z0, x1, z1] = this.#bounds;
+    [p.x, p.z] = nearestFree(MathUtils.clamp(p.x, x0 + 2, x1 - 2), MathUtils.clamp(p.z, z0 + 2, z1 - 2), this.#blocked);
   }
 
   update(dt: number): void {
     const on = (...codes: string[]): number => (codes.some((c) => this.#keys.has(c)) ? 1 : 0);
-    const speed = (this.running || on('ShiftLeft', 'ShiftRight') ? 5 : 1.7) * (this.flying ? 4 : 1) * dt;
+    const speed = (this.running || on('ShiftLeft', 'ShiftRight') ? 5 : 1.7) * (this.flying ? 4 : 1);
     this.#camera.rotation.set(this.pitch, this.yaw, 0);
     const forward = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') + this.stick[1];
     const side = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + this.stick[0];
     const p = this.#camera.position;
-    if (forward || side) {
-      this.#step.set(side, 0, -forward).clampLength(0, 1).multiplyScalar(speed);
-      this.#step.applyAxisAngle(this.#camera.up, this.yaw);
+    this.#pace.lerp(this.#step.set(side, 0, -forward).clampLength(0, 1).multiplyScalar(speed), 1 - Math.exp(-dt * 16));
+    if (!forward && !side && this.#pace.lengthSq() < 0.003) this.#pace.set(0, 0, 0);
+    if (this.#pace.lengthSq() > 0) {
+      this.#step.copy(this.#pace).multiplyScalar(dt).applyAxisAngle(this.#camera.up, this.yaw);
       const [x, z] = [p.x + this.#step.x, p.z + this.#step.z];
       if (this.flying || !this.#blocked(x, z)) p.set(x, p.y, z);
       else if (!this.#blocked(x, p.z)) p.x = x;
       else if (!this.#blocked(p.x, z)) p.z = z;
     }
     const ground = this.#terrain.height(p.x, p.z) + (this.flying ? 0.4 : EYE);
-    if (this.flying) p.y = Math.max(ground, p.y + (on('KeyE') - on('KeyQ') + this.rise) * speed);
-    else p.y += (ground - p.y) * Math.min(1, dt * 14);
+    if (this.flying) p.y = Math.max(ground, p.y + (on('KeyE') - on('KeyQ') + this.rise) * speed * dt);
+    if (this.flying) {
+      const [x0, z0, x1, z1] = this.#bounds;
+      p.set(MathUtils.clamp(p.x, x0 - 60, x1 + 60), Math.min(p.y, CEILING), MathUtils.clamp(p.z, z0 - 60, z1 + 60));
+    }
+    if (!this.flying) p.y += (ground - p.y) * Math.min(1, dt * 14);
+  }
+}
+
+/** Captura el dedo sin fallar: si ya se levantó, el navegador lanza un error y el gesto se quedaría a medias. */
+export function capture(element: Element, pointer: number): void {
+  try {
+    element.setPointerCapture(pointer);
+  } catch {
+    // el dedo ya no está
   }
 }

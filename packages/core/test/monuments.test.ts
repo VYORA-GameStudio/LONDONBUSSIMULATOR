@@ -26,7 +26,9 @@ test('ningún carril atraviesa una isleta', () => {
   }
 });
 
-test('los monumentos pendientes están señalados y no son edificios corrientes', () => {
-  const names = new Set(sector.buildings.flatMap((b) => b.pending ?? []));
-  for (const name of ['Old War Office']) assert.ok(names.has(name), name);
+test('los monumentos con modelo propio no se dibujan además como edificio corriente', () => {
+  const own = new Set(sector.landmarks.map((l) => l.id));
+  for (const id of ['old-war-office', 'county-hall']) assert.ok(own.has(id), id);
+  assert.ok(sector.buildings.every((b) => !/^(38a99856|adbe5ea0)/.test(b.id)));
+  assert.equal(sector.buildings.filter((b) => b.pending).length, 0);
 });
