@@ -85,7 +85,7 @@ def carriageway(config, layer, area, solid, wet):
     strips, marks, ends = [], [], {}
     for row, shape in layer("segment", area):
         kind = row["class"]
-        named = (row["names"] or {}).get("primary") in ("Bridge Street", "Westminster Bridge", "Downing Street", "King Charles Street")  # su eje sale de SPINE, o están cerradas al tráfico
+        named = (row["names"] or {}).get("primary") in ("Bridge Street", "Westminster Bridge", "Downing Street", "King Charles Street", "The Mall")  # su eje sale de SPINE, están cerradas al tráfico o no se conocen sus marcas
         if row["subtype"] != "road" or kind not in WIDTH or shape.geom_type != "LineString":
             continue
         flags = {v for f in row.get("road_flags") or [] for v in f["values"]}

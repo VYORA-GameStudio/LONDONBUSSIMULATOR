@@ -8,6 +8,7 @@ const KINDS = {
   farola: { near: 0.4, limit: 420, radius: 5, up: 4 },
   delfin: { near: 0.4, limit: 420, radius: 3, up: 3 },
   verja: { near: 0.3, limit: 170, radius: 2, up: 0.7 },
+  banco: { near: 0.3, limit: 200, radius: 1.2, up: 0.5 },
   murete: { near: 0.3, limit: 260, radius: 2, up: 0.5 },
 } as const;
 type Kind = keyof typeof KINDS;
@@ -95,7 +96,7 @@ function place(sector: SectorData, terrain: Terrain): Item[] {
   let seed = 3;
   const random = (): number => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const lamps: Point2[] = [];
-  for (const { kind, at: [x, z] } of sector.props) {
+  for (const { kind, at: [x, z], turn = 0 } of sector.props) {
     if (kind === 'arbol') {
       const size = 0.72 + 0.4 * random();
       add('arbol', `arbol${Math.floor(random() * 3)}`, x, terrain.height(x, z), z, random() * 2 * Math.PI, new Vector3(size, size * (0.9 + 0.2 * random()), size));
@@ -104,6 +105,7 @@ function place(sector: SectorData, terrain: Terrain): Item[] {
       lamps.push([x, z]);
       add('farola', 'farola', x, terrain.height(x, z), z, Math.PI / 2);
     }
+    if (kind === 'banco') add('banco', 'banco', x, terrain.height(x, z), z, (turn * Math.PI) / 180);
     if (kind === 'delfin') add('delfin', 'delfin', x, bank(terrain, x, z), z, 0);
   }
   for (const { kind, line } of sector.barriers) {

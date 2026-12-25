@@ -32,7 +32,10 @@ export interface Lane {
 export interface SectorData {
   readonly format: typeof SECTOR_FORMAT;
   readonly id: string;
+  /** Rectángulo por el que se puede ir. */
   readonly bounds: readonly [number, number, number, number];
+  /** Contorno del suelo modelado: puede quedarse dentro de `bounds` o seguir, solo como fondo, más allá. */
+  readonly outline: readonly Point2[];
   readonly ground: { readonly x: number; readonly z: number; readonly cell: number; readonly columns: number; readonly rows: number; readonly heights: readonly number[] };
   /** Aceras y todo lo que no es calzada ni agua. */
   readonly blocks: readonly (Area & { readonly id: string; readonly origin: Origin })[];
@@ -42,16 +45,18 @@ export interface SectorData {
   readonly crossings: readonly { readonly z: number; readonly x: readonly [number, number]; readonly signals: boolean; /** Z de la línea de detención de cada sentido, si no está junto al paso. */ readonly stops?: { readonly N: number; readonly S: number }; readonly origin: Origin }[];
   readonly signals: readonly { readonly at: Point2; readonly faces: 'N' | 'S' | 'E' | 'W'; readonly crossing: number; /** Movimiento que regula; sin él, el de la avenida. */ readonly phase?: Phase; readonly origin: Origin }[];
   readonly barriers: readonly { readonly kind: string; readonly line: readonly Point2[]; readonly origin: Origin }[];
-  readonly props: readonly { readonly kind: string; readonly at: Point2; readonly origin: Origin }[];
+  readonly props: readonly { readonly kind: string; readonly at: Point2; /** Grados, como en `monuments`. */ readonly turn?: number; readonly origin: Origin }[];
   readonly greens: readonly (Area & { readonly origin: Origin })[];
   /** Marcas viales y registros, como líneas en planta. */
   readonly marks: readonly { readonly kind: string; readonly line: readonly Point2[] }[];
+  /** Calzada de asfalto rojo. */
+  readonly red: readonly Area[];
   readonly gravel: readonly Area[];
   readonly water: readonly (Area & { readonly kind: 'river' | 'lake'; /** Altura de la lámina. */ readonly level: number; readonly origin: Origin })[];
   /** Eje del tablero sobre el río, de orilla a orilla. */
   readonly bridge: readonly [Point2, Point2];
-  /** Pasos peatonales sobre el lago: superficie pisable a una altura fija. */
-  readonly decks?: readonly (Area & { readonly level: number; readonly origin: Origin })[];
+  /** Pasos peatonales sobre el lago: alturas repartidas por igual a lo largo del eje. */
+  readonly decks: readonly (Area & { readonly axis: readonly [Point2, Point2]; readonly levels: readonly number[]; readonly origin: Origin })[];
   /** `turn`: grados sobre la vertical, con el frente mirando al sur en 0. */
   readonly monuments: readonly { readonly id: string; readonly at: Point2; readonly turn: number; readonly origin: Origin }[];
   readonly buildings: readonly { readonly id: string; readonly outline: readonly Point2[]; readonly height: number; readonly origin: Origin; /** Monumento sin modelar todavía. */ readonly pending?: string }[];
@@ -67,7 +72,7 @@ export function parseSector(value: unknown): SectorData {
   const data = value as Partial<SectorData> | null;
   if (typeof data !== 'object' || data === null) throw new Error('sector: no es un objeto');
   if (data.format !== SECTOR_FORMAT) throw new Error(`sector: formato ${String(data.format)}, se esperaba ${SECTOR_FORMAT}`);
-  for (const key of ['blocks', 'lanes', 'crossings', 'signals', 'marks', 'greens', 'water', 'monuments', 'buildings', 'solids', 'landmarks', 'sources'] as const) {
+  for (const key of ['outline', 'decks', 'red', 'blocks', 'lanes', 'crossings', 'signals', 'marks', 'greens', 'water', 'monuments', 'buildings', 'solids', 'landmarks', 'sources'] as const) {
     if (!Array.isArray(data[key]) || data[key].length === 0) throw new Error(`sector ${data.id}: falta «${key}»`);
   }
   const g = data.ground;
@@ -107,7 +112,7 @@ export class Terrain {
   readonly #sector: SectorData;
   readonly #pavements: readonly Boxed[];
   readonly #water: readonly Boxed[];
-  readonly #decks: readonly (Boxed & { readonly level: number })[];
+  readonly #decks: readonly (Boxed & { readonly deck: SectorData['decks'][number] })[];
   /** Bordillos que pasan a menos de `REACH` de cada casilla. */
   readonly #edges = new Map<string, (readonly [Point2, Point2])[]>();
 
@@ -115,7 +120,7 @@ export class Terrain {
     this.#sector = sector;
     this.#pavements = [...sector.blocks, ...sector.islands].map(boxed);
     this.#water = sector.water.map(boxed);
-    this.#decks = (sector.decks ?? []).map((d) => ({ ...boxed(d), level: d.level }));
+    this.#decks = sector.decks.map((deck) => ({ ...boxed(deck), deck }));
     for (const { area } of this.#pavements) {
       for (const ring of [area.outline, ...(area.holes ?? [])]) {
         ring.forEach((a, i) => {
@@ -160,7 +165,13 @@ export class Terrain {
 
   /** Altura del paso peatonal que cubre el punto, si lo hay. */
   #deck(x: number, z: number): number | undefined {
-    return this.#decks.find((d) => within(d, x, z))?.level;
+    const found = this.#decks.find((d) => within(d, x, z))?.deck;
+    if (!found) return undefined;
+    const { axis: [[ax, az], [bx, bz]], levels } = found;
+    const [dx, dz] = [bx - ax, bz - az];
+    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))) * (levels.length - 1);
+    const i = Math.min(Math.floor(t), Math.max(0, levels.length - 2));
+    return levels[i]! + (t - i) * ((levels[i + 1] ?? levels[i]!) - levels[i]!);
   }
 
   height(x: number, z: number): number {

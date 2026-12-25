@@ -130,3 +130,19 @@ test('el terraplén y la galería de Duck Island se cruzan a pie, sin escalones'
     assert.ok(route === routes[0] ? wet === 0 : wet > 5, 'el terraplén es tierra y la galería va sobre el canal');
   }
 });
+
+test('el Blue Bridge se cruza a pie sobre el agua, sin escalones y sin salirse de la zona', () => {
+  const deck = sector.decks.find((d) => d.levels.length > 1)!;
+  const [[ax, az], [bx, bz]] = deck.axis;
+  let last: number | undefined;
+  let wet = 0;
+  for (let t = -0.08; t <= 1.08; t += 0.004) {
+    const [x, z] = [ax + (bx - ax) * t, az + (bz - az) * t];
+    assert.ok(!terrain.onWater(x, z) && contains(sector.outline, x, z) && x > sector.bounds[0], `cortado en (${x.toFixed(1)}, ${z.toFixed(1)})`);
+    const h = terrain.height(x, z);
+    if (last !== undefined) assert.ok(Math.abs(h - last) < 0.1, `escalón de ${(h - last).toFixed(2)} en t=${t.toFixed(3)}`);
+    last = h;
+    if (sector.water.some((w) => contains(w.outline, x, z))) wet++;
+  }
+  assert.ok(wet > 180, 'la mayor parte del recorrido va sobre el lago');
+});

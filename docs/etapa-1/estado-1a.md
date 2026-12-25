@@ -34,8 +34,9 @@
 | Banqueting House | Modelada en dos niveles, **aprobado por ti el 25-12-2026**. Costado norte y frente este, estimados |
 | Horse Guards | Modelado en dos niveles, con patio, torrecilla del reloj y garitas, **aprobado por ti el 25-12-2026** |
 | Horse Guards, frente a la explanada | Pabellones con frontón, ventanas venecianas, cuerpos bajos, torres traseras y balaustrada, sobre la ficha oficial y dos fotos; el pasadizo se cruza a pie. **Aprobado por ti el 25-12-2026** |
-| Extremo del lago | Duck Island Cottage con su galería de troncos sobre el canal y el terraplén a la isla; los dos se cruzan a pie. **Pendiente de tu aprobación** |
-| Blue Bridge | Sin modelar: está unos 300 m al oeste del límite de la zona y exige ampliar el mapa |
+| Extremo del lago | Duck Island Cottage con su galería de troncos sobre el canal y el terraplén a la isla; los dos se cruzan a pie. **Aprobado por ti el 25-12-2026** |
+| St James's Park | Zona ampliada al oeste, autorizada por ti el 25-12-2026: el parque con el lago, caminos, césped, verjas, 66 bancos y unos 500 árboles más, The Mall con su asfalto rojo y Birdcage Walk. Se anda hasta 60 m más allá del Blue Bridge; el resto del parque es fondo. El palacio de Buckingham es un volumen liso, fuera de la zona. **Pendiente de tu aprobación** |
+| Blue Bridge | Tres vanos de hormigón claro con barandilla azul, rasante del LiDAR; se cruza a pie. **Pendiente de tu aprobación** |
 | Whitehall entre Haig y Horse Guards | Calle prolongada 70 m, solo para dar frente a esos dos edificios. Bordillos e isletas de Whitehall reales; marcas, farolas y bolardos nuevos, estimados. El cruce con Horse Guards Avenue va en su propia fila |
 | Cruce de Horse Guards Avenue | Tres pasos con semáforo y refugios, tres líneas de detención, vados y tótem del plano, con posición real; 18 báculos de vehículos y peatones y sus fases, estimados. Los autobuses también frenan aquí. **Aprobado por ti el 25-12-2026** |
 | Palacio de Westminster y Westminster Hall | Exterior completo en dos niveles, con Victoria Tower, Central Tower, St Stephen's y los patios, **aprobado por ti el 25-12-2026**. Los frentes al río y al sur, que no se ven desde la calle, van simplificados. Qué es estimado: [referencias.md](referencias.md) |

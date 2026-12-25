@@ -24,6 +24,7 @@ class Sector:
         ring = lambda pts: fine(flip(pts))  # noqa: E731
         self.blocks = [(ring(b["outline"]), [ring(h) for h in b.get("holes", [])]) for b in self.data["blocks"]]
         self.gravel = [(ring(b["outline"]), [ring(h) for h in b.get("holes", [])]) for b in self.data["gravel"]]
+        self.red = [(flip(b["outline"]), [flip(h) for h in b.get("holes", [])]) for b in self.data["red"]]
         self.water = [(flip(b["outline"]), [flip(h) for h in b.get("holes", [])]) for b in self.data["water"]]
         (ax, ay), (bx, by) = flip(self.data["bridge"])
         self.deck = [(ax - 9, ay + 13), (ax - 9, ay - 13), (bx + 9, by - 13), (bx + 9, by + 13)]
@@ -166,8 +167,8 @@ def inside(poly, p):
 
 def surfaces(sector, m):
     """Malla única triangulada con los bordillos como aristas; cada triángulo va a calzada, bordillo o acera."""
-    x0, z0, x1, z1 = sector.data["bounds"]
-    y0, y1 = NORTH - z1, NORTH - z0
+    border = [(x, NORTH - z) for x, z in sector.data["outline"]]
+    (x0, x1), (y0, y1) = ((min(v), max(v)) for v in zip(*border))
     coords, edges = [], []
 
     def ring(points, closed):
@@ -189,8 +190,12 @@ def surfaces(sector, m):
     for outline, holes in sector.gravel:
         for r in (outline, *holes):
             ring(r, True)
-    ring([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], True)
+    ring(border, True)
+    for outline, holes in sector.red:
+        for r in (outline, *holes):
+            ring(r, True)
     grid = np.array([(x, y) for x in np.arange(x0 + 1, x1, 2.5) for y in np.arange(y0 + 1, y1, 2.5) if 125 < x < 185 and y > 660 or (x // 2.5 + y // 2.5) % 4 < 1 and (x // 2.5) % 2 < 1])
+    grid = grid[inside(border, grid)]
     grid = grid[sector.edge(grid) > .7]
     coords.extend(map(tuple, grid))
     verts, _, faces, *_ = delaunay_2d_cdt([Vector(c) for c in coords], edges, [], 0, 1e-4)
@@ -203,7 +208,8 @@ def surfaces(sector, m):
             mask |= within(shape, c)
     core &= block
     gravel &= core
-    keep = block | ~wet | inside(sector.deck, c)
+    keep = (block | ~wet | inside(sector.deck, c)) & inside(border, c)
+    block &= keep
     d = sector.edge(v)
     road, pave = sector.road(v), sector.pavement(v)
     turn = np.cross(np.c_[v[f[:, 1]] - v[f[:, 0]], np.zeros(len(f))], np.c_[v[f[:, 2]] - v[f[:, 0]], np.zeros(len(f))])[:, 2]

@@ -195,6 +195,21 @@ class Mesh:
             self.mats.append(self._mat(other.names[m]))
             self.smooth.append(s)
 
+    def part(self, keep):
+        """Las caras cuyo centro cumple `keep(x, y)`; las dos mitades de un corte comparten posiciones, así que no se abren."""
+        out, index = Mesh(), {}
+        out.names = list(self.names)
+        for f, m, s in zip(self.faces, self.mats, self.smooth):
+            if keep(sum(self.verts[i][0] for i in f) / len(f), sum(self.verts[i][1] for i in f) / len(f)):
+                for i in f:
+                    if i not in index:
+                        index[i] = len(out.verts)
+                        out.verts.append(self.verts[i])
+                out.faces.append(tuple(index[i] for i in f))
+                out.mats.append(m)
+                out.smooth.append(s)
+        return out
+
     def data(self, name, materials):
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(self.verts, [], self.faces)

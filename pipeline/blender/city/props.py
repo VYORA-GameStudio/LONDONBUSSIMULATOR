@@ -65,6 +65,22 @@ def park_fence(length):
     return m
 
 
+def bench():
+    """Banco de parque de listones con costados de fundición, 1,8 m (modelo estimado); de frente a -Y."""
+    m, far = Mesh(), p.Detail.far
+    slats = [(-.24 + .098 * i, .43 - .008 * i, .042, .014) for i in range(5)] + [(.2 + .022 * i, .52 + .1 * i, .014, .038) for i in range(4)]
+    for y, z, dy, dz in slats[::2] if far else slats:
+        m.box(-.9, .9, y - dy, y + dy, z - dz, z + dz, "madera")
+    for x in (-.78, .78) if far else (-.78, 0, .78):
+        m.box(x - .025, x + .025, -.27, -.21, 0, .42, BLACK, "td")
+        m.box(x - .025, x + .025, .17, .23, 0, .9, BLACK, "d")
+        m.box(x - .025, x + .025, -.27, .2, .36, .41, BLACK)
+    for x in (-.78, .78):  # reposabrazos
+        m.box(x - .03, x + .03, -.27, .22, .62, .65, BLACK)
+        m.box(x - .02, x + .02, -.26, -.22, .41, .62, BLACK, "td")
+    return m
+
+
 def low_wall(length):
     """Muro bajo de piedra con albardilla (altura estimada)."""
     m = Mesh()

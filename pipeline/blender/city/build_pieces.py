@@ -65,6 +65,7 @@ def main():
         show(f"farola_{end}", plain(props.lamp(), f"farola_{end}"))
         show(f"delfin_{end}", plain(props.dolphin_lamp(), f"delfin_{end}"))
         show(f"verja_{end}", plain(props.park_fence(2.0), f"verja_{end}"))
+        show(f"banco_{end}", plain(props.bench(), f"banco_{end}"))
         show(f"murete_{end}", plain(props.low_wall(2.0), f"murete_{end}"))
     os.makedirs(out, exist_ok=True)
     bpy.context.preferences.filepaths.save_version = 0

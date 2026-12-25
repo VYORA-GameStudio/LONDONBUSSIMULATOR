@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { type Point2, type SectorData, Terrain, contains } from '#core';
 import streetUrl from '../../../assets-src/street/street.glb?url';
+import parkUrl from '../../../assets-src/street/park.glb?url';
 import piecesUrl from '../../../assets-src/street/piezas.glb?url';
 import monumentsUrl from '../../../assets-src/landmarks/monuments.glb?url';
 import eyeUrl from '../../../assets-src/landmarks/london_eye.glb?url';
@@ -50,10 +51,14 @@ export class World {
   readonly #houses: readonly MeshStandardMaterial[];
   #night = false;
 
-  private constructor(scene: Scene, sector: SectorData, street: Group, pieces: Group, tower: Group, eye: Group, monuments: Group, blocks: readonly Block[], houses: MeshStandardMaterial[]) {
+  private constructor(scene: Scene, sector: SectorData, street: Group, park: Group, pieces: Group, tower: Group, eye: Group, monuments: Group, blocks: readonly Block[], houses: MeshStandardMaterial[]) {
     this.#sector = sector;
     this.terrain = new Terrain(sector);
-    scene.add(street, monuments);
+    // el parque toma las imágenes del suelo de la calle
+    const paving = new Map<string, Mesh['material']>();
+    street.traverse((o) => o instanceof Mesh && paving.set(materialName(o), o.material));
+    park.traverse((o) => o instanceof Mesh && (o.material = paving.get(materialName(o)) ?? o.material));
+    scene.add(street, park, monuments);
     this.#shareTextures(blocks, monuments, pieces);
     monuments.updateMatrixWorld(true);
     for (const { mark, near, far } of blocks) {
@@ -65,7 +70,7 @@ export class World {
     }
     this.#monuments = sector.monuments.flatMap(({ id }) => [monuments, ...blocks.map((b) => b.near)].flatMap((g) => g.getObjectByName(id) ?? [])).map((o) => new Box3().setFromObject(o));
     scene.add(this.#clockTower(tower), this.#londonEye(eye));
-    for (const root of [street, tower, eye, this.#wheel, monuments, ...blocks.flatMap(({ near, far }) => [near, far])]) this.#prepare(root);
+    for (const root of [street, park, tower, eye, this.#wheel, monuments, ...blocks.flatMap(({ near, far }) => [near, far])]) this.#prepare(root);
     this.#batches = new Batches(blocks.flatMap(({ near, far }) => [...near.children, ...far.children]));
     for (const { far } of this.#swaps) if (far) this.#batches.show(far, false);
     scene.add(this.#batches.root);
@@ -92,11 +97,11 @@ export class World {
   static async create(scene: Scene, sector: SectorData): Promise<World> {
     const marks = sector.landmarks.filter((m) => m.asset.startsWith('buildings/'));
     const level = (asset: string, n: number): Promise<Group> => load(BLOCKS[`../../../assets-src/${asset}/lod${n}.glb`]!);
-    const [street, pieces, tower, eye, monuments, houses, ...blocks] = await Promise.all([
-      load(streetUrl), load(piecesUrl), load(towerUrl), load(eyeUrl), load(monumentsUrl), loadHouses(),
+    const [street, park, pieces, tower, eye, monuments, houses, ...blocks] = await Promise.all([
+      load(streetUrl), load(parkUrl), load(piecesUrl), load(towerUrl), load(eyeUrl), load(monumentsUrl), loadHouses(),
       ...marks.map(async (mark) => ({ mark, near: await level(mark.asset, 0), far: await level(mark.asset, 1) })),
     ] as const);
-    return new World(scene, sector, street as Group, pieces as Group, tower as Group, eye as Group, monuments as Group, blocks as Block[], houses as MeshStandardMaterial[]);
+    return new World(scene, sector, street as Group, park as Group, pieces as Group, tower as Group, eye as Group, monuments as Group, blocks as Block[], houses as MeshStandardMaterial[]);
   }
 
   /** Elizabeth Tower en su sitio, con las agujas en hora de Londres. */
@@ -251,7 +256,7 @@ export class World {
   blocked = (x: number, z: number): boolean => {
     const inside = (outline: readonly Point2[]): boolean => near(outline, x, z) && contains(outline, x, z);
     const [x0, z0, x1, z1] = this.#sector.bounds;
-    if (x < x0 + 1 || z < z0 + 1 || x > x1 - 1 || z > z1 - 1 || this.terrain.onWater(x, z)) return true;
+    if (x < x0 + 1 || z < z0 + 1 || x > x1 - 1 || z > z1 - 1 || !contains(this.#sector.outline, x, z) || this.terrain.onWater(x, z)) return true;
     if (this.#sector.solids.some(inside) || this.#monuments.some((b) => x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z)) return true;
     return this.volumes.visible && this.#sector.buildings.some((b) => inside(b.outline));
   };
@@ -265,14 +270,14 @@ interface Block {
 }
 
 /** Fuera de la zona no hay calles modeladas: un plano neutro, abierto en la zona y en el río, evita que lo lejano flote. */
-function surroundings({ bounds: [x0, z0, x1, z1], water }: SectorData): Mesh {
+function surroundings({ outline, water }: SectorData): Mesh {
   const ring = (shape: Path, points: readonly Point2[]): Path => {
     points.forEach(([x, z], i) => (i ? shape.lineTo(x, -z) : shape.moveTo(x, -z)));
     shape.closePath();
     return shape;
   };
   const shape = ring(new Shape(), [[-1400, -1300], [1800, -1300], [1800, 1700], [-1400, 1700]]) as Shape;
-  shape.holes.push(ring(new Path(), [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]));
+  shape.holes.push(ring(new Path(), outline));
   const mesh = new Mesh(new ShapeGeometry(shape).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0x8b8a84, roughness: 1 }));
   mesh.position.y = Math.min(...water.filter((w) => w.kind === 'river').map((w) => w.level)) - 0.25; // el río pasa por encima
   return mesh;
