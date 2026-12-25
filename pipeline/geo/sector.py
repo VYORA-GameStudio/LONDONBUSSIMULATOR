@@ -151,7 +151,11 @@ WHOLE = ("43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5",
 # monumentos que tendrán modelo propio: hasta entonces, volumen liso y no la fachada corriente
 PENDING = {}
 PASSAGE = [(94.4, -93.9), (57.4, -85.2)]  # nave central de Horse Guards, abierta de Whitehall a la explanada
-SKIP = ("London Eye", "31a19235")  # no son volúmenes: la noria es un activo propio y la pasarela del lago está sin modelar
+SKIP = ("London Eye", "31a19235")  # activos propios que no son un volumen: la noria y Duck Island Cottage
+# Duck Island Cottage, en (este, norte): pabellones corregidos con LiDAR y eje y semiancho de la galería sobre el canal
+COTTAGE = [[(-127.09, 890.36), (-125.2, 893.2), (-120.18, 889.74), (-121.99, 887), (-123.3, 885.21), (-125.48, 886.65), (-124.26, 888.49)], [(-117.09, 884.09), (-119.68, 880.17), (-115.47, 877.39), (-112.87, 881.31), (-114.46, 882.35), (-112.97, 884.61), (-114.34, 885.52), (-115.84, 883.27)]]
+DECKS = [([(-121.09, 888.37), (-115.08, 884.4)], 1.36)]
+DECK_LEVEL = 2.45
 EAST = ("0633de32", "dccaee7a", "cd6ee9df", "7a00d152", "c0fe1c26", "2f8b9151")
 # cuerpos lisos tras las fachadas de la acera este: norte, sur, oeste, este y altura (bajo el antepecho)
 BODIES = [(116.2, 134.7, 188, 198, 13.6), (131.6, 152, 203.9, 222, 17.6), (159.2, 166.1, 183.6, 196, 12), (166.3, 180.7, 183.4, 197, 16.4), (184.1, 195.9, 183.2, 194.5, 16), (196.1, 206.8, 183, 194.2, 17.3),
@@ -178,6 +182,7 @@ def without_modelled(buildings):
         add(f"este-cuerpo-{i}", shapely.box(x0, z0, x1, z1), height)
     add("richmond-resto", plan[EAST[0]].difference(shapely.box(178, 100, 222, 153)).difference(shapely.box(178, 153, 197.5, 183)), 18.5)
     solids += [plan[c].difference(shapely.LineString(PASSAGE).buffer(1.6, cap_style="flat")) if plan[c].intersects(shapely.LineString(PASSAGE)) else plan[c] for c in (*EAST, *WHOLE)]
+    solids += [shapely.Polygon(scene(q)) for q in COTTAGE]
     out = [[[round(x, 2), round(z, 2)] for x, z in g.exterior.simplify(.1).coords[:-1]] for s in solids for g in getattr(s, "geoms", [s]) if g.area > 5]
     return keep, out
 
@@ -202,7 +207,7 @@ def main():
             if height and part.area > 25:
                 buildings.append({"id": row["id"], "outline": scene(part.exterior.simplify(0.15).coords[:-1]), "height": round(float(height), 1), "origin": origin})
     river = shapely.union_all([shapely.Polygon(scene(g.exterior.coords), [scene(h.coords) for h in g.interiors]) for _, g in around.water(layer, wide)]).buffer(5).buffer(-5)
-    afloat = lambda q: q.intersection(river).area > .3 * q.area  # barcos, embarcaderos y la pasarela del lago  # noqa: E731
+    afloat = lambda q: q.intersection(river).area > .3 * q.area  # barcos, embarcaderos y Duck Island Cottage  # noqa: E731
     buildings = [b for b in buildings if b["id"][:8] in WHOLE or not afloat(shapely.Polygon(b["outline"]).buffer(0))]
     buildings, solids = without_modelled(buildings)
     for b in buildings:
@@ -228,7 +233,8 @@ def main():
     props += [{"kind": "farola", "at": scene([p])[0], "origin": "estimado"} for p in around.lamps(road, land, solid.union(around.GATE), known)]
     inland = box.buffer(-1)
     props += [{"kind": "delfin", "at": scene([p])[0], "origin": "estimado"} for p in around.dolphins(pools, solid) if inland.contains(shapely.Point(p))]
-    clear = shapely.union_all([solid.buffer(.8), road.difference(around.KEEP), wet])
+    decks = [shapely.LineString(line).buffer(half, cap_style="flat") for line, half in DECKS]
+    clear = shapely.union_all([solid.buffer(.8), *(g.buffer(1) for g in decks), road.difference(around.KEEP), wet])
     for row, shape in layer("land", box):
         if row["class"] == "tree" and shape.geom_type == "Point" and not shape.within(clear):
             props.append({"kind": "arbol", "at": scene(shape.coords)[0], "origin": "real"})
@@ -265,6 +271,7 @@ def main():
         "gravel": [area(g) for g in around.polygons(parade, 100)],
         "water": [{"kind": kind, **area(g), "level": 3.15 if kind == "river" else 1.46, "origin": "real"} for kind, g in pools],
         "bridge": scene(around.BRIDGE[1:3]),
+        "decks": [{**area(g), "level": DECK_LEVEL, "origin": "real+estimado"} for g in decks],
         "props": props,
         "greens": greens,
         "monuments": [{"id": q["id"], "at": scene([q["en"]])[0], "turn": q["giro"], "origin": q["origen"]} for q in config["monumentos"]],
@@ -281,6 +288,7 @@ def main():
                       {"id": "old-war-office", "asset": "buildings/old_war_office", "at": [100, -100], "toward": [200, -100], "base": 4.35, "origin": "real+estimado"},
                       *({"id": name.replace("_", "-"), "asset": f"buildings/{name}", "at": [600, 600], "toward": [700, 600], "base": 5.0, "origin": "real+estimado"} for name in ("st_thomas", "st_thomas_modern")),
                       {"id": "statues", "asset": "buildings/statues", "at": [0, 0], "toward": [100, 0], "base": 0, "origin": "real+estimado"},
+                      {"id": "duck-island", "asset": "buildings/duck_island", "at": [-121.84, 112.76], "toward": [-38.44, 167.96], "base": 2.35, "origin": "real+estimado"},
                       {"id": "london-eye", "asset": "landmarks/london_eye", "at": [602.3, 57.2], "toward": [612.56, -42.27], "base": 0, "origin": "real+estimado"},
                       {"id": "cabinet-office", "asset": "buildings/cabinet_office", "at": FRONTS["cabinet-office"][1], "toward": FRONTS["cabinet-office"][2], "base": 3.95, "origin": "real+estimado"},
                       {"id": "defence", "asset": "buildings/defence", "at": [200.5, -88.3], "toward": [208.4, 72.6], "base": 4.2, "origin": "real+estimado"},

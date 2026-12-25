@@ -18,7 +18,7 @@ const blocks = sector.landmarks.map((m) => m.asset).filter((a) => a.startsWith('
 const TEXTURED = /^(piedra|ladrillo|pizarra|terracota|arenisca)/;
 
 test('los edificios llevan coordenadas de textura aunque la imagen viaje en otro activo', () => {
-  assert.equal(blocks.length, 24);
+  assert.equal(blocks.length, 25);
   for (const block of blocks) for (const level of ['lod0', 'lod1']) {
     const g = read(`${block}/${level}.glb`);
     for (const { attributes, material } of g.meshes.flatMap((m) => m.primitives)) {

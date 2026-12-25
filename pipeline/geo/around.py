@@ -33,6 +33,10 @@ SIGNALS = [((190.6, 662.9), "E", 1), ((190.2, 679.7), "E", 1), ((283.4, 678.4), 
 PARADE = [(-52, 1151), (-56, 1132), (-44, 1010), (-40, 992), (62, 1004), (66, 1040), (62, 1090), (58, 1151)]  # explanada de Horse Guards Parade, según LiDAR
 
 
+# terraplén de 1857 a Duck Island: Overture lo da como puente, pero el LiDAR lo muestra macizo y T. Knox (1995) lo documenta
+CAUSEWAY = LineString([(-94, 899.6), (-101.5, 902.7), (-106.5, 904.3), (-112.9, 905.4), (-117.7, 905.7), (-121, 905.5), (-129, 903.5)]).buffer(2.3)
+
+
 def polygons(shape, area=0.0):
     return [g for g in getattr(shape, "geoms", [shape]) if g.geom_type == "Polygon" and g.area > area]
 
@@ -65,7 +69,7 @@ def water(layer, area):
     out = []
     for row, shape in layer("water", area):
         if row["class"] in ("river", "lake") and shape.geom_type == "Polygon":
-            smooth_bank = shape.buffer(8, join_style="mitre").buffer(-8, join_style="mitre") if row["class"] == "river" else shape  # sin pilas ni pontones
+            smooth_bank = shape.buffer(8, join_style="mitre").buffer(-8, join_style="mitre") if row["class"] == "river" else shape.difference(CAUSEWAY)  # sin pilas ni pontones
             for g in polygons(smooth_bank.intersection(area), 200):
                 out.append((row["class"], Polygon(g.exterior, [h for h in g.interiors if Polygon(h).area > 400]).simplify(.15)))
     return out

@@ -50,6 +50,8 @@ export interface SectorData {
   readonly water: readonly (Area & { readonly kind: 'river' | 'lake'; /** Altura de la lámina. */ readonly level: number; readonly origin: Origin })[];
   /** Eje del tablero sobre el río, de orilla a orilla. */
   readonly bridge: readonly [Point2, Point2];
+  /** Pasos peatonales sobre el lago: superficie pisable a una altura fija. */
+  readonly decks?: readonly (Area & { readonly level: number; readonly origin: Origin })[];
   /** `turn`: grados sobre la vertical, con el frente mirando al sur en 0. */
   readonly monuments: readonly { readonly id: string; readonly at: Point2; readonly turn: number; readonly origin: Origin }[];
   readonly buildings: readonly { readonly id: string; readonly outline: readonly Point2[]; readonly height: number; readonly origin: Origin; /** Monumento sin modelar todavía. */ readonly pending?: string }[];
@@ -105,6 +107,7 @@ export class Terrain {
   readonly #sector: SectorData;
   readonly #pavements: readonly Boxed[];
   readonly #water: readonly Boxed[];
+  readonly #decks: readonly (Boxed & { readonly level: number })[];
   /** Bordillos que pasan a menos de `REACH` de cada casilla. */
   readonly #edges = new Map<string, (readonly [Point2, Point2])[]>();
 
@@ -112,6 +115,7 @@ export class Terrain {
     this.#sector = sector;
     this.#pavements = [...sector.blocks, ...sector.islands].map(boxed);
     this.#water = sector.water.map(boxed);
+    this.#decks = (sector.decks ?? []).map((d) => ({ ...boxed(d), level: d.level }));
     for (const { area } of this.#pavements) {
       for (const ring of [area.outline, ...(area.holes ?? [])]) {
         ring.forEach((a, i) => {
@@ -146,6 +150,7 @@ export class Terrain {
 
   /** Sobre el río o el lago, y no sobre el puente. */
   onWater(x: number, z: number): boolean {
+    if (this.#deck(x, z) !== undefined) return false;
     const [[ax, az], [bx, bz]] = this.#sector.bridge;
     const length = Math.hypot(bx - ax, bz - az);
     const [ux, uz] = [(bx - ax) / length, (bz - az) / length];
@@ -153,7 +158,14 @@ export class Terrain {
     return this.#water.some((b) => within(b, x, z));
   }
 
+  /** Altura del paso peatonal que cubre el punto, si lo hay. */
+  #deck(x: number, z: number): number | undefined {
+    return this.#decks.find((d) => within(d, x, z))?.level;
+  }
+
   height(x: number, z: number): number {
+    const deck = this.#deck(x, z);
+    if (deck !== undefined) return deck;
     const d = this.kerbDistance(x, z);
     return groundHeight(this.#sector.ground, x, z) + (this.onPavement(x, z) ? KERB + 0.012 * d : 0.018 * d);
   }

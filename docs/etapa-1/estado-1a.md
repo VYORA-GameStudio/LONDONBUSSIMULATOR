@@ -18,7 +18,7 @@
 | County Hall | Edificio completo en dos niveles: media luna de columnas con su terraza, tejado, chimeneas, aguja y patios. Las fachadas, la aguja y las chimeneas se rehicieron con fotos. **Aprobado por ti el 25-12-2026** |
 | Hospital St Thomas', Ala Sur y Bloque 9 | Los tres pabellones victorianos con sus torres, logias, mansardas y columnatas, y la Escuela de Medicina con su torre, en dos niveles. **Aprobado por ti el 25-12-2026.** Compuesto a partir de la descripción de la ficha oficial; **solo se ha visto de lejos en una foto desde el río** |
 | Hospital St Thomas', alas modernas | Ala Norte, Lambeth, Gassiot, Este y el Evelina con su atrio de cristal, en dos niveles. **Aprobado por ti el 25-12-2026.** Volúmenes medidos; Gassiot, Urgencias, Ala Norte y Evelina, contrastados con fotos municipales; el resto, estimado |
-| Orilla de Lambeth | St Thomas House, la biblioteca de Lambeth Palace y las viviendas llevan la fachada corriente. Falta la pasarela del lago |
+| Orilla de Lambeth | St Thomas House, la biblioteca de Lambeth Palace y las viviendas llevan la fachada corriente. |
 | Elizabeth Tower | Modelada, con las agujas en hora de Londres; tejado en gris claro, como quedó tras la restauración; falta contrastar el ornamento con fotos |
 | Calzada, bordillos, aceras, marcas, farolas, semáforos, vallas, bolardos y árboles | Modelados |
 | Foreign Office, con el arco de King Charles Street | Modelado en dos niveles, **aprobado el 25-12-2026** |
@@ -33,7 +33,9 @@
 | Casas corrientes | Un solo modelo en cuatro acabados (ladrillo rojo, ladrillo de Londres, estuco y piedra), por decisión tuya del 25-12-2026. Con portales, balcones, frontones, cornisas, mansardas, buhardillas, chimeneas y ventanas encendidas de noche. Aprobadas por ti el 25-12-2026. Planta y altura medidas; aspecto, inventado |
 | Banqueting House | Modelada en dos niveles, **aprobado por ti el 25-12-2026**. Costado norte y frente este, estimados |
 | Horse Guards | Modelado en dos niveles, con patio, torrecilla del reloj y garitas, **aprobado por ti el 25-12-2026** |
-| Horse Guards, frente a la explanada | Pabellones con frontón, ventanas venecianas, cuerpos bajos, torres traseras y balaustrada, sobre la ficha oficial y dos fotos; el pasadizo se cruza a pie. **Pendiente de tu aprobación** |
+| Horse Guards, frente a la explanada | Pabellones con frontón, ventanas venecianas, cuerpos bajos, torres traseras y balaustrada, sobre la ficha oficial y dos fotos; el pasadizo se cruza a pie. **Aprobado por ti el 25-12-2026** |
+| Extremo del lago | Duck Island Cottage con su galería de troncos sobre el canal y el terraplén a la isla; los dos se cruzan a pie. **Pendiente de tu aprobación** |
+| Blue Bridge | Sin modelar: está unos 300 m al oeste del límite de la zona y exige ampliar el mapa |
 | Whitehall entre Haig y Horse Guards | Calle prolongada 70 m, solo para dar frente a esos dos edificios. Bordillos e isletas de Whitehall reales; marcas, farolas y bolardos nuevos, estimados. El cruce con Horse Guards Avenue va en su propia fila |
 | Cruce de Horse Guards Avenue | Tres pasos con semáforo y refugios, tres líneas de detención, vados y tótem del plano, con posición real; 18 báculos de vehículos y peatones y sus fases, estimados. Los autobuses también frenan aquí. **Aprobado por ti el 25-12-2026** |
 | Palacio de Westminster y Westminster Hall | Exterior completo en dos niveles, con Victoria Tower, Central Tower, St Stephen's y los patios, **aprobado por ti el 25-12-2026**. Los frentes al río y al sur, que no se ven desde la calle, van simplificados. Qué es estimado: [referencias.md](referencias.md) |
