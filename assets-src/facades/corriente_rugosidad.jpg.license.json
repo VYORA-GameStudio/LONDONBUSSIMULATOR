@@ -1,8 +1,0 @@
-{
-  "title": "Fachada corriente, rugosidad",
-  "author": "Equipo LONDON BUS SIMULATOR",
-  "source": "propio",
-  "license": "LicenseRef-LBS-Original",
-  "checkedOn": "2026-12-25",
-  "notes": "Imagen propia generada por pipeline/blender/city/build_facade.py. Fachada genérica: no representa ningún edificio real."
-}

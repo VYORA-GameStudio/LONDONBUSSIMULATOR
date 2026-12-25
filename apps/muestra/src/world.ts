@@ -1,15 +1,13 @@
-import { Box3, BufferGeometry, CircleGeometry, Color, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PointLight, RepeatWrapping, SRGBColorSpace, ShapeUtils, TextureLoader, Vector2, Vector3 } from 'three';
+import { Box3, CircleGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PointLight, Vector3 } from 'three';
 import type { Camera, Scene, Texture } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { type Point2, type SectorData, Terrain, contains, groundHeight } from '#core';
+import { type Point2, type SectorData, Terrain, contains } from '#core';
 import streetUrl from '../../../assets-src/street/street.glb?url';
-import facadeColorUrl from '../../../assets-src/facades/corriente_color.jpg?url';
-import facadeNormalUrl from '../../../assets-src/facades/corriente_normal.jpg?url';
-import facadeRoughUrl from '../../../assets-src/facades/corriente_rugosidad.jpg?url';
 import monumentsUrl from '../../../assets-src/landmarks/monuments.glb?url';
 import towerUrl from '../../../assets-src/landmarks/elizabeth_tower.glb?url';
 import { Batches } from './batches.ts';
+import { buildHouses, loadHouses } from './houses.ts';
 import type { Mood } from './sky.ts';
 import { lightAt } from './vehicles.ts';
 
@@ -36,9 +34,10 @@ export class World {
   readonly #lenses: InstancedMesh;
   readonly #lamps: Vector3[] = [];
   readonly #pool: PointLight[] = [];
+  readonly #houses: readonly MeshStandardMaterial[];
   #night = false;
 
-  private constructor(scene: Scene, sector: SectorData, street: Group, tower: Group, monuments: Group, blocks: readonly Block[], facade: MeshStandardMaterial) {
+  private constructor(scene: Scene, sector: SectorData, street: Group, tower: Group, monuments: Group, blocks: readonly Block[], houses: MeshStandardMaterial[]) {
     this.#sector = sector;
     this.terrain = new Terrain(sector);
     scene.add(street, monuments);
@@ -77,7 +76,8 @@ export class World {
     const plain = new Mesh(new CircleGeometry(1500, 48).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0x8b8a84, roughness: 1 }));
     plain.position.set(160, 2.6, 160);
     scene.add(plain);
-    this.volumes = this.#buildVolumes(facade);
+    this.#houses = houses;
+    this.volumes = buildHouses(sector, houses);
     scene.add(this.volumes);
     this.#lenses = this.#buildLenses();
     scene.add(this.#lenses);
@@ -86,11 +86,11 @@ export class World {
   static async create(scene: Scene, sector: SectorData): Promise<World> {
     const marks = sector.landmarks.filter((m) => m.asset.startsWith('buildings/'));
     const level = (asset: string, n: number): Promise<Group> => load(BLOCKS[`../../../assets-src/${asset}/lod${n}.glb`]!);
-    const [street, tower, monuments, facade, ...blocks] = await Promise.all([
-      load(streetUrl), load(towerUrl), load(monumentsUrl), loadFacade(),
+    const [street, tower, monuments, houses, ...blocks] = await Promise.all([
+      load(streetUrl), load(towerUrl), load(monumentsUrl), loadHouses(),
       ...marks.map(async (mark) => ({ mark, near: await level(mark.asset, 0), far: await level(mark.asset, 1) })),
     ] as const);
-    return new World(scene, sector, street as Group, tower as Group, monuments as Group, blocks as Block[], facade as MeshStandardMaterial);
+    return new World(scene, sector, street as Group, tower as Group, monuments as Group, blocks as Block[], houses as MeshStandardMaterial[]);
   }
 
   /** Elizabeth Tower en su sitio, con las agujas en hora de Londres. */
@@ -155,65 +155,6 @@ export class World {
     });
   }
 
-  /**
-   * Edificios corrientes: planta y altura medidas; la fachada es la misma para todos y cambia el tono.
-   * Una malla y un material para los 169, con una cornisa sencilla en el remate.
-   */
-  #buildVolumes(material: MeshStandardMaterial): Mesh {
-    const position: number[] = [];
-    const uv: number[] = [];
-    const color: number[] = [];
-    const tint = new Color();
-    const quad = (points: readonly (readonly [number, number, number])[], maps: readonly (readonly [number, number])[], shade: Color): void => {
-      for (const i of [0, 1, 2, 0, 2, 3]) {
-        position.push(...points[i]!);
-        uv.push(...maps[i]!);
-        color.push(shade.r, shade.g, shade.b);
-      }
-    };
-    const plain = [PLAIN, PLAIN, PLAIN, PLAIN] as const;
-    for (const b of this.#sector.buildings) {
-      const ring = b.outline.map(([x, z]) => new Vector2(x, -z));
-      if (ShapeUtils.isClockWise(ring)) ring.reverse(); // visto desde arriba, el exterior queda a la derecha del avance
-      const key = [...b.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-      tint.set(b.pending ? 0xc9c7c0 : TINTS[key % TINTS.length]!).multiplyScalar(0.92 + ((key >>> 8) % 16) / 100);
-      const roof = ROOFS[(key >>> 4) % ROOFS.length]!;
-      const trim = tint.clone().lerp(WHITE, 0.45);
-      const ground = groundHeight(this.#sector.ground, ring[0]!.x, -ring[0]!.y);
-      const top = ground + b.height;
-      const floors = Math.max(1, Math.round(b.height / FLOOR)) / 4;
-      const under = (1.5 / b.height) * floors;
-      ring.forEach((p, i) => {
-        const q = ring[(i + 1) % ring.length]!;
-        const length = p.distanceTo(q);
-        const bays = b.pending ? 0 : Math.round(length / BAY); // los monumentos pendientes van lisos: su fachada no es corriente
-        const start = ((key >>> 6) % 4) / 4;
-        const face = (h0: number, h1: number, out: number): [number, number, number][] => {
-          const [nx, ny] = [((q.y - p.y) / length) * out, (-(q.x - p.x) / length) * out];
-          return [[p.x + nx, h0, -(p.y + ny)], [q.x + nx, h0, -(q.y + ny)], [q.x + nx, h1, -(q.y + ny)], [p.x + nx, h1, -(p.y + ny)]];
-        };
-        quad(face(ground - 1.5, top, 0), bays ? [[start, -under], [start + bays / 4, -under], [start + bays / 4, floors], [start, floors]] : plain, tint);
-        const [a, c] = [face(top - 0.5, top, 0.28), face(top - 0.5, top, 0)];
-        quad(a, plain, trim);
-        quad([c[0]!, c[1]!, a[1]!, a[0]!], plain, trim);
-        quad([a[3]!, a[2]!, c[2]!, c[3]!], plain, trim);
-      });
-      for (const f of ShapeUtils.triangulateShape(ring, [])) for (const i of f) {
-        position.push(ring[i!]!.x, top, -ring[i!]!.y);
-        uv.push(...PLAIN);
-        color.push(roof.r, roof.g, roof.b);
-      }
-    }
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
-    geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-    geometry.setAttribute('color', new Float32BufferAttribute(color, 3));
-    geometry.computeVertexNormals();
-    const mesh = new Mesh(geometry, material);
-    mesh.castShadow = mesh.receiveShadow = true;
-    return mesh;
-  }
-
   #buildLenses(): InstancedMesh {
     const geometry = new CircleGeometry(0.104, 18);
     const mesh = new InstancedMesh(geometry, new MeshBasicMaterial({ toneMapped: false }), this.#sector.signals.length * 3);
@@ -248,6 +189,7 @@ export class World {
         m.roughness *= m.name === 'asfalto' ? 0.24 : 0.34;
       });
     }
+    for (const m of this.#houses) m.emissiveIntensity = this.#night ? 0.55 : 0;
     each(/^cristal_farola$/, (m) => (m.emissive.set(0xffc27a), (m.emissiveIntensity = this.#night ? 9 : 0)));
     each(/^esfera$/, (m) => (m.emissive.set(0xfff0c8), (m.emissiveIntensity = this.#night ? 1.6 : 0)));
     each(/^estor$/, (m) => (m.emissive.set(0xffb46a), (m.emissiveIntensity = this.#night ? 0.9 : 0)));
@@ -299,21 +241,6 @@ function placed({ at, toward, base }: Landmark): Group {
   root.position.set(at[0], base, at[1]);
   root.rotation.y = Math.atan2(-(toward[1] - at[1]), toward[0] - at[0]);
   return root;
-}
-
-/** Fachada corriente: 4 vanos de 3,2 m por 4 plantas de 3,4 m (`pipeline/blender/city/build_facade.py`). */
-const [BAY, FLOOR] = [3.2, 3.4];
-/** Punto de la tesela sin ventanas ni molduras, para tejados y cornisas. */
-const PLAIN = [0.005, 0.1] as const;
-const TINTS = [0xd3c9b4, 0xdcd6c8, 0xb39a88, 0xc4bdb0, 0xa98c7e, 0xe4e0d6, 0xbfae95, 0xcdc7bb] as const;
-const ROOFS = [0x6d7278, 0x7d7a74, 0x5f656b].map((c) => new Color(c));
-const WHITE = new Color(0xf2efe6);
-
-async function loadFacade(): Promise<MeshStandardMaterial> {
-  const [map, normalMap, rough] = await Promise.all([facadeColorUrl, facadeNormalUrl, facadeRoughUrl].map((url) => new TextureLoader().loadAsync(url)));
-  for (const texture of [map!, normalMap!, rough!]) Object.assign(texture, { wrapS: RepeatWrapping, wrapT: RepeatWrapping, anisotropy: 8 });
-  map!.colorSpace = SRGBColorSpace;
-  return new MeshStandardMaterial({ map: map!, normalMap: normalMap!, roughnessMap: rough!, roughness: 1, vertexColors: true, shadowSide: DoubleSide });
 }
 
 const COLOR = new Color();

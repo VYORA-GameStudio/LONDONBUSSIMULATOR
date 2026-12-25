@@ -113,11 +113,11 @@ FRONTS = {
     "cabinet-office": ("4ba48ae7", (131.9, 78.7), (127.5, -11), 17, 20.4),
 }
 LINK = "228aa57f"  # arco de King Charles Street, dentro del activo foreign-office
-# Ministerio de Defensa, Banqueting House, Horse Guards y el Palacio de Westminster con Westminster Hall, enteros
-WHOLE = ("d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5", "358eb2c0", "5ee0a505", "b0aa5388", "c8f9e960", "ec5956c2", "4e1fe087", "10ae7fe0")
+# Ministerio de Defensa, Banqueting House, Horse Guards, el Palacio de Westminster con Westminster Hall, la Abadía con su sala capitular y la Weston Tower, y St Margaret's, enteros
+WHOLE = ("d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5", "358eb2c0", "5ee0a505", "b0aa5388", "c8f9e960", "ec5956c2", "4e1fe087", "10ae7fe0",
+         "cd5df908", "a90765bf", "97d5c937", "408f5d8f")
 # monumentos que tendrán modelo propio: hasta entonces, volumen liso y no la fachada corriente
-PENDING = {"a90765bf": "St Margaret's Church", "cd5df908": "Westminster Abbey",
-           "24a8d48c": "10 Downing Street", "adbe5ea0": "Old War Office"}
+PENDING = {"24a8d48c": "10 Downing Street", "adbe5ea0": "Old War Office"}
 EAST = ("0633de32", "dccaee7a", "cd6ee9df", "7a00d152", "c0fe1c26", "2f8b9151")
 # cuerpos lisos tras las fachadas de la acera este: norte, sur, oeste, este y altura (bajo el antepecho)
 BODIES = [(116.2, 134.7, 188, 198, 13.6), (131.6, 152, 203.9, 222, 17.6), (159.2, 166.1, 183.6, 196, 12), (166.3, 180.7, 183.4, 197, 16.4), (184.1, 195.9, 183.2, 194.5, 16), (196.1, 206.8, 183, 194.2, 17.3),
@@ -134,7 +134,8 @@ def without_modelled(buildings):
     def add(name, shape, height):
         shape = max(getattr(shape, "geoms", [shape]), key=lambda g: g.area)
         keep.append({"id": name, "outline": [[round(x, 2), round(z, 2)] for x, z in shape.exterior.simplify(.15).coords[:-1]], "height": height, "origin": "estimado"})
-    keep = [b for b in buildings if b["id"][:8] not in done]
+    # por debajo de 1,5 m no hay edificio: son obras o cubiertas a ras de suelo
+    keep = [b for b in buildings if b["id"][:8] not in done and b["height"] >= 1.5]
     for name, (code, a, b, depth, height) in FRONTS.items():
         strip = shapely.LineString([a, b]).buffer(depth, cap_style="square")
         add(f"{name}-resto", plan[code].difference(strip), height)
@@ -206,6 +207,8 @@ def main():
                       {"id": "defence", "asset": "buildings/defence", "at": [200.5, -88.3], "toward": [208.4, 72.6], "base": 4.2, "origin": "real+estimado"},
                       {"id": "banqueting-house", "asset": "buildings/banqueting_house", "at": [153.77, -83.5], "toward": [161, -47], "base": 4.35, "origin": "real+estimado"},
                       {"id": "horse-guards", "asset": "buildings/horse_guards", "at": [121.9, -55.1], "toward": [102.5, -138.3], "base": 4.28, "origin": "real+estimado"},
+                      {"id": "abbey", "asset": "buildings/abbey", "at": [1.5, 503.7], "toward": [160, 513], "base": 4.6, "origin": "real+estimado"},
+                      {"id": "st-margarets", "asset": "buildings/st_margarets", "at": [100.9, 454.8], "toward": [149, 452.8], "base": 4.9, "origin": "real+estimado"},
                       *({"id": name.replace("_", "-"), "asset": f"buildings/{name}", "at": [200, 400], "toward": [300, 400], "base": 4.5, "origin": "real+estimado"} for name in ("westminster_hall", "parliament", "parliament_towers")),
                       {"id": "elizabeth-tower", "asset": "landmarks/elizabeth_tower", "at": scene([[271.7, 640.8]])[0], "toward": scene([[281.7, 639.9]])[0], "base": 4.4, "origin": "real+estimado"}],
         "sources": [

@@ -8,7 +8,7 @@ import parts as p
 from mesh import Mesh
 from parts import DARK, STONE
 
-IRON_ROOF, GOLD, DIAL, BLUE = "teja_hierro", "dorado", "esfera", "azul_prusia"
+IRON_ROOF, GOLD, DIAL, BLUE = "teja_clara", "dorado", "esfera", "azul_prusia"
 SHAFT, CLOCK, BELFRY, EAVES, LANTERN, SPIRE, TOP = 48.5, 60.5, 61.2, 65.8, 73.6, 77.4, 96.0
 CENTER, RADIUS = 56.0, 3.5
 W, WC, WB = 6.05, 6.65, 5.75  # semianchos del fuste, del cuerpo del reloj y del campanario

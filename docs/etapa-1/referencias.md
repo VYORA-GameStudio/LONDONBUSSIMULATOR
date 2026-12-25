@@ -119,3 +119,14 @@ Planta y niveles: partes 3D de OpenStreetMap, vía Overture: reloj entre 48,5 y 
 - Alturas y rasante: LiDAR Composite de la Environment Agency. Contiene información del sector público con licencia Open Government Licence v3.0.
 - Árboles: inventario de Londres, OGL v3.
 - **Desfase conocido:** las plantas de Overture quedan unos 3 m al este y 1 m en el otro eje respecto al LiDAR, porque la conversión no usa la rejilla oficial OSTN15. Es uniforme y no deforma la calle, pero debe corregirse antes de ampliar el mapa.
+
+## Abadía de Westminster y St Margaret's
+
+- **Real:** plantas de Overture; antepechos, cumbreras, linterna del crucero, capillas y torres, del LiDAR. Altura de las torres occidentales: 68,7 m (225 pies y 4 pulgadas), [publicada por la Abadía](https://www.westminster-abbey.org/abbey-commemorations/commemorations/nicholas-hawksmoor).
+- **Compuesto sobre una foto:** portada norte (triple portal, galería, rosetón de 16 radios, gablete y agujas) y costado norte de la nave (dos pisos de ventanas, estribos con hornacina, arbotantes y claristorio).
+- **Estimado:** número exacto de tramos de la nave, torres y fachada oeste, capilla de Enrique VII, sala capitular, alzado de la Weston Tower y todo el detalle de St Margaret's. Wikimedia Commons limitó las descargas y solo se pudo consultar una foto.
+- **Simplificado:** lado sur, con ventanas pero sin tracería fina. Las esculturas son figuras neutras.
+
+| Foto en Wikimedia Commons | Uso |
+|---|---|
+| [North facade of Westminster Abbey](https://commons.wikimedia.org/wiki/File:North_facade_of_Westminster_Abbey.jpg) | Solo consulta visual; no se redistribuye |

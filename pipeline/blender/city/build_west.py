@@ -1,6 +1,6 @@
 """Construye los frentes oeste en módulos instanciados. Uso:
 
-blender -b --factory-startup --python-exit-code 1 -P build_west.py -- <texturas> <salida> <foreign_office|cabinet_office|defence|banqueting_house|horse_guards|parliament|parliament_towers|westminster_hall>
+blender -b --factory-startup --python-exit-code 1 -P build_west.py -- <texturas> <salida> <foreign_office|cabinet_office|defence|banqueting_house|horse_guards|parliament|parliament_towers|westminster_hall|abbey|st_margarets>
 """
 import math
 import os
@@ -10,9 +10,11 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import abbey as ab  # noqa: E402
 import banqueting  # noqa: E402
 import defence as d  # noqa: E402
 import horseguards as hg  # noqa: E402
+import st_margarets as sm  # noqa: E402
 import parliament as pw  # noqa: E402
 import west as w  # noqa: E402
 from build_treasury import bake, report  # noqa: E402
@@ -152,9 +154,21 @@ def westminster_hall(define, put):
     pw.westminster_hall(define, put)
 
 
+def abbey(define, put):
+    ab.abbey(define, put)
+
+
+def st_margarets(define, put):
+    sm.build(define, put)
+
+
 # caliza de Anston, más dorada que la de Portland; el sillar medieval es más claro
 HONEY = {STONE: (1, .78, .51), WALL: (1, .82, .60), RUSTIC: (1, .80, .56)}
-AREAS = {"parliament": (-20, 160, -270, 60), "parliament_towers": (-20, 160, -270, 60), "westminster_hall": (-40, 80, -140, 40)}
+AREAS = {"parliament": (-20, 160, -270, 60), "parliament_towers": (-20, 160, -270, 60), "westminster_hall": (-40, 80, -140, 40), "abbey": (-20, 190, -70, 60), "st_margarets": (-20, 70, -40, 40)}
+GREY = {STONE: (1, .92, .77), WALL: (1, .88, .70), RUSTIC: (1, .88, .70)}  # caliza de Reigate y Portland, remendada
+
+WHITE = {STONE: (1, .97, .90), WALL: (1, .95, .86), RUSTIC: (1, .95, .86)}  # caliza de Portland
+TONES = {"abbey": GREY, "st_margarets": WHITE}
 
 
 def build(kind, textures, out, far, samples):
@@ -169,7 +183,7 @@ def build(kind, textures, out, far, samples):
         made[name].append(place(f"{name}_{len(made[name])}", made[name][0].data, col, matrix))
     globals()[kind](define, put)
     report(made)
-    bake(made, samples, HONEY if kind in AREAS else (1, 1, 1), AREAS.get(kind, (-60, 220, -60, 130)), {STONE, WALL})
+    bake(made, samples, TONES.get(kind, HONEY) if kind in AREAS else (1, 1, 1), AREAS.get(kind, (-60, 220, -60, 130)), {STONE, WALL})
     name = "lod1" if far else "lod0"
     if not far:
         bpy.context.preferences.filepaths.save_version = 0
