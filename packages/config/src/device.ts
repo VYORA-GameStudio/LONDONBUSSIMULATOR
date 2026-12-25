@@ -32,20 +32,23 @@ export class ResolutionGovernor {
   #good = 0;
   #raised = false;
   #useless = false;
+  #bad = 0;
+  #forgiven = 0;
 
   /** Devuelve `true` si la escala ha cambiado. */
   measure(fps: number): boolean {
     const old = this.scale;
+    this.#bad = fps < 52 ? this.#bad + 1 : 0; // un tirón suelto no cuenta: cada cambio de tamaño se nota
     if (this.#before && fps < this.#before * 1.08) {
       this.scale = Math.min(this.#ceiling, this.scale + STEP);
       this.#useless = true;
-    } else if (fps < 52 && !this.#useless) {
+    } else if (this.#bad > 1 && !this.#useless) {
       if (this.#raised) this.#ceiling = this.scale - STEP;
       this.scale = Math.max(LOWEST, this.scale - STEP);
       this.#raised = false;
       this.#good = 0;
     } else if (fps > 57) {
-      this.#useless = false;
+      if (this.#useless && this.#forgiven++ < 2) this.#useless = false;
       if (++this.#good >= 4 && this.scale < this.#ceiling) {
         this.scale = Math.min(this.#ceiling, this.scale + STEP);
         this.#raised = true;
