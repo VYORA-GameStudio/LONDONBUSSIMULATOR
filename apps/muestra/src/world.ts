@@ -55,7 +55,6 @@ export class World {
     scene.add(street, monuments);
     this.#shareTextures(blocks, monuments, pieces);
     monuments.updateMatrixWorld(true);
-    this.#monuments = sector.monuments.flatMap(({ id }) => monuments.getObjectByName(id) ?? []).map((o) => new Box3().setFromObject(o));
     for (const { mark, near, far } of blocks) {
       const pivot = placed(mark);
       pivot.add(near, far); // no entra en la escena: lo dibujan los lotes
@@ -63,6 +62,7 @@ export class World {
       const byName = new Map(far.children.map((o) => [o.name, o]));
       for (const node of near.children) this.#swaps.push({ near: node, far: byName.get(node.name), box: new Box3().setFromObject(node), close: true });
     }
+    this.#monuments = sector.monuments.flatMap(({ id }) => [monuments, ...blocks.map((b) => b.near)].flatMap((g) => g.getObjectByName(id) ?? [])).map((o) => new Box3().setFromObject(o));
     scene.add(this.#clockTower(tower), this.#londonEye(eye));
     for (const root of [street, tower, eye, this.#wheel, monuments, ...blocks.flatMap(({ near, far }) => [near, far])]) this.#prepare(root);
     this.#batches = new Batches(blocks.flatMap(({ near, far }) => [...near.children, ...far.children]));

@@ -15,10 +15,10 @@
 | Downing Street | Números 10, 11 y 12 por todos sus lados y verja de Whitehall, en dos niveles. **Aprobado por ti el 25-12-2026** |
 | London Eye | Rueda con 32 cápsulas que gira a una vuelta cada 30 minutos, patas, tirantes, plataforma y pantalán; iluminado de noche. **Aprobado por ti el 25-12-2026** |
 | Old War Office | Edificio completo en dos niveles: columnatas, pabellones, cuatro torres con cúpula, pórtico y patios. **Aprobado por ti el 25-12-2026.** La mitad norte queda fuera del suelo modelado y se ve sobre un plano liso. Qué es estimado: [referencias.md](referencias.md) |
-| County Hall | Edificio completo en dos niveles: media luna de columnas con su terraza, tejado, chimeneas, aguja y patios. Lo aprobaste el 25-12-2026; **después se rehicieron sus fachadas, la aguja y las chimeneas al encontrar fotos, y esa versión está pendiente de tu aprobación** |
-| Hospital St Thomas', Ala Sur y Bloque 9 | Los tres pabellones victorianos con sus torres, logias, mansardas y columnatas, y la Escuela de Medicina con su torre, en dos niveles. **Pendiente de tu aprobación.** Compuesto a partir de la descripción de la ficha oficial; **solo se ha visto de lejos en una foto desde el río** |
-| Hospital St Thomas', alas modernas | Ala Norte, Lambeth, Gassiot, Este y el Evelina con su atrio de cristal, en dos niveles. **Pendiente de tu aprobación.** Volúmenes medidos; Gassiot, Urgencias, Ala Norte y Evelina, contrastados con fotos municipales; el resto, estimado |
-| Orilla de Lambeth | St Thomas House, la biblioteca de Lambeth Palace y las viviendas llevan la fachada corriente. Faltan las estatuas de Mary Seacole y Robert Clayton y la pasarela del lago |
+| County Hall | Edificio completo en dos niveles: media luna de columnas con su terraza, tejado, chimeneas, aguja y patios. Las fachadas, la aguja y las chimeneas se rehicieron con fotos. **Aprobado por ti el 25-12-2026** |
+| Hospital St Thomas', Ala Sur y Bloque 9 | Los tres pabellones victorianos con sus torres, logias, mansardas y columnatas, y la Escuela de Medicina con su torre, en dos niveles. **Aprobado por ti el 25-12-2026.** Compuesto a partir de la descripción de la ficha oficial; **solo se ha visto de lejos en una foto desde el río** |
+| Hospital St Thomas', alas modernas | Ala Norte, Lambeth, Gassiot, Este y el Evelina con su atrio de cristal, en dos niveles. **Aprobado por ti el 25-12-2026.** Volúmenes medidos; Gassiot, Urgencias, Ala Norte y Evelina, contrastados con fotos municipales; el resto, estimado |
+| Orilla de Lambeth | St Thomas House, la biblioteca de Lambeth Palace y las viviendas llevan la fachada corriente. Falta la pasarela del lago |
 | Elizabeth Tower | Modelada, con las agujas en hora de Londres; tejado en gris claro, como quedó tras la restauración; falta contrastar el ornamento con fotos |
 | Calzada, bordillos, aceras, marcas, farolas, semáforos, vallas, bolardos y árboles | Modelados |
 | Foreign Office, con el arco de King Charles Street | Modelado en dos niveles, **aprobado el 25-12-2026** |
@@ -26,6 +26,9 @@
 | Acera este: números 34 a 54, 85, Richmond Terrace y Richmond House | Diecisiete frentes distintos en dos niveles, **aprobados el 25-12-2026**. Qué es estimado: [referencias.md](referencias.md) |
 | Ministerio de Defensa | Edificio completo en dos niveles, **aprobado por ti el 25-12-2026**. Flanco sur y frente del río, estimados |
 | Cenotafio y estatua del conde Haig | Modelados, **aprobados por ti el 25-12-2026** |
+| Doce estatuas sin derechos de autor | Boudica, Ricardo I, Cromwell, Cambridge, Devonshire, Clayton, Canning, Lincoln, Derby, Disraeli, Palmerston y Peel, en dos niveles. **Pendientes de tu aprobación.** Hechas a partir de descripciones, **sin fotos**: sitio, tamaño, ropa y atributos documentados en parte; posturas, rasgos y relieves, estimados |
+| Churchill, Smuts y Mary Seacole | Solo sitio, nombre y figura neutra, por derechos de autor. **Pendientes de tu aprobación** |
+| Lloyd George, Mandela, Gandhi y Millicent Fawcett | Sin colocar: no hay una posición fiable. También con derechos: irán como figuras neutras |
 | Mujeres de la II Guerra Mundial, Slim, Alanbrooke y Montgomery | En su sitio y con su nombre, **con figuras neutras por decisión tuya del 25-12-2026** |
 | Casas corrientes | Un solo modelo en cuatro acabados (ladrillo rojo, ladrillo de Londres, estuco y piedra), por decisión tuya del 25-12-2026. Con portales, balcones, frontones, cornisas, mansardas, buhardillas, chimeneas y ventanas encendidas de noche. Aprobadas por ti el 25-12-2026. Planta y altura medidas; aspecto, inventado |
 | Banqueting House | Modelada en dos niveles, **aprobado por ti el 25-12-2026**. Costado norte y frente este, estimados |
@@ -63,7 +66,7 @@ Las 73 vistas se dibujan en WebGL sin errores, con un máximo de 3,85 millones d
 
 ## Antes de publicar
 
-El monumento a las Mujeres (John W. Mills, 2005) y las estatuas de Slim, Alanbrooke (Ivor Roberts-Jones, 1990 y 1993) y Montgomery (Oscar Nemon, 1980) tienen derechos de autor. La ley británica permite fotografiar o dibujar obras expuestas en la calle, pero no deja claro que se pueda redistribuir un modelo 3D. Como el repositorio es público, solo llevan el sitio, el tamaño y el nombre. El Cenotafio (Lutyens, † 1944) y Haig (Hardiman, † 1949) no tienen ese problema.
+El monumento a las Mujeres (John W. Mills, 2005) y las estatuas de Slim, Alanbrooke (Ivor Roberts-Jones, 1990 y 1993) y Montgomery (Oscar Nemon, 1980) tienen derechos de autor. La ley británica permite fotografiar o dibujar obras expuestas en la calle, pero no deja claro que se pueda redistribuir un modelo 3D. Como el repositorio es público, solo llevan el sitio, el tamaño y el nombre. Lo mismo vale para Churchill (Roberts-Jones), Smuts (Jacob Epstein, muerto en 1959) y Mary Seacole (Martin Jennings). El Cenotafio (Lutyens, † 1944) y Haig (Hardiman, † 1949) no tienen ese problema.
 
 El pub de la esquina de Derby Gate es el Red Lion. Su nombre y su letrero no se han reproducido porque la marca está sin revisar: el rótulo dice «The Omnibus», que es ficticio.
 
