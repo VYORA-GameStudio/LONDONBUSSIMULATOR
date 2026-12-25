@@ -16,11 +16,11 @@ Simulador con Three.js y Blender. Plan en `docs/preproduction/`; estado en `docs
 - `npm run bench:smoke`: prueba del medidor en Chromium (necesita Playwright).
 - `npm run demo:dev` y `npm run demo:smoke`: muestra visual de la Etapa 1A (`apps/muestra`).
 - `npm run demo:smoke:movil`: prueba táctil en un móvil emulado, tras `npm run demo:web`.
-- `pipeline/geo/sector.py`: genera el sector; los ajustes a mano van en `parliament_street.json`.
-- `pipeline/blender/build_city.sh <python> <blender> [treasury|tower|east|foreign_office|cabinet_office|defence|banqueting_house|horse_guards|parliament|parliament_towers|westminster_hall|abbey|st_margarets|monuments|facade|street|all]`: reconstruye los activos de ciudad.
+- `pipeline/geo/sector.py`: genera el sector; los ajustes a mano van en `parliament_street.json` y el suelo de alrededor sale de `around.py`.
+- `pipeline/blender/build_city.sh <python> <blender> [treasury|tower|east|foreign_office|cabinet_office|defence|banqueting_house|horse_guards|parliament|parliament_towers|westminster_hall|abbey|st_margarets|treasury_south|treasury_west|treasury_towers|treasury_courts|foreign_office_rest|westminster_bridge|monuments|facade|street|pieces|all]`: reconstruye los activos de ciudad.
 - `python pipeline/geo/test/test_geo.py`: pruebas de los datos, sin red.
 - `tools/blender/install.sh`: Blender 5.2.6 LTS verificado.
-- `pipeline/geo/`: `pip install -r requirements.txt` y después `fetch_lidar.py`, `fetch_overture.py`, `building_heights.py`.
+- `pipeline/geo/`: `pip install -r requirements.txt` y después `fetch_lidar.py`, `fetch_overture.py`, `building_heights.py`, estos dos con `--zona westminster`.
 
 ## Arquitectura
 Los módulos de `packages/` se importan como `#nombre`. Las dependencias permitidas están en `pipeline/validate/rules.ts`; la simulación no importa Three.js. El renderizador (WebGL o WebGPU) está pendiente de las mediciones del usuario: nada de sombreadores propios hasta entonces.

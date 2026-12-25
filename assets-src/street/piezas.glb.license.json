@@ -1,0 +1,8 @@
+{
+  "title": "Árboles, farolas y verjas",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-25",
+  "notes": "Modelos propios hechos con pipeline/blender/city/build_pieces.py. La farola de delfines interpreta la de G. Vulliamy (1870)."
+}

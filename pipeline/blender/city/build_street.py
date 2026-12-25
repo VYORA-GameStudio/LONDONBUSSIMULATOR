@@ -4,7 +4,6 @@ Uso: blender -b --factory-startup --python-exit-code 1 -P build_street.py -- <se
 """
 import math
 import os
-import random
 import sys
 
 import bpy
@@ -15,7 +14,6 @@ from mathutils.geometry import delaunay_2d_cdt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import props  # noqa: E402
 import street  # noqa: E402
-import tree  # noqa: E402
 from materials import GROUND, STONES, materials  # noqa: E402
 from mesh import Mesh, place  # noqa: E402
 
@@ -67,14 +65,13 @@ def markings(s):
         if south[0]:
             paint.ribbon(street.resample([(south[0], y + 3.1), (south[1], y + 3.1)], 1), .2, WHITE)
     # doble línea amarilla junto a los bordillos de la avenida
-    for kerb, _ in s.blocks:
-        run = [p for p in kerb if 100 < p[0] < 215 and 676 < p[1] < 1149]
-        if len(run) < 4:
-            continue
+    for run in avenue(s):
         probe = np.array([street.offset(run, .5)[len(run) // 2]])
-        side = -1 if any(street.inside(k + r, probe)[0] for k, r in s.blocks) else 1
+        side = -1 if any(street.within(b, probe)[0] for b in s.blocks) else 1
         for d in (.22, .37):
             paint.dashed(street.offset(run, side * d), .075, 1000, 0, YELLOW, [(y - 5, y + 5) for y, _ in crossings] + [(748, 776), (822, 850), (1084, 1096.5)])
+    for line in s.data["marks"]:  # eje de las demás calles
+        paint.dashed(street.resample([(x, street.NORTH - z) for x, z in line], 1), .1, 2, 4, WHITE)
     # dársenas pintadas y rótulos de calzada
     for lane, a, b, heading in (("N0", 749, 775, 1), ("S0", 823, 849, -1)):
         near, far = street.offset(lanes[lane], 1.5), street.offset(lanes[lane], -1.45)
@@ -103,6 +100,21 @@ def markings(s):
     return m
 
 
+def avenue(s):
+    """Tramos de bordillo de la calle principal, en el orden de su contorno."""
+    ahead = lambda p: 100 < p[0] < 215 and 676 < p[1] < 1149  # noqa: E731
+    for outline, _ in s.blocks:
+        start = next((i for i, p in enumerate(outline) if not ahead(p)), 0)
+        run = []
+        for p in outline[start:] + outline[:start + 1]:
+            if ahead(p):
+                run.append(p)
+            else:
+                if len(run) > 3:
+                    yield run
+                run = []
+
+
 def zig(paint, axis, y, mat):
     """Zigzag de aproximación al paso, a ambos lados."""
     for sign in (-1, 1):
@@ -116,26 +128,73 @@ def zig(paint, axis, y, mat):
 
 
 def lawns(s):
-    """Césped real de Overture: tepe sobre la acera con encintado de granito."""
+    """Césped real de Overture: tepe sobre la acera con encintado de granito; los caminos interiores son huecos."""
     m = Mesh()
     for q in s.data["greens"]:
-        line = street.resample([(x, street.NORTH - z) for x, z in q["outline"] + q["outline"][:1]], 1.5)[:-1]
-        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(line, line[1:] + line[:1]))
-        line = line if area > 0 else line[::-1]
-        inner = street.offset(line, .16, True)
-        xs, ys = [p[0] for p in line], [p[1] for p in line]
-        grid = np.array([(x, y) for x in np.arange(min(xs), max(xs), 2.2) for y in np.arange(min(ys), max(ys), 2.2)])
-        grid = grid[street.inside(inner, grid)]
-        near = np.min(np.hypot(*(grid[:, None] - np.array(inner)[None]).transpose(2, 0, 1)), 1) > .8
-        n = len(inner)
-        verts, _, faces, *_ = delaunay_2d_cdt([Vector(p) for p in inner + list(map(tuple, grid[near]))], [(i, (i + 1) % n) for i in range(n)], [], 1, 1e-4)
+        rings, borders = [], []
+        for k, source in enumerate([q["outline"], *q.get("holes", [])]):
+            line = street.resample([(x, street.NORTH - z) for x, z in source + source[:1]], 1.5 if len(source) < 40 else 3)[:-1]
+            line = line if (street.signed(line) > 0) == (k == 0) else line[::-1]  # el césped queda siempre a la izquierda
+            rings.append(line)
+            borders.append(street.offset(line, .16, True))
+        shape = (borders[0], borders[1:])
+        xs, ys = zip(*rings[0])
+        step = 2.2 if len(rings[0]) < 120 else 5
+        grid = np.array([(x, y) for x in np.arange(min(xs), max(xs), step) for y in np.arange(min(ys), max(ys), step)])
+        edge = np.array([p for r in borders for p in r])
+        grid = grid[street.within(shape, grid)]
+        if len(grid):
+            grid = grid[np.min(np.hypot(*(grid[:, None] - edge[None]).transpose(2, 0, 1)), 1) > .8]
+        coords, edges = [], []
+        for r in borders:
+            n, at = len(r), len(coords)
+            coords += [Vector(p) for p in r]
+            edges += [(at + i, at + (i + 1) % n) for i in range(n)]
+        verts, _, faces, *_ = delaunay_2d_cdt(coords + [Vector(p) for p in grid], edges, [], 0, 1e-4)
         xy = np.array([tuple(v) for v in verts])
         h = s.pavement(xy) + .07
-        for f in faces:
-            m.face([(*xy[i], h[i]) for i in f], "cesped", True)
-        low, top = s.pavement(np.array(line)), s.pavement(np.array(line)) + .09
-        outer = [[(x, y, z - .05) for (x, y), z in zip(line, low)], [(x, y, z) for (x, y), z in zip(line, top)], [(x, y, z) for (x, y), z in zip(inner, top)]]
-        m.grid(outer, "granito_claro", close=True, smooth=False)
+        inside = street.within(shape, np.array([xy[list(f)].mean(0) for f in faces]))
+        for f, ok in zip(faces, inside):
+            if ok:
+                (ax, ay), (bx, by), (cx, cy) = xy[f[0]], xy[f[1]], xy[f[2]]
+                f = f if (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) > 0 else f[::-1]
+                m.face([(*xy[i], h[i]) for i in f], "cesped", True)
+        for line, inner in zip(rings, borders):
+            low = s.pavement(np.array(line))
+            top = low + .09
+            outer = [[(x, y, z - .05) for (x, y), z in zip(line, low)], [(x, y, z) for (x, y), z in zip(line, top)], [(x, y, z) for (x, y), z in zip(inner, top)]]
+            m.grid(outer, "granito_claro", close=True, smooth=False)
+    return m
+
+
+def quays(s):
+    """Muros de ribera: paramento de granito hasta el agua y, en el Támesis, pretil corrido."""
+    m = Mesh()
+    x0, z0, x1, z1 = s.data["bounds"]
+    solids = [[(x, street.NORTH - z) for x, z in q] for q in s.data["solids"]]
+    for q in s.data["water"]:
+        for k, source in enumerate([q["outline"], *q.get("holes", [])]):
+            line = street.resample([(x, street.NORTH - z) for x, z in source + source[:1]], 5)
+            line = line if (street.signed(line[:-1]) > 0) == (k == 0) else line[::-1]  # agua a la izquierda, tierra a la derecha
+            p = np.array(line)
+            ok = (p[:, 0] >= x0) & (p[:, 0] <= x1) & (street.NORTH - p[:, 1] >= z0) & (street.NORTH - p[:, 1] <= z1)
+            back = np.array(street.offset(line, -1.2))
+            top = s.pavement(back)
+            river = q["kind"] == "river"
+            free = ok & ~street.inside(s.deck, back)
+            for solid in solids:
+                free &= ~street.inside(solid, back)
+            for i in range(len(line) - 1):
+                (ax, ay), (bx, by), d = line[i], line[i + 1], math.dist(line[i], line[i + 1])
+                if not (ok[i] and ok[i + 1]) or d < .01:
+                    continue
+                nx, ny = (by - ay) / d, -(bx - ax) / d  # hacia tierra
+                at = lambda x, y, out, z: (x + nx * out, y + ny * out, z)  # noqa: E731
+                profile = [(-.06, None), (-.06, 0)]
+                if river and free[i] and free[i + 1]:
+                    profile = [(-.3, None), (-.12, -.35), (-.2, -.3), (-.2, -.08), (-.06, 0), (-.06, .72), (-.14, .78), (-.14, .98), (.1, 1.08), (.5, 1.08), (.5, .8), (.42, .74), (.42, -.1)]
+                rows = [[at(x, y, out, q["level"] - 1.5 if z is None else h + z) for x, y, h in ((ax, ay, top[i]), (bx, by, top[i + 1]))] for out, z in profile]
+                m.grid(rows, "granito_claro", smooth=False)
     return m
 
 
@@ -159,6 +218,8 @@ def furnish(s, mats, col):
         count[name] += 1
     for b in s.data["barriers"]:
         line = [(x, street.NORTH - z) for x, z in b["line"]]
+        if b["kind"] in ("verja", "murete"):  # se reparten en el navegador: build_pieces.py
+            continue
         if b["kind"] == "bolardos":
             pairs, fine = along(line, 1.5)
             for a, _ in pairs:
@@ -175,53 +236,12 @@ def furnish(s, mats, col):
                     put("valla", lambda: props.fence_module(2.0), *a, math.atan2(c[1] - a[1], c[0] - a[0]), (math.dist(a, c) / 2, 1, 1))
     for q in s.data["signals"]:
         put("semaforo", props.signal, q["at"][0], street.NORTH - q["at"][1], 0 if q["faces"] == "S" else math.pi)
-    lamps = [p["at"] for p in s.data["props"] if p["kind"] == "farola" and 120 < p["at"][0] < 200]
-    lamps = [q for i, q in enumerate(lamps) if all(math.dist(q, r) > 3 for r in lamps[:i])]
-    for x, z in lamps:
-        put("farola", props.lamp, x, street.NORTH - z, math.pi / 2)
-    for y in (712, 752, 782, 822, 852, 882, 925, 960, 990, 1026, 1060, 1082, 1114, 1140):  # acera oeste sin farolas en los datos: ritmo estimado
-        kerb = min((p for k, _ in s.blocks for p in k if 100 < p[0] < 153), key=lambda p: abs(p[1] - y))
-        put("farola", props.lamp, kerb[0] - .75, y, math.pi / 2)
     for q in s.data["props"]:
         x, y = q["at"][0], street.NORTH - q["at"][1]
         if q["kind"] == "parada" and 140 < x < 180:
             put("parada", props.bus_stop, x, y, math.pi if x < 160 else 0)
             put("papelera", props.litter_bin, x + (-.4 if x < 160 else .4), y + 3.2)
-    variants = []
-    leaf = foliage(mats)
-    for seed in (4, 9, 21):
-        wood, leaves, middle = tree.tree(seed)
-        a = wood.data(f"tronco_{seed}", {"corteza": mats["corteza"]})
-        a.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
-        variants.append((a, tree.leaf_mesh(leaves, middle, leaf)))
-    rng = random.Random(3)
-    for i, q in enumerate([p for p in s.data["props"] if p["kind"] == "arbol" and p["at"][0] > 118]):
-        x, y, k = q["at"][0], street.NORTH - q["at"][1], rng.uniform(.8, 1.1)
-        where = Matrix.Translation((x, y, s.pavement([(x, y)])[0])) @ Matrix.Rotation(rng.uniform(0, 6.28), 4, "Z") @ Matrix.Scale(k, 4)
-        for mesh in variants[i % 3]:
-            place(f"arbol_{i}_{mesh.name[:4]}", mesh, col, where)
-    print("MOBILIARIO", count, "arboles", i + 1)
-
-
-def foliage(mats):
-    mat = bpy.data.materials.new("follaje")
-    mat.use_nodes = True
-    nodes, links = mat.node_tree.nodes, mat.node_tree.links
-    shader, image = nodes["Principled BSDF"], nodes.new("ShaderNodeTexImage")
-    image.image = bpy.data.images.load(os.path.join(TEXTURES, "follaje.png"))
-    links.new(image.outputs[0], shader.inputs["Base Color"])
-    cut = nodes.new("ShaderNodeMath")
-    cut.operation, cut.inputs[1].default_value = "GREATER_THAN", .45
-    links.new(image.outputs[1], cut.inputs[0])
-    links.new(cut.outputs[0], shader.inputs["Alpha"])
-    shader.inputs["Roughness"].default_value = .7
-    mats["follaje"] = mat
-    bark = bpy.data.materials.new("corteza")
-    bark.use_nodes = True
-    bark.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.17, .15, .11, 1)
-    bark.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .9
-    mats["corteza"] = bark
-    return mat
+    print("MOBILIARIO", count)
 
 
 def tint(mesh, s):
@@ -250,6 +270,9 @@ def main():
     green = lawns(s).data("cesped", mats)
     green.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
     place("cesped", green, col)
+    wall = quays(s).data("riberas", mats)
+    wall.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
+    place("riberas", wall, col)
     paint = markings(s).data("marcas", mats)
     paint.color_attributes.new("Oclusion", "BYTE_COLOR", "CORNER")
     place("marcas", paint, col)

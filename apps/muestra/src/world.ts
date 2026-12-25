@@ -1,15 +1,18 @@
-import { Box3, CircleGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PointLight, Vector3 } from 'three';
+import { Box3, CircleGeometry, Color, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Path, PointLight, Shape, ShapeGeometry, Vector3 } from 'three';
 import type { Camera, Scene, Texture } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { type Point2, type SectorData, Terrain, contains } from '#core';
 import streetUrl from '../../../assets-src/street/street.glb?url';
+import piecesUrl from '../../../assets-src/street/piezas.glb?url';
 import monumentsUrl from '../../../assets-src/landmarks/monuments.glb?url';
 import towerUrl from '../../../assets-src/landmarks/elizabeth_tower.glb?url';
 import { Batches } from './batches.ts';
 import { buildHouses, loadHouses } from './houses.ts';
+import { Scatter } from './scatter.ts';
 import type { Mood } from './sky.ts';
 import { lightAt } from './vehicles.ts';
+import { Water } from './water.ts';
 
 /** Dos niveles de detalle por bloque: `buildings/<bloque>/lod0.glb` y `lod1.glb`. */
 const BLOCKS = import.meta.glob<string>('../../../assets-src/buildings/*/lod*.glb', { query: '?url', import: 'default', eager: true });
@@ -32,16 +35,18 @@ export class World {
   readonly #batches: Batches;
   readonly #monuments: readonly Box3[];
   readonly #lenses: InstancedMesh;
+  readonly #scatter: Scatter;
+  readonly #water: Water;
   readonly #lamps: Vector3[] = [];
   readonly #pool: PointLight[] = [];
   readonly #houses: readonly MeshStandardMaterial[];
   #night = false;
 
-  private constructor(scene: Scene, sector: SectorData, street: Group, tower: Group, monuments: Group, blocks: readonly Block[], houses: MeshStandardMaterial[]) {
+  private constructor(scene: Scene, sector: SectorData, street: Group, pieces: Group, tower: Group, monuments: Group, blocks: readonly Block[], houses: MeshStandardMaterial[]) {
     this.#sector = sector;
     this.terrain = new Terrain(sector);
     scene.add(street, monuments);
-    this.#shareTextures(blocks, monuments);
+    this.#shareTextures(blocks, monuments, pieces);
     monuments.updateMatrixWorld(true);
     this.#monuments = sector.monuments.flatMap(({ id }) => monuments.getObjectByName(id) ?? []).map((o) => new Box3().setFromObject(o));
     for (const { mark, near, far } of blocks) {
@@ -56,26 +61,19 @@ export class World {
     this.#batches = new Batches(blocks.flatMap(({ near, far }) => [...near.children, ...far.children]));
     for (const { far } of this.#swaps) if (far) this.#batches.show(far, false);
     scene.add(this.#batches.root);
-    street.traverse((o) => {
-      if (o instanceof InstancedMesh && /farola/.test(`${o.name}${o.parent?.name}`) && materialName(o) === 'cristal_farola') {
-        const m = new Matrix4();
-        o.geometry.computeBoundingBox(); // la compresión cambia la escala local: se usa el centro del farol
-        const lantern = o.geometry.boundingBox!.getCenter(new Vector3());
-        for (let i = 0; i < o.count; i++) {
-          o.getMatrixAt(i, m);
-          this.#lamps.push(lantern.clone().applyMatrix4(m.premultiply(o.matrixWorld)));
-        }
-      }
-    });
+    this.#scatter = new Scatter(pieces, sector, this.terrain);
+    this.#prepare(this.#scatter.root);
+    this.#lamps.push(...this.#scatter.lamps);
+    for (const { near, box } of this.#swaps) if (near.name.startsWith('candelabro')) this.#lamps.push(box.getCenter(new Vector3()).setY(box.min.y + 4)); // farolas del puente
+    this.#water = new Water(sector.water);
+    scene.add(this.#scatter.root, this.#water.root);
     for (let i = 0; i < 8; i++) {
       const light = new PointLight(0xffc48a, 0, 42, 1.7);
       this.#pool.push(light);
       scene.add(light);
     }
     // más allá del sector no hay calles modeladas: un plano neutro evita que los edificios lejanos floten
-    const plain = new Mesh(new CircleGeometry(1500, 48).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0x8b8a84, roughness: 1 }));
-    plain.position.set(160, 2.6, 160);
-    scene.add(plain);
+    scene.add(surroundings(sector));
     this.#houses = houses;
     this.volumes = buildHouses(sector, houses);
     scene.add(this.volumes);
@@ -86,11 +84,11 @@ export class World {
   static async create(scene: Scene, sector: SectorData): Promise<World> {
     const marks = sector.landmarks.filter((m) => m.asset.startsWith('buildings/'));
     const level = (asset: string, n: number): Promise<Group> => load(BLOCKS[`../../../assets-src/${asset}/lod${n}.glb`]!);
-    const [street, tower, monuments, houses, ...blocks] = await Promise.all([
-      load(streetUrl), load(towerUrl), load(monumentsUrl), loadHouses(),
+    const [street, pieces, tower, monuments, houses, ...blocks] = await Promise.all([
+      load(streetUrl), load(piecesUrl), load(towerUrl), load(monumentsUrl), loadHouses(),
       ...marks.map(async (mark) => ({ mark, near: await level(mark.asset, 0), far: await level(mark.asset, 1) })),
     ] as const);
-    return new World(scene, sector, street as Group, tower as Group, monuments as Group, blocks as Block[], houses as MeshStandardMaterial[]);
+    return new World(scene, sector, street as Group, pieces as Group, tower as Group, monuments as Group, blocks as Block[], houses as MeshStandardMaterial[]);
   }
 
   /** Elizabeth Tower en su sitio, con las agujas en hora de Londres. */
@@ -141,13 +139,16 @@ export class World {
     root.traverse((o) => {
       if (!(o instanceof Mesh)) return;
       const material = o.material as MeshStandardMaterial;
-      const flat = /pintura|tactil|asfalto|losa/.test(material.name);
+      const flat = /pintura|tactil|asfalto|losa|grava|cesped/.test(material.name);
       o.castShadow = !flat && material.name !== 'vidrio';
       o.receiveShadow = true;
       if (this.#original.has(material)) return;
       for (const map of [material.map, material.normalMap, material.roughnessMap] as (Texture | null)[]) if (map) map.anisotropy = 8;
       if (/pintura|tactil/.test(material.name)) Object.assign(material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-      if (material.name === 'follaje') Object.assign(material, { transparent: false, alphaTest: 0.45, alphaToCoverage: true });
+      if (material.name === 'follaje') {
+        Object.assign(material, { transparent: false, alphaTest: 0.45, alphaToCoverage: true, roughness: 1, envMapIntensity: 0.7 });
+        material.color.setRGB(1.35, 1.25, 0.8); // sin el velo azul del cielo en la copa
+      }
       if (material.name === 'vidrio') Object.assign(material, { depthWrite: false, opacity: 0.62, envMapIntensity: 1.5 });
       if (material.name === 'asfalto') this.road.push(o), (material.envMapIntensity = 0.8);
       this.#original.set(material, { color: material.color.clone(), roughness: material.roughness });
@@ -184,11 +185,12 @@ export class World {
       for (const [name, list] of this.#materials) if (pattern.test(name)) list.forEach(change);
     };
     if (this.#night) {
-      each(/asfalto|losa|granito_claro|tactil|pintura/, (m) => {
+      each(/asfalto|losa|granito_claro|tactil|pintura|grava/, (m) => {
         m.color.multiplyScalar(0.6);
         m.roughness *= m.name === 'asfalto' ? 0.24 : 0.34;
       });
     }
+    this.#water.setMood(mood);
     for (const m of this.#houses) m.emissiveIntensity = this.#night ? 0.55 : 0;
     each(/^cristal_farola$/, (m) => (m.emissive.set(0xffc27a), (m.emissiveIntensity = this.#night ? 9 : 0)));
     each(/^esfera$/, (m) => (m.emissive.set(0xfff0c8), (m.emissiveIntensity = this.#night ? 1.6 : 0)));
@@ -197,6 +199,8 @@ export class World {
 
   /** Nivel de detalle, semáforos y farolas cercanas. */
   update(camera: Camera, time: number, detailRadius: number): void {
+    this.#scatter.update(camera, detailRadius);
+    this.#water.update(time);
     for (const swap of this.#swaps) {
       const distance = swap.box.distanceToPoint(camera.position);
       // un margen de 6 m evita que una pieza cambie de detalle una y otra vez en el límite
@@ -220,9 +224,11 @@ export class World {
     });
   }
 
-  /** Dentro de un edificio, de una fachada terminada o de un monumento. */
+  /** Dentro de un edificio, de una fachada terminada o de un monumento, en el agua o fuera de la zona. */
   blocked = (x: number, z: number): boolean => {
     const inside = (outline: readonly Point2[]): boolean => near(outline, x, z) && contains(outline, x, z);
+    const [x0, z0, x1, z1] = this.#sector.bounds;
+    if (x < x0 + 1 || z < z0 + 1 || x > x1 - 1 || z > z1 - 1 || this.terrain.onWater(x, z)) return true;
     if (this.#sector.solids.some(inside) || this.#monuments.some((b) => x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z)) return true;
     return this.volumes.visible && this.#sector.buildings.some((b) => inside(b.outline));
   };
@@ -233,6 +239,20 @@ interface Block {
   readonly mark: Landmark;
   readonly near: Group;
   readonly far: Group;
+}
+
+/** Fuera de la zona no hay calles modeladas: un plano neutro, abierto en la zona y en el río, evita que lo lejano flote. */
+function surroundings({ bounds: [x0, z0, x1, z1], water }: SectorData): Mesh {
+  const ring = (shape: Path, points: readonly Point2[]): Path => {
+    points.forEach(([x, z], i) => (i ? shape.lineTo(x, -z) : shape.moveTo(x, -z)));
+    shape.closePath();
+    return shape;
+  };
+  const shape = ring(new Shape(), [[-1400, -1300], [1800, -1300], [1800, 1700], [-1400, 1700]]) as Shape;
+  shape.holes.push(ring(new Path(), [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]));
+  const mesh = new Mesh(new ShapeGeometry(shape).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0x8b8a84, roughness: 1 }));
+  mesh.position.y = Math.min(...water.filter((w) => w.kind === 'river').map((w) => w.level)) - 0.25; // el río pasa por encima
+  return mesh;
 }
 
 /** Marco de un activo: X local de `at` a `toward`, Z hacia la calle. */

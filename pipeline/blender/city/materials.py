@@ -12,7 +12,7 @@ TINTS = {  # tono lineal que se hornea en los vértices
     "ladrillo_rojo": (.80, .25, .15), "ladrillo_gris": (.66, .52, .34), "ladrillo_ambar": (.95, .62, .30),
     "terracota": (.98, .62, .33), "piedra_bath": (1, .84, .58), "arenisca": (.72, .30, .20),
 }
-GROUND = ("asfalto", "losa", "granito_claro", "tactil", "cesped")
+GROUND = ("asfalto", "losa", "grava", "granito_claro", "tactil", "cesped")
 
 PLAIN = {  # color lineal, metal, rugosidad
     "bronce": ((.13, .098, .070), .45, .48), "bronce_negro": ((.070, .068, .072), .4, .48),
@@ -23,7 +23,7 @@ PLAIN = {  # color lineal, metal, rugosidad
     "pintura_blanca": ((.62, .62, .58), 0, .7), "pintura_amarilla": ((.62, .36, .03), 0, .7), "pintura_roja": ((.33, .03, .025), 0, .75),
     "negro": ((.012, .012, .013), .2, .32), "dorado": ((.75, .5, .16), 1, .3), "gris": ((.35, .36, .37), .5, .4), "lente": ((.02, .02, .02), 0, .15),
     "cristal_farola": ((.8, .78, .7), 0, .25), "rojo_senal": ((.55, .02, .02), 0, .35), "teja_hierro": ((.075, .085, .09), .35, .5), "teja_clara": ((.34, .36, .37), .2, .5), "azul_prusia": ((.008, .018, .05), .2, .35), "esfera": ((.82, .82, .76), 0, .35), "boton": ((.8, .55, .02), 0, .4),
-    "estuco": ((.66, .64, .57), 0, .62), "puerta": ((.012, .02, .016), 0, .22), "escaparate": ((.022, .024, .026), .2, .38), "rotulo": ((.10, .012, .012), 0, .3), "barro": ((.36, .15, .07), 0, .85), "granito_rojo": ((.21, .105, .085), 0, .3),
+    "verde_puente": ((.055, .15, .085), 0, .45), "estuco": ((.66, .64, .57), 0, .62), "puerta": ((.012, .02, .016), 0, .22), "escaparate": ((.022, .024, .026), .2, .38), "rotulo": ((.10, .012, .012), 0, .3), "barro": ((.36, .15, .07), 0, .85), "granito_rojo": ((.21, .105, .085), 0, .3),
 }
 
 

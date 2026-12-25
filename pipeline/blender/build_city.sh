@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reconstruye los activos de la muestra desde cero: texturas, .blend, GLB comprimidos.
-# Uso: pipeline/blender/build_city.sh <python con numpy y Pillow> <blender> [treasury|tower|east|foreign_office|cabinet_office|defence|banqueting_house|horse_guards|parliament|parliament_towers|westminster_hall|abbey|st_margarets|monuments|facade|street|all]
+# Uso: pipeline/blender/build_city.sh <python con numpy y Pillow> <blender> [treasury|tower|east|foreign_office|cabinet_office|defence|banqueting_house|horse_guards|parliament|parliament_towers|westminster_hall|abbey|st_margarets|treasury_south|treasury_west|treasury_towers|treasury_courts|foreign_office_rest|westminster_bridge|monuments|facade|street|pieces|all]
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 python=$1 blender=$2 what=${3:-all} city=pipeline/blender/city tmp=data/build/city
@@ -21,12 +21,14 @@ if [[ $what == all || $what == east ]]; then
   for l in 0 1; do node pipeline/blender/pack.ts "$tmp/east/lod$l.glb" assets-src/buildings/east/lod$l.glb piedra_lisa,piedra_sillar,piedra_rustica,piedra_vermiculada; done
   cp "$tmp/east/east_north.blend" "$tmp/east/east_south.blend" assets-src/buildings/east/
 fi
-for block in foreign_office cabinet_office defence banqueting_house horse_guards parliament parliament_towers westminster_hall abbey st_margarets; do
+for block in foreign_office cabinet_office defence banqueting_house horse_guards parliament parliament_towers westminster_hall abbey st_margarets treasury_south treasury_west treasury_towers treasury_courts foreign_office_rest westminster_bridge; do
   if [[ $what == all || $what == "$block" ]]; then
     "$python" $city/stone.py "$tmp/tex"
+    shared=
+    case $block in treasury_*|foreign_office_rest|westminster_bridge) shared=piedra_lisa,piedra_sillar,piedra_rustica,piedra_vermiculada ;; esac  # esas imágenes ya viajan en buildings/treasury
     run $city/build_west.py -- "$tmp/tex" "$tmp/$block" $block
     mkdir -p "assets-src/buildings/$block"
-    for l in 0 1; do node pipeline/blender/pack.ts "$tmp/$block/lod$l.glb" "assets-src/buildings/$block/lod$l.glb"; done
+    for l in 0 1; do node pipeline/blender/pack.ts "$tmp/$block/lod$l.glb" "assets-src/buildings/$block/lod$l.glb" $shared; done
     cp "$tmp/$block/$block.blend" "assets-src/buildings/$block/"
   fi
 done
@@ -53,4 +55,11 @@ if [[ $what == all || $what == street ]]; then
   run $city/build_street.py -- assets-src/sectors/parliament-street.json "$tmp/tex" "$tmp/street"
   node pipeline/blender/pack.ts "$tmp/street/street.glb" assets-src/street/street.glb
   cp "$tmp/street/street.blend" assets-src/street/
+fi
+if [[ $what == all || $what == pieces ]]; then
+  "$python" $city/stone.py "$tmp/tex"
+  "$python" $city/ground.py "$tmp/tex"
+  run $city/build_pieces.py -- "$tmp/tex" "$tmp/pieces"
+  node pipeline/blender/pack.ts "$tmp/pieces/piezas.glb" assets-src/street/piezas.glb piedra_lisa
+  cp "$tmp/pieces/piezas.blend" assets-src/street/
 fi

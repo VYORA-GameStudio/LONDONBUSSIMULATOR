@@ -242,10 +242,10 @@ def cartouche(m, x, z, y, h=1.15, w=0.8):
     m.tube([(x - w * .3, f - .05, z + h * .5), (x, f - .1, z + h * .42), (x + w * .3, f - .05, z + h * .5)], .05, STONE, 5)
 
 
-def blob(m, c, r, squash=1.0, seg=6):
+def blob(m, c, r, squash=1.0, seg=6, mat=STONE):
     """Bulto redondeado de bajo coste para frutas, flores y cabezas."""
     x, y, z = c
-    m.lathe([(r * math.sin(t), z - r * squash * math.cos(t)) for t in (.25, .9, 1.57, 2.25, 2.9)], (x, y), STONE, seg)
+    m.lathe([(r * math.sin(t), z - r * squash * math.cos(t)) for t in (.25, .9, 1.57, 2.25, 2.9)], (x, y), mat, seg)
 
 
 def garland(m, start, end, sag, y, rng, size=.13):

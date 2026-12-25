@@ -11,7 +11,8 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"  # no se sube a Git
 # Zonas en EPSG:27700: oeste, sur, este, norte. «piloto» incluye entero el Palacio de Westminster.
-ZONES = {"piloto": (529_800, 179_300, 530_400, 180_700)}
+ZONES = {"piloto": (529_800, 179_300, 530_400, 180_700),
+         "westminster": (529_600, 179_150, 530_800, 180_450)}  # añade el Támesis, el puente y la orilla de Lambeth
 AGENT = "LondonBusSimulator-pipeline/0.1"
 RETRY = (404, 429, 500, 502, 503, 504)  # el servicio LiDAR da 404 pasajeros en teselas que existen
 

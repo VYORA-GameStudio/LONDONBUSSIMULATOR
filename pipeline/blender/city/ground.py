@@ -90,6 +90,13 @@ def main(out):
         file = os.path.join(out, f"cesped_{kind}.jpg")
         Image.open(file).resize((640, 640), Image.LANCZOS).save(file, quality=80)
 
+    # gravilla compactada de Horse Guards Parade: tono arena, casi lisa
+    light = .6 + .05 * grain + .012 * mottle + .012 * clouds
+    save(out, "grava", .0009 * grain + .0002 * mottle, np.dstack([light, light * .87, light * .7]), .93 + .03 * grain)
+    for kind in ("color", "normal", "rugosidad"):
+        file = os.path.join(out, f"grava_{kind}.jpg")
+        Image.open(file).resize((512, 512), Image.LANCZOS).save(file, quality=80)
+
     # pavimento táctil de botones: 400 mm con 6 x 6 botones
     u = np.arange(N) / N * SIZE / (.4 / 6)
     du, dv = np.meshgrid((u % 1 - .5) * .0667, (u % 1 - .5) * .0667)
@@ -100,6 +107,10 @@ def main(out):
     seam = np.maximum(edge[None], edge[:, None])
     light = .62 + .05 * mottle * .5 + .05 * button - .22 * seam + .02 * clouds
     save(out, "tactil", .005 * button - .003 * seam, np.dstack([light * .78, light * .42, light * .36]), .82 + .02 * mottle)
+
+    for kind in ("color", "normal", "rugosidad"):
+        file = os.path.join(out, f"tactil_{kind}.jpg")
+        Image.open(file).resize((512, 512), Image.LANCZOS).save(file, quality=82)
 
 
 if __name__ == "__main__":

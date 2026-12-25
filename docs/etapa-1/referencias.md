@@ -23,11 +23,35 @@ Las medidas verticales salen de la foto frontal de Carlos Delgado, rectificada c
 | [HM Treasury (geograph 2194125).jpg](https://commons.wikimedia.org/wiki/File:HM_Treasury_%28geograph_2194125%29.jpg) | PAUL FARMER | CC BY-SA 2.0 |
 | [HM Treasury east entrance.jpg](https://commons.wikimedia.org/wiki/File:HM_Treasury_east_entrance.jpg) | JamesF | CC BY-SA 3.0 |
 
+### Resto del edificio
+
+| Dato | Valor | Origen |
+|---|---|---|
+| Planta, torres, patios | 215 × 97 m, patio circular de 46 m | Overture y LiDAR |
+| Cornisa y torres | 29-30 m y 37-40 m ODN | LiDAR |
+| Dos torres con cúpula al sur | 51 m ODN | LiDAR |
+| Centro sur retranqueado, con pórtico de columnas pareadas y ático de óculos entre pabellones con cúpulas de tres cuerpos | — | [Ficha del edificio protegido](https://britishlistedbuildings.co.uk/101066103) |
+
+**Estimado:** el reparto de vanos, el dibujo de las cúpulas, el centro del frente oeste (repite el pórtico) y los patios. La ficha habla de un arco triple en el centro sur; el modelo lleva todavía la portada de Parliament Street.
+
 ## Foreign Office y arco de King Charles Street
 
 - **Medido en foto:** seis vanos por ala, tres en el centro, niveles, ventanas tripartitas y tímpanos con busto.
 - **Real:** largo, retranqueos y altura del arco (11,7 m), de la planta y el LiDAR.
 - **Interpretado:** estatuas, relieves, rejas y la cubierta.
+
+El resto del edificio sigue la planta de Overture y las alturas de LiDAR (cubiertas a 29-33 m, pabellón noroeste a 34 m y torre a 45 m ODN). **Estimado:** vanos, torre, patios y cubiertas.
+
+## Puente de Westminster y Támesis
+
+| Dato | Valor | Origen |
+|---|---|---|
+| Arcos | Siete elípticos; luces de 96 a 120 pies (29 a 37 m) | [Grace's Guide](https://www.gracesguide.co.uk/Westminster_Bridge,_London) |
+| Ancho | 26 m (85 pies; Grace's Guide da 88) | [Structurae](https://structurae.net/en/structures/westminster-bridge-1862) y Overture |
+| Pilas y rasante | Posición real; tablero a 8,5-10,6 m ODN | Overture y LiDAR |
+| Lámina de agua | 3,15 m ODN el río y 1,46 el lago | LiDAR, en el momento del vuelo |
+
+La suma de luces y pilas del modelo (247 m) coincide con el hueco real de 249 m. **Estimado:** luces intermedias, tracería, escudos, farolas y tono del verde. Las farolas de delfines interpretan las de George Vulliamy (1870).
 
 ## Cabinet Office
 

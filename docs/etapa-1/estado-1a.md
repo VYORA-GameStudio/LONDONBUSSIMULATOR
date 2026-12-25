@@ -7,22 +7,26 @@
 | Elemento | Estado |
 |---|---|
 | Government Offices Great George Street, fachada a Parliament Street | Modelada en dos niveles de detalle, **aprobada por ti el 25-12-2026** |
+| Government Offices Great George Street, resto del edificio | Los cuatro frentes, seis torres, dos de ellas con cúpula, patio circular, dos patios rectangulares y cubiertas. **Pendiente de tu aprobación** |
+| Foreign Office, resto del edificio | Frentes a Downing Street, al parque y a King Charles Street, pabellón, torre, cuatro patios y cubiertas; vanos simplificados. **Pendiente de tu aprobación** |
+| Támesis y puente de Westminster | Río desde el Embankment hasta Lambeth, con muros de ribera, farolas de delfines y el puente de siete arcos en dos niveles. **Pendiente de tu aprobación** |
+| Suelo de la zona ampliada | 890 × 811 m de St James's Park a Lambeth: calzadas, aceras, césped, caminos, lago, Horse Guards Parade, verjas, farolas y 465 árboles con posición real. **Pendiente de tu aprobación** |
+| Orilla de Lambeth | County Hall y el hospital St Thomas' llevan la fachada corriente de forma **provisional**; el London Eye y la pasarela del lago **no están** |
 | Elizabeth Tower | Modelada, con las agujas en hora de Londres; tejado en gris claro, como quedó tras la restauración; falta contrastar el ornamento con fotos |
 | Calzada, bordillos, aceras, marcas, farolas, semáforos, vallas, bolardos y árboles | Modelados |
 | Foreign Office, con el arco de King Charles Street | Modelado en dos niveles, **aprobado el 25-12-2026** |
-| Cabinet Office, 23 vanos a Whitehall | Modelada en dos niveles, **aprobada el 25-12-2026** |
+| Cabinet Office, 23 vanos a Whitehall | Frente modelado en dos niveles, **aprobada el 25-12-2026** |
 | Acera este: números 34 a 54, 85, Richmond Terrace y Richmond House | Diecisiete frentes distintos en dos niveles, **aprobados el 25-12-2026**. Qué es estimado: [referencias.md](referencias.md) |
-| Ministerio de Defensa | Edificio completo en dos niveles, pendiente de tu aprobación. Flanco sur y frente del río, estimados |
-| Cenotafio y estatua del conde Haig | Modelados, pendientes de tu aprobación |
+| Ministerio de Defensa | Edificio completo en dos niveles, **aprobado por ti el 25-12-2026**. Flanco sur y frente del río, estimados |
+| Cenotafio y estatua del conde Haig | Modelados, **aprobados por ti el 25-12-2026** |
 | Mujeres de la II Guerra Mundial, Slim, Alanbrooke y Montgomery | En su sitio y con su nombre, **con figuras neutras por decisión tuya del 25-12-2026** |
 | Casas corrientes | Un solo modelo en cuatro acabados (ladrillo rojo, ladrillo de Londres, estuco y piedra), por decisión tuya del 25-12-2026. Con portales, balcones, frontones, cornisas, mansardas, buhardillas, chimeneas y ventanas encendidas de noche. Pendiente de tu aprobación. Planta y altura medidas; aspecto, inventado |
-| Banqueting House | Modelada en dos niveles, pendiente de tu aprobación. Costado norte y frente este, estimados |
-| Horse Guards | Modelado en dos niveles, con patio, torrecilla del reloj y garitas, pendiente de tu aprobación. El frente a Horse Guards Parade va simplificado |
+| Banqueting House | Modelada en dos niveles, **aprobado por ti el 25-12-2026**. Costado norte y frente este, estimados |
+| Horse Guards | Modelado en dos niveles, con patio, torrecilla del reloj y garitas, **aprobado por ti el 25-12-2026**. El frente a Horse Guards Parade va simplificado |
 | Whitehall entre Haig y Horse Guards | Calle prolongada 70 m, solo para dar frente a esos dos edificios. Bordillos e isletas de Whitehall reales; marcas, farolas y bolardos nuevos, estimados. Falta el paso de peatones con semáforo que hay junto a Horse Guards Avenue |
 | Palacio de Westminster y Westminster Hall | Exterior completo en dos niveles, con Victoria Tower, Central Tower, St Stephen's y los patios, **aprobado por ti el 25-12-2026**. Los frentes al río y al sur, que no se ven desde la calle, van simplificados. Qué es estimado: [referencias.md](referencias.md) |
-| Abadía de Westminster, sala capitular y Weston Tower | Exterior completo en dos niveles, pendiente de tu aprobación. El lado sur va simplificado y el claustro sigue como volumen corriente. Qué es estimado: [referencias.md](referencias.md) |
-| St Margaret's | Exterior completo en dos niveles, pendiente de tu aprobación. Planta y alturas medidas; **el detalle es estimado, porque no se ha podido contrastar con fotos** |
-| Suelo al sur de Parliament Square | **Sin modelar.** El sector acaba ahí: Old Palace Yard, Cromwell Green y el entorno de la Abadía son un plano neutro, sin césped, estatuas ni verjas |
+| Abadía de Westminster, sala capitular y Weston Tower | Exterior completo en dos niveles, **aprobado por ti el 25-12-2026**. El lado sur va simplificado y el claustro sigue como volumen corriente. Qué es estimado: [referencias.md](referencias.md) |
+| St Margaret's | Exterior completo en dos niveles, **aprobado por ti el 25-12-2026**. Planta y alturas medidas; **el detalle es estimado, porque no se ha podido contrastar con fotos** |
 | 10 Downing Street y Old War Office | **Volúmenes lisos sin modelar**: son monumentos y no deben llevar la fachada corriente |
 | Versión para móvil | Calidad media, pantalla completa en horizontal y controles táctiles. Probada por ti en un iPhone 18 Pro Max el 25-12-2026: gráficos bien, algún pantallazo negro (corregido, falta que lo confirmes) y margen para ir más fluida. Detalle en [movil.md](movil.md) |
 | Autobús New Routemaster | Exterior propio en dos niveles de detalle, **aprobado por ti el 25-12-2026**. Circula guiado, para en su parada y abre puertas. Interior provisional. Detalle en [autobus.md](autobus.md) |
@@ -32,6 +36,8 @@
 El sector lleva el origen de cada elemento. Reales: plantas, posición del mobiliario y árboles, vallas, isletas de la plaza, césped, monumentos y pasos. **Estimados:** forma de las isletas de los monumentos y corte de los carriles interiores junto a ellas, anchura y número de carriles, marcas viales, colocación de semáforos y sus tiempos, y parte de las alturas.
 
 No hay logotipos de TfL: las paradas usan una placa neutra.
+
+En la zona ampliada son reales plantas, orillas, césped, caminos, verjas, ejes de calle y árboles; la rasante sale del LiDAR. **Estimados:** el ancho de las calles sin bordillo en los datos, las líneas de eje, un centenar de farolas, las del pretil del río, el color del agua y las mareas, que no cambian: la lámina está al nivel que tenía al medirse.
 
 ## Criterios
 
@@ -47,7 +53,7 @@ No hay logotipos de TfL: las paradas usan una placa neutra.
 
 ## Probado sin GPU
 
-Las 39 vistas se dibujan en WebGL sin errores, con un máximo de 2,81 millones de triángulos y 288 llamadas. **Falta medirlo en tu PC.** Las vistas nuevas se han probado también de noche (8, 34 y 38), en nublado (34 y 35) y en WebGPU (34 y 38), y la versión móvil, en dos teléfonos emulados. El motor sigue sin decidir.
+Las 53 vistas se dibujan en WebGL sin errores, con un máximo de 3,40 millones de triángulos y 324 llamadas en calidad alta (antes, 2,81 y 288). **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (40, 45 y 47), en nublado (1, 44 y 49) y en WebGPU (44 y 51), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
 
 ## Antes de publicar
 
