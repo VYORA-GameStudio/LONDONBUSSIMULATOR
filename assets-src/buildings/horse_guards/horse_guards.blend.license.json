@@ -4,5 +4,5 @@
   "source": "propio",
   "license": "LicenseRef-LBS-Original",
   "checkedOn": "2026-12-25",
-  "notes": "Geometría propia hecha por script. Planta: Overture/OpenStreetMap (© colaboradores de OpenStreetMap, ODbL); alturas: LiDAR de la Environment Agency (OGL v3). Fachadas y torrecilla contadas sobre una fotografía aérea del Ministerio de Defensa (45152987, Crown copyright, OGL v3), solo como referencia. El frente a Horse Guards Parade está simplificado."
+  "notes": "Geometría propia hecha por script. Planta: Overture/OpenStreetMap (© colaboradores de OpenStreetMap, ODbL); alturas: LiDAR de la Environment Agency (OGL v3). Fachadas y torrecilla contadas sobre una fotografía aérea del Ministerio de Defensa (45152987, Crown copyright, OGL v3), solo como referencia. El frente a Horse Guards Parade sigue la ficha 1066100 de Historic England y dos fotografías pequeñas de Wikimedia Commons, solo como referencia; molduras, costados e interior del pasadizo, estimados."
 }

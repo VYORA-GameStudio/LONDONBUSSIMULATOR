@@ -140,14 +140,17 @@ def horse_guards(define, put):
     c = hg.C
     define("centro", hg.centre(), shift(c - 6.15, 25.1))
     define("torrecilla", hg.turret(), shift(c, 37.2))
-    define("frente_oeste", hg.rear(), shift(c + 13, 47.8) @ Matrix.Rotation(math.pi, 4, "Z"))
+    west = lambda x, y: shift(x, y) @ Matrix.Rotation(math.pi, 4, "Z")  # noqa: E731
+    define("frente_oeste", hg.rear(), west(c + 9.45, 47.8))
+    # piezas simétricas del frente a la explanada: su borde norte y la línea de fachada
+    for name, make, x, wide, y in (("torre_oeste", lambda: hg.tower(7.2, 7.1, True), 34.5, 7.2, 49.9), ("cuerpo_bajo", hg.lodge, 27.3, 16.8, 42.75), ("pabellon_oeste", hg.parade, 10.5, 13.1, 48.0)):
+        define(name, make(), west(x, y))
+        put(name, west(2 * c - x + wide, y))
     define("verja", hg.screen(), shift(c))
-    for name, make, x, y in (("pabellon", hg.wing, 2.6, 0), ("galeria", hg.link, 10.3, 11.4), ("ala", hg.range_, 10.4, 20.7), ("pabellon_oeste", hg.parade, -2.6, 31.8),
+    for name, make, x, y in (("pabellon", hg.wing, 2.6, 0), ("galeria", hg.link, 10.3, 11.4), ("ala", hg.range_, 10.4, 20.7),
                              ("torre", hg.tower, 28.7, 20.7), ("garita", hg.sentry, c - 8.1, .3)):
         define(name, make(), shift(x, y))
         put(name, shift(2 * c - x, y, mirror=True))
-    for x in (28.7, 2 * c - 28.7):  # torres traseras, giradas hacia la Parade
-        put("torre", shift(x if x < c else x - 5.8, 42.9))
 
 
 def parliament(define, put):

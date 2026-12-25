@@ -150,6 +150,7 @@ WHOLE = ("43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5",
          "d711565b", "0d66f518", "123e5f89", "d1032f3a", "0d3016a5", "23166628", "5db66eb3", "a4e59ecb", "50c8443b", "e3b44eb9", "75783360")  # hospital St Thomas'
 # monumentos que tendrán modelo propio: hasta entonces, volumen liso y no la fachada corriente
 PENDING = {}
+PASSAGE = [(94.4, -93.9), (57.4, -85.2)]  # nave central de Horse Guards, abierta de Whitehall a la explanada
 SKIP = ("London Eye", "31a19235")  # no son volúmenes: la noria es un activo propio y la pasarela del lago está sin modelar
 EAST = ("0633de32", "dccaee7a", "cd6ee9df", "7a00d152", "c0fe1c26", "2f8b9151")
 # cuerpos lisos tras las fachadas de la acera este: norte, sur, oeste, este y altura (bajo el antepecho)
@@ -176,7 +177,7 @@ def without_modelled(buildings):
     for i, (z0, z1, x0, x1, height) in enumerate(BODIES):
         add(f"este-cuerpo-{i}", shapely.box(x0, z0, x1, z1), height)
     add("richmond-resto", plan[EAST[0]].difference(shapely.box(178, 100, 222, 153)).difference(shapely.box(178, 153, 197.5, 183)), 18.5)
-    solids += [plan[c] for c in (*EAST, *WHOLE)]
+    solids += [plan[c].difference(shapely.LineString(PASSAGE).buffer(1.6, cap_style="flat")) if plan[c].intersects(shapely.LineString(PASSAGE)) else plan[c] for c in (*EAST, *WHOLE)]
     out = [[[round(x, 2), round(z, 2)] for x, z in g.exterior.simplify(.1).coords[:-1]] for s in solids for g in getattr(s, "geoms", [s]) if g.area > 5]
     return keep, out
 

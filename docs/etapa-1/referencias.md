@@ -97,7 +97,7 @@ Fotos frontales de esta acera permitirían corregirla.
 | [Horse Guards](https://en.wikipedia.org/wiki/Horse_Guards_(building)) | Texto | Autores, fechas y diámetro de la esfera (7 pies y 5 pulgadas) |
 | [Fotografía aérea 45152987](https://commons.wikimedia.org/wiki/File:Horseguards_Building,_London_MOD_45152987.jpg) del Ministerio de Defensa (OGL) | Fotografía | Vanos, torres, torrecilla, garitas, verja y bolardos |
 
-**Estimado:** las alturas intermedias (proporcionadas sobre las fotos), el costado norte y el frente este de Banqueting House, y el frente a la Parade, los flancos y el interior del pasadizo de Horse Guards. Las armas reales del frontón son un relieve esquemático. En Horse Guards Avenue, los bordillos son estimados al este de la isleta de Spencer Compton. Las estatuas de Spencer Compton y del duque de Cambridge están en «Estatuas».
+**Estimado:** las alturas intermedias (proporcionadas sobre las fotos), el costado norte y el frente este de Banqueting House, y los flancos y el interior del pasadizo de Horse Guards. Las armas reales del frontón son un relieve esquemático. En Horse Guards Avenue, los bordillos son estimados al este de la isleta de Spencer Compton. Las estatuas de Spencer Compton y del duque de Cambridge están en «Estatuas».
 
 ## Ministerio de Defensa
 
@@ -225,3 +225,10 @@ Doce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos autores
 
 - **Real** (OpenStreetMap, vía Overture): los tres pasos con semáforo, marcados con tacos y con pulsador; los refugios; los rebajes con y sin losa táctil; las tres líneas de detención; los sentidos de circulación; los vados de Horse Guards, Whitehall Gardens, el Ministerio de Defensa y Old War Office; las paradas y el tótem del plano.
 - **Estimado:** posición de los báculos, fases y duraciones de los semáforos, línea central de la avenida lateral, ancho del vado de Old War Office y bolardos de Horse Guards. El tótem es de diseño neutro. Los pasos aún no tienen peatones.
+
+## Horse Guards, frente a la explanada
+
+- **Documentado** ([ficha 1066100](https://historicengland.org.uk/listing/the-list/list-entry/1066100), leída en extracto): ventanas venecianas inscritas en el centro, sobre el arco, y en los pabellones; en los extremos, la veneciana va entre dos arcos rehundidos con ventanas de frontón y balaustres ciegos. El reloj tiene una esfera hacia Whitehall y otra hacia la explanada.
+- **Medido sobre dos fotos pequeñas de Commons** (330 y 250 px, solo como referencia): número y ritmo de vanos, alturas de antepechos, arcos y ventanas, puertas y balaustrada de ático.
+- **Medido:** retranqueos sobre la planta de Overture; cuerpo bajo de unos 5 m, ala alta de 13 m, cumbrera de los pabellones a 16 m y torres a 18,5 m, del LiDAR.
+- **Estimado:** molduras, costados y trasera de los pabellones, chimeneas, e interior del pasadizo. Las estatuas de Wolseley y Roberts, los faroles y los mojones de la explanada no están.
