@@ -4,6 +4,9 @@ import { Path, type SectorData, type Terrain } from '#core';
 const WHEELBASE = 6;
 const REAR = 2.621;
 const FRONT = 8.611;
+const HALF_TRACK = 1.06;
+/** 315/60 R22,5: medida oficial del neumático delantero. */
+const WHEEL_RADIUS = 0.475;
 const ACCELERATION = 0.95;
 const BRAKING = 1.15;
 
@@ -27,7 +30,12 @@ interface Stop {
 export class GuidedBus {
   readonly object: Object3D;
   speed = 6;
+  /** De 0, cerradas, a 1, abiertas. */
   doors = 0;
+  /** Giro de las ruedas y de la dirección, en radianes. */
+  spin = 0;
+  steer = 0;
+  braking = false;
   #distance: number;
   #waited = 0;
   #served = -1;
@@ -35,10 +43,6 @@ export class GuidedBus {
   readonly #stops: readonly Stop[];
   readonly #limit: number;
   readonly #terrain: Terrain;
-  readonly #wheels: Object3D[] = [];
-  readonly #steer: Object3D[] = [];
-  readonly #doors: { readonly node: Object3D; readonly x: number; readonly z: number; readonly slide: number }[] = [];
-
   constructor(object: Object3D, sector: SectorData, terrain: Terrain, laneId: string, busStop: readonly [number, number], start: number) {
     const lane = sector.lanes.find((l) => l.id === laneId);
     if (!lane) throw new Error(`no existe el carril ${laneId}`);
@@ -55,10 +59,6 @@ export class GuidedBus {
       if (at !== null && x > c.x[0] && x < c.x[1]) stops.push({ at, crossing: i });
     });
     this.#stops = stops;
-    object.traverse((node) => {
-      if (/^wheel_[FR][LR]$/.test(node.name)) this.#wheels.push(node);
-      if (/^wheel_F[LR]$/.test(node.name)) this.#steer.push(node);
-    });
   }
 
   /** Distancia hasta la próxima detención obligatoria, medida desde el morro. */
@@ -76,6 +76,7 @@ export class GuidedBus {
   }
 
   update(dt: number, time: number): void {
+    const before = this.speed;
     const { gap, stop } = this.#gap(time);
     const [x0, z0] = this.#path.at(this.#distance);
     const [x1, z1] = this.#path.at(this.#distance + WHEELBASE);
@@ -95,19 +96,15 @@ export class GuidedBus {
       this.#distance = REAR;
       this.#served = -1;
     }
-    const [rear, front] = [this.#terrain.height(x0, z0), this.#terrain.height(x1, z1)];
-    this.object.position.set(x0, rear, z0);
-    this.object.rotation.set(Math.atan2(front - rear, WHEELBASE), heading, 0, 'YXZ');
-    for (const wheel of this.#wheels) wheel.rotation.order = 'YXZ';
-    for (const wheel of this.#wheels) wheel.rotation.x -= (this.speed * dt) / 0.5;
-    for (const wheel of this.#steer) wheel.rotation.y = Math.max(-0.6, Math.min(0.6, bend * 1.6));
-    for (const d of this.#doors) d.node.position.set(d.x, d.node.position.y, d.z + d.slide * this.doors);
-  }
-
-  /** Puertas correderas: cada hoja indica cuánto se desplaza a lo largo del autobús. */
-  addDoor(name: string, slide: number): void {
-    const node = this.object.getObjectByName(name);
-    if (node) this.#doors.push({ node, x: node.position.x, z: node.position.z, slide });
+    // las cuatro ruedas apoyan en la calzada: cabeceo por la pendiente y balanceo por el bombeo
+    const [px, pz] = [Math.cos(heading) * HALF_TRACK, -Math.sin(heading) * HALF_TRACK];
+    const height = (x: number, z: number, side: number): number => this.#terrain.height(x + px * side, z + pz * side);
+    const [rl, rr, fl, fr] = [height(x0, z0, -1), height(x0, z0, 1), height(x1, z1, -1), height(x1, z1, 1)];
+    this.object.position.set(x0, (rl + rr) / 2, z0);
+    this.object.rotation.set(Math.atan2(fl + fr - rl - rr, 2 * WHEELBASE), heading, Math.atan2(rr + fr - rl - fl, 4 * HALF_TRACK), 'YXZ');
+    this.spin = (this.spin + (this.speed * dt) / WHEEL_RADIUS) % (2 * Math.PI);
+    this.steer = Math.max(-0.6, Math.min(0.6, bend * 1.6));
+    this.braking = this.speed === 0 || this.speed < before - 0.25 * dt;
   }
 }
 

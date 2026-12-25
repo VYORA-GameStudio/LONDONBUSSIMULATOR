@@ -20,6 +20,8 @@ const LENS_ON = [0xff2a1c, 0xffa21a, 0x19e07c] as const;
 export class World {
   readonly terrain: Terrain;
   readonly volumes: Mesh;
+  /** Piezas de asfalto. */
+  readonly road: Mesh[] = [];
   readonly #sector: SectorData;
   readonly #materials = new Map<string, MeshStandardMaterial[]>();
   readonly #original = new Map<MeshStandardMaterial, { color: Color; roughness: number }>();
@@ -123,7 +125,7 @@ export class World {
       if (/pintura|tactil/.test(material.name)) Object.assign(material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
       if (material.name === 'follaje') Object.assign(material, { transparent: false, alphaTest: 0.45, alphaToCoverage: true });
       if (material.name === 'vidrio') Object.assign(material, { depthWrite: false, opacity: 0.62, envMapIntensity: 1.5 });
-      if (material.name === 'asfalto') material.envMapIntensity = 0.8;
+      if (material.name === 'asfalto') this.road.push(o), (material.envMapIntensity = 0.8);
       this.#original.set(material, { color: material.color.clone(), roughness: material.roughness });
       this.#materials.set(material.name, [...(this.#materials.get(material.name) ?? []), material]);
     });

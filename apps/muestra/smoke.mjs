@@ -45,6 +45,17 @@ for (const view of option('vistas', '1').split(',').map(Number)) {
   console.log(`${engine} vista ${view} ${light}: ${counts.calls} llamadas, ${(counts.triangles / 1e6).toFixed(2)} M triángulos`);
   if (counts.triangles < 1e5) errors.push(`vista ${view}: casi vacía`);
 }
+if (option('motor', 'WebGL') === 'WebGL') {
+  // las ruedas apoyan en el asfalto dibujado, en marcha y en la parada
+  let worst = 0;
+  for (const time of [2, 14, 26, 40]) {
+    const gaps = await page.evaluate(([l, t]) => (window.muestra.set(0, l, t, false), window.muestra.wheelGaps().flat()), [light, time]);
+    if (gaps.some(Number.isNaN)) errors.push(`t=${time}: una rueda está fuera del asfalto`);
+    worst = Math.max(worst, ...gaps.map(Math.abs));
+  }
+  console.log(`separación máxima entre rueda y asfalto: ${(worst * 1000).toFixed(0)} mm`);
+  if (!(worst < 0.03)) errors.push('las ruedas no apoyan en el asfalto');
+}
 await browser.close();
 if (errors.length) {
   console.error(errors.join('\n'));

@@ -1,14 +1,15 @@
-import { DirectionalLight, FogExp2, Group, Mesh, PerspectiveCamera, Scene, Vector3 } from 'three';
+import { DirectionalLight, FogExp2, PerspectiveCamera, Raycaster, Scene, Vector3 } from 'three';
 import type { DataTexture } from 'three';
 import { QUALITY, type QualityName } from '#config';
 import { parseSector } from '#core';
 import raw from '../../../assets-src/sectors/parliament-street.json';
+import { BusModel } from './bus.ts';
 import { type EngineName, createEngine } from './engine.ts';
 import { MOODS, type Mood, createSky } from './sky.ts';
 import { GuidedBus } from './vehicles.ts';
 import { VIEWS } from './views.ts';
 import { Walker } from './walker.ts';
-import { World, load } from './world.ts';
+import { World } from './world.ts';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const params = new URLSearchParams(location.hash.slice(1));
@@ -17,9 +18,6 @@ const preset = QUALITY[quality] ?? QUALITY.medium;
 /** Alrededor de la cámara; más lejos se usa la versión sin talla menuda. */
 const DETAIL = { low: 45, medium: 80, high: 140 }[quality] ?? 80;
 const SHADOW = { low: 45, medium: 60, high: 75 }[quality] ?? 60;
-
-/** Solo existe si el activo del autobús ya está integrado. */
-const busFiles = import.meta.glob<string>('../../../assets-src/buses/player/exterior.glb', { query: '?url', import: 'default' });
 
 function setHash(key: string, value: string): void {
   params.set(key, value);
@@ -56,26 +54,20 @@ async function main(): Promise<void> {
     sun.intensity = look.sunIntensity;
     engine.exposure(look.exposure);
     world.setMood(mood);
+    for (const { model } of fleet) model.night(mood === 'noche');
     document.querySelectorAll<HTMLButtonElement>('[data-mood]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset['mood'] === mood)));
     setHash('luz', mood);
   };
 
-  const buses: GuidedBus[] = [];
-  const busUrl = Object.values(busFiles)[0];
-  if (busUrl) {
-    const model = await load(await busUrl());
-    model.traverse((o) => o instanceof Mesh && ((o.castShadow = !/glass|vidrio|cristal/i.test(o.name)), (o.receiveShadow = true)));
-    const stops = sector.props.filter((p) => p.kind === 'parada').map((p) => p.at);
-    const west = stops.find(([x, z]) => x < 160 && z < 250)!;
-    const east = stops.find(([x, z]) => x > 160 && z < 200)!;
-    for (const [lane, stop, start] of [['N0', west, 60], ['S0', east, 120]] as const) {
-      const holder = new Group();
-      holder.add(model.clone());
-      scene.add(holder);
-      const bus = new GuidedBus(holder, sector, world.terrain, lane, stop, start);
-      buses.push(bus);
-    }
-  }
+  const stops = sector.props.filter((p) => p.kind === 'parada').map((p) => p.at);
+  const west = stops.find(([x, z]) => x < 160 && z < 250)!;
+  const east = stops.find(([x, z]) => x > 160 && z < 200)!;
+  const models = await BusModel.pair();
+  const fleet = ([['N0', west, 60, models.north], ['S0', east, 120, models.south]] as const).map(([lane, stop, start, model]) => {
+    scene.add(model.root);
+    return { model, guide: new GuidedBus(model.root, sector, world.terrain, lane, stop, start) };
+  });
+  const buses = fleet.map((b) => b.guide);
 
   let follow = false;
   const goTo = (i: number): void => {
@@ -109,11 +101,11 @@ async function main(): Promise<void> {
   addEventListener('keydown', (e) => {
     if (/^Digit\d$/.test(e.code)) goTo((Number(e.code.slice(5)) + 9) % 10);
     if (e.code === 'KeyV') walker.flying = !walker.flying;
-    if (e.code === 'KeyB') follow = !follow && buses.length > 0;
+    if (e.code === 'KeyB') follow = !follow;
     if (e.code === 'KeyH') document.body.classList.toggle('clean');
   });
   const p = Object.entries(sector.provenance).reduce((sum, [, c]) => sum + (c['real'] ?? 0), 0);
-  $('note').textContent = `Modelado: fachada de las Government Offices, Elizabeth Tower${buses.length ? ', autobús' : ''} y calle. En gris: ${sector.buildings.length} volúmenes sin modelar, con planta real y parte de las alturas estimadas. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Movimiento guiado, sin física.`;
+  $('note').textContent = `Modelado: fachada de las Government Offices, Elizabeth Tower, autobús y calle. En gris: ${sector.buildings.length} volúmenes sin modelar, con planta real y parte de las alturas estimadas. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Autobuses guiados por el carril, sin física; interior provisional.`;
 
   const resize = (): void => {
     engine.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, 2) * preset.renderScale);
@@ -137,6 +129,7 @@ async function main(): Promise<void> {
     }
     walker.update(dt);
     world.update(camera, time, DETAIL);
+    for (const { model, guide } of fleet) model.apply(guide, camera.position.distanceTo(model.root.position));
     // la sombra sigue a la cámara por pasos, para que no tiemble
     camera.getWorldDirection(focus);
     const ahead = SHADOW * 0.55;
@@ -179,6 +172,22 @@ async function main(): Promise<void> {
         if (draw) engine.render(scene, camera);
         return engine.counts();
       },
+      /** Coloca la cámara junto a un autobús, en sus ejes: acera −X, morro −Z. */
+      beside: (index: number, from: readonly [number, number, number], to: readonly [number, number, number]) => {
+        const { root } = fleet[index]!.model;
+        root.updateMatrixWorld(true);
+        camera.position.copy(root.localToWorld(focus.set(...from)));
+        root.localToWorld(focus.set(...to)).sub(camera.position);
+        [walker.yaw, walker.pitch, walker.flying] = [Math.atan2(-focus.x, -focus.z), Math.atan2(focus.y, Math.hypot(focus.x, focus.z)), true];
+        place(clock, 0.0001);
+        engine.render(scene, camera);
+        return engine.counts();
+      },
+      /** Separación en metros entre cada rueda y el asfalto dibujado. */
+      wheelGaps: () => fleet.map(({ model }) => model.wheels().map((w) => {
+        const [hit] = new Raycaster(w, new Vector3(0, -1, 0), 0, 3).intersectObjects(world.road);
+        return hit ? hit.distance - 0.475 : NaN;
+      })),
       pixels: (w: number, h: number) => engine.pixels?.(scene, camera, w, h),
       buses: () => buses.map((b) => [b.object.position.x, b.object.position.z, b.speed, b.doors]),
     },
