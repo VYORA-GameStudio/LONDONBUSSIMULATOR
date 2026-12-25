@@ -19,10 +19,10 @@ test('se circula por la izquierda', () => {
   const axisX = (z: number): number => new Path(sector.axis).at(new Path(sector.axis).crossingZ(z)!)[0];
   for (const lane of sector.lanes) {
     const path = new Path(lane.points);
-    const s = path.crossingZ(200)!;
-    const [x] = path.at(s);
-    const north = path.at(s + 1)[1] < path.at(s)[1];
-    assert.equal(x < axisX(200), north, `carril ${lane.id}`); // hacia el norte, la izquierda es el oeste
+    const s = path.length / 2;
+    const [x, z] = path.at(s);
+    const north = path.at(s + 1)[1] < z;
+    assert.equal(x < axisX(z), north, `carril ${lane.id}`); // hacia el norte, la izquierda es el oeste
   }
 });
 

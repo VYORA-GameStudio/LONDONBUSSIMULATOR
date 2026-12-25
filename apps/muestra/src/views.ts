@@ -28,4 +28,9 @@ export const VIEWS: readonly View[] = [
   { name: 'Arco de King Charles Street', x: 153, y: null, z: 203, to: [130, 7.5, 201], fov: 60 },
   { name: 'Cabinet Office', x: 156, y: null, z: 62, to: [130, 15, 32], fov: 66 },
   { name: 'Richmond House', x: 183, y: null, z: 147, to: [203, 12.5, 139], fov: 70 },
+  { name: 'Ministerio de Defensa', x: 160, y: null, z: 30, to: [203, 17, -8], fov: 72 },
+  { name: 'Cenotafio', x: 154.6, y: null, z: 153, to: [161.3, 9.2, 143], fov: 62 },
+  { name: 'Mujeres de la II Guerra Mundial', x: 147.2, y: null, z: 50.5, to: [154, 7.6, 44.2], fov: 60 },
+  { name: 'Conde Haig', x: 139.8, y: null, z: -28, to: [146, 7.8, -36], fov: 58 },
+  { name: 'Mariscales de Raleigh Green', x: 169.5, y: null, z: 33, to: [180, 7.6, 43], fov: 58 },
 ];

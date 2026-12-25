@@ -1,15 +1,16 @@
 """Construye los frentes oeste en módulos instanciados. Uso:
 
-blender -b --factory-startup --python-exit-code 1 -P build_west.py -- <texturas> <salida> <foreign_office|cabinet_office>
+blender -b --factory-startup --python-exit-code 1 -P build_west.py -- <texturas> <salida> <foreign_office|cabinet_office|defence>
 """
 import math
 import os
 import sys
 
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import defence as d  # noqa: E402
 import west as w  # noqa: E402
 from build_treasury import bake, report  # noqa: E402
 from materials import materials  # noqa: E402
@@ -66,6 +67,56 @@ def cabinet_office(define, put):
     define("extremos", w.co_ends(), shift())
 
 
+def defence(define, put):
+    """Peine de cuatro cuerpos altos unidos por alas; los cuatro frentes comparten módulos."""
+    o, t = (200.5, -88.3), (208.4, 72.6)
+    ux, uz = (t[0] - o[0]) / d.LENGTH, (t[1] - o[1]) / d.LENGTH
+    local = lambda q: ((q[0] - o[0]) * ux + (q[1] - o[1]) * uz, (q[0] - o[0]) * uz - (q[1] - o[1]) * ux)  # noqa: E731
+
+    def front(a, b, size):
+        """De los metros del módulo a un lado de la planta, visto desde fuera de izquierda a derecha."""
+        (ax, ay), (bx, by) = local(a), local(b)
+        length = math.hypot(bx - ax, by - ay)
+        return Matrix.Translation((ax, ay, 0)) @ Matrix.Rotation(math.atan2(by - ay, bx - ax), 4, "Z") @ Matrix.Diagonal((length / size, 1, 1, 1)), length
+    period, seen = d.PAV + d.WING, set()
+
+    def add(name, make, matrix):
+        put(name, matrix) if name in seen else define(name, make(), matrix)
+        seen.add(name)
+    west, _ = front(o, t, 4 * d.PAV + 3 * d.WING)
+    east, _ = front((271.3, 74.5), (289.7, -85.6), 4 * d.PAV + 3 * d.WING)
+    for side in (west, east):
+        for i in range(4):
+            add("pabellon", d.pavilion, side @ shift(period * i))
+        for i in range(3):
+            add("ala", d.wing, side @ shift(period * i + d.PAV))
+    corner = d.DEEP
+    for name, a, b, n in (("flanco_norte", (289.7, -85.6), o, 5), ("flanco_sur", t, (271.3, 74.5), 3)):
+        (ax, ay), (bx, by) = local(a), local(b)
+        length = math.hypot(bx - ax, by - ay)
+        base = Matrix.Translation((ax, ay, 0)) @ Matrix.Rotation(math.atan2(by - ay, bx - ax), 4, "Z")
+        step = (length - 2 * corner) / n
+        for i in range(n):
+            add(name, lambda: d.flank(name == "flanco_norte"), base @ shift(corner + step * i) @ Matrix.Diagonal((step / d.FIELD, 1, 1, 1)))
+        # esquinas macizas bajo los pabellones
+        add("esquina", d.corner, base)
+        add("esquina", d.corner, base @ shift(length, mirror=True))
+    for i in (1, 2):  # los cuerpos interiores van del pabellón de Whitehall a su pareja del río
+        a = west @ Vector((period * i + d.PAV / 2, d.DEEP - .5, 0))
+        b = east @ Vector((period * (3 - i) + d.PAV / 2, d.DEEP - .5, 0))
+        run, n = (b - a).length, 2
+        turn = Matrix.Translation(a) @ Matrix.Rotation(math.atan2(b.y - a.y, b.x - a.x), 4, "Z")
+        for j in range(n):
+            add("cuerpo", d.crest, turn @ shift(run * j / n, -(d.PAV - 1.2) / 2) @ Matrix.Diagonal((run / n / 21.6, 1, 1, 1)))
+    ring, plan = [Vector(local(q)) for q in (o, t, (271.3, 74.5), (289.7, -85.6))], []
+    for q, before, after in zip(ring, ring[-1:] + ring, ring[1:] + ring[:1]):  # planta metida hasta el retranqueo
+        u, v = (q - before).normalized(), (after - q).normalized()
+        plan.append(q + (v - u) * (d.RECESS + d.SETBACK + .1) / abs(u.cross(v)))
+    rooms = [(period * i + d.PAV + 2, period * (i + 1) - 2, 13, 47 + 6 * (2 - i)) for i in range(3)]
+    define("azoteas", d.decks(plan, rooms), shift())
+    define("patio", d.forecourt(d.LENGTH), shift())
+
+
 def build(kind, textures, out, far, samples):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     Detail.far = Mesh.flat_blocks = far
@@ -78,7 +129,7 @@ def build(kind, textures, out, far, samples):
         made[name].append(place(f"{name}_{len(made[name])}", made[name][0].data, col, matrix))
     globals()[kind](define, put)
     report(made)
-    bake(made, samples, walls={STONE, WALL})
+    bake(made, samples, area=(-60, 220, -60, 130), walls={STONE, WALL})
     name = "lod1" if far else "lod0"
     if not far:
         bpy.context.preferences.filepaths.save_version = 0

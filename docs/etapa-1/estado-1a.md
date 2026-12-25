@@ -6,18 +6,22 @@
 
 | Elemento | Estado |
 |---|---|
-| Government Offices Great George Street, fachada a Parliament Street | Modelada en dos niveles de detalle, pendiente de tu aprobación |
+| Government Offices Great George Street, fachada a Parliament Street | Modelada en dos niveles de detalle, **aprobada por ti el 25-12-2026** |
 | Elizabeth Tower | Modelada, con las agujas en hora de Londres; falta contrastar el ornamento con fotos |
 | Calzada, bordillos, aceras, marcas, farolas, semáforos, vallas, bolardos y árboles | Modelados |
-| Foreign Office, con el arco de King Charles Street | Modelado en dos niveles, pendiente de tu aprobación |
-| Cabinet Office, 23 vanos a Whitehall | Modelada en dos niveles, pendiente de tu aprobación |
-| Acera este: números 34 a 54, 85, Richmond Terrace y Richmond House | Diecisiete frentes distintos en dos niveles, pendientes de tu aprobación. Qué es estimado: [referencias.md](referencias.md) |
-| Resto de edificios y partes traseras | **Volúmenes grises sin construir**, con planta real. Incluye el Ministerio de Defensa. Se ocultan con un botón |
+| Foreign Office, con el arco de King Charles Street | Modelado en dos niveles, **aprobado el 25-12-2026** |
+| Cabinet Office, 23 vanos a Whitehall | Modelada en dos niveles, **aprobada el 25-12-2026** |
+| Acera este: números 34 a 54, 85, Richmond Terrace y Richmond House | Diecisiete frentes distintos en dos niveles, **aprobados el 25-12-2026**. Qué es estimado: [referencias.md](referencias.md) |
+| Ministerio de Defensa | Edificio completo en dos niveles, pendiente de tu aprobación. Flanco sur y frente del río, estimados |
+| Cenotafio y estatua del conde Haig | Modelados, pendientes de tu aprobación |
+| Mujeres de la II Guerra Mundial, Slim, Alanbrooke y Montgomery | En su sitio y con su nombre, **con figuras neutras**: ver «Antes de publicar» |
+| Casas corrientes | Comparten una sola fachada con distinto tono, por decisión tuya del 25-12-2026. Planta real; aspecto, no |
+| Banqueting House, Horse Guards, Parlamento, Westminster Hall, St Margaret's, 10 Downing Street y Old War Office | **Volúmenes lisos sin modelar**: son monumentos y no deben llevar la fachada corriente |
 | Autobús New Routemaster | Exterior propio en dos niveles de detalle, **aprobado por ti el 25-12-2026**. Circula guiado, para en su parada y abre puertas. Interior provisional. Detalle en [autobus.md](autobus.md) |
 
 ## Qué es real y qué no
 
-El sector lleva el origen de cada elemento. Reales: plantas, posición del mobiliario y árboles, vallas, isletas y pasos. **Estimados:** anchura y número de carriles, marcas viales, colocación de semáforos y sus tiempos, y parte de las alturas.
+El sector lleva el origen de cada elemento. Reales: plantas, posición del mobiliario y árboles, vallas, isletas de la plaza, césped, monumentos y pasos. **Estimados:** forma de las isletas de los monumentos y corte de los carriles interiores junto a ellas, anchura y número de carriles, marcas viales, colocación de semáforos y sus tiempos, y parte de las alturas.
 
 No hay logotipos de TfL: las paradas usan una placa neutra.
 
@@ -35,9 +39,11 @@ No hay logotipos de TfL: las paradas usan una placa neutra.
 
 ## Probado sin GPU
 
-Las 18 vistas se dibujan en WebGL sin errores, con un máximo de 2,3 millones de triángulos y unas 1.100 llamadas. Antes de estos frentes eran 1,9 millones y unas 500: **el coste ha subido y hay que medirlo en tu PC**. Varias se han probado también de noche y en nublado, y las vistas 13 y 15, en WebGPU. El motor sigue sin decidir.
+Las 23 vistas se dibujan en WebGL sin errores, con un máximo de 2,56 millones de triángulos y unas 1.400 llamadas; con las fachadas anteriores eran 2,3 millones y 1.100. **El coste ha vuelto a subir y hay que medirlo en tu PC.** Las vistas nuevas se han probado también de noche (20 y 22), en nublado (19) y en WebGPU (19 y 20). El motor sigue sin decidir.
 
 ## Antes de publicar
+
+El monumento a las Mujeres (John W. Mills, 2005) y las estatuas de Slim, Alanbrooke (Ivor Roberts-Jones, 1990 y 1993) y Montgomery (Oscar Nemon, 1980) tienen derechos de autor. La ley británica permite fotografiar o dibujar obras expuestas en la calle, pero no deja claro que se pueda redistribuir un modelo 3D. Como el repositorio es público, solo llevan el sitio, el tamaño y el nombre. El Cenotafio (Lutyens, † 1944) y Haig (Hardiman, † 1949) no tienen ese problema.
 
 El pub de la esquina de Derby Gate es el Red Lion. Su nombre y su letrero no se han reproducido porque la marca está sin revisar: el rótulo dice «The Omnibus», que es ficticio.
 
