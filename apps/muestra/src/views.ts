@@ -38,4 +38,9 @@ export const VIEWS: readonly View[] = [
   { name: 'Horse Guards', x: 137, y: null, z: -103.7, to: [92, 13.5, -93.3], fov: 62 },
   { name: 'Patio de Horse Guards', x: 107, y: null, z: -96.8, to: [84, 15, -91.4], fov: 72 },
   { name: 'Whitehall norte a vista de pájaro', x: 141, y: 36, z: -106, to: [92, 10, -90], fov: 58 },
+  { name: 'Westminster Hall y New Palace Yard', x: 205, y: null, z: 356, to: [232, 21, 414], fov: 64 },
+  { name: 'Patio de New Palace Yard', x: 224, y: null, z: 392, to: [262, 20, 408], fov: 72 },
+  { name: 'Westminster Hall y St Stephen’s', x: 166, y: null, z: 428, to: [206, 21, 476], fov: 74 },
+  { name: 'St Stephen’s y Victoria Tower', x: 170, y: null, z: 437, to: [217, 50, 612], fov: 44 },
+  { name: 'Palacio de Westminster a vista de pájaro', x: 120, y: 92, z: 352, to: [252, 22, 500], fov: 56 },
 ];

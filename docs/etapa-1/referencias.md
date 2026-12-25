@@ -93,9 +93,25 @@ Posición: coinciden Overture, el LiDAR y las coordenadas de la [lista de arte p
 | [Mujeres de la II Guerra Mundial](https://en.wikipedia.org/wiki/Monument_to_the_Women_of_World_War_II) | 6,7 × 4,9 × 1,8 m | Sin relieves, por derechos de autor |
 | Slim, Alanbrooke y Montgomery | Slim, unos 3 m | Figura neutra común, por derechos de autor |
 
+## Palacio de Westminster y Westminster Hall
+
+- **Real:** plantas de Overture; aleros, cumbreras y torres de ventilación del LiDAR. Altura total de Victoria Tower (98,5 m) y Central Tower (91,4 m), [publicadas por el Parlamento](https://www.parliament.uk/about/living-heritage/building/palace/architecture/palacestructure/towers-of-parliament/).
+- **Contado en foto:** pisos y vanos de New Palace Yard, portada y torres de Westminster Hall, anexo de Pearson, St Stephen's, y órdenes de Victoria Tower y Central Tower.
+- **Estimado:** niveles intermedios de las torres, tracería, resalte de Old Palace Yard, ala noroeste y costado sur de St Stephen's. Las fajas talladas repiten un motivo, no la heráldica real, y las hornacinas van sin estatuas.
+- **Simplificado:** frentes al río y al sur.
+- El LiDAR de Central Tower y de parte de Victoria Tower está incompleto, así que sus cuerpos salen de las fotos.
+
+| Foto en Wikimedia Commons | Autoría | Licencia |
+|---|---|---|
+| [New Palace Yard, Palace of Westminster.jpg](https://commons.wikimedia.org/wiki/File:New_Palace_Yard%2C_Palace_of_Westminster.jpg) | Tristan Surtel | CC BY-SA 4.0 |
+| [Statue of Oliver Cromwell outside Palace of Westminster.jpg](https://commons.wikimedia.org/wiki/File:Statue_of_Oliver_Cromwell_outside_Palace_of_Westminster.jpg) | Ozeye | CC BY-SA 3.0 |
+| [Palace of Westminster Victoria Tower Gardens South 2020 Tower.jpg](https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_Victoria_Tower_Gardens_South_2020_Tower.jpg) | Julian Herzog | CC BY 4.0 |
+| [Elizabeth Tower and the north front of the Palace of Westminster, London.jpg](https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg) | Christian David | CC BY-SA 4.0 |
+| [Central Tower, Palace of Westminster.jpg](https://commons.wikimedia.org/wiki/File:Central_Tower%2C_Palace_of_Westminster.jpg) | Cary Bass | CC BY-SA 2.0 |
+
 ## Elizabeth Tower
 
-Planta y niveles: partes 3D de OpenStreetMap, vía Overture: reloj entre 48,5 y 60,5 m, remate a 96 m. El LiDAR confirma la cumbre. **La tracería y el ornamento están estimados: Wikimedia Commons ha limitado las consultas y falta contrastarlos con fotos.**
+Planta y niveles: partes 3D de OpenStreetMap, vía Overture: reloj entre 48,5 y 60,5 m, remate a 96 m. El LiDAR confirma la cumbre. **La tracería y el ornamento están estimados.** Primera comparación con la foto de Christian David: desde la restauración, el tejado es gris claro, y el del modelo aún es oscuro. Falta corregirlo.
 
 ## Datos
 

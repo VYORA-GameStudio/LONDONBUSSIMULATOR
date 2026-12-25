@@ -126,7 +126,7 @@ async function main(): Promise<void> {
     if (e.code === 'KeyH') document.body.classList.toggle('clean');
   });
   const p = Object.entries(sector.provenance).reduce((sum, [, c]) => sum + (c['real'] ?? 0), 0);
-  $('note').textContent = `Modelado: los frentes de Parliament Street y de la Cabinet Office, el Ministerio de Defensa, Banqueting House, Horse Guards, seis monumentos, Elizabeth Tower, autobús y calle. Las casas corrientes (${sector.buildings.filter((b) => !b.pending).length}) comparten una misma fachada con distinto tono: planta real, aspecto no. Los volúmenes lisos son monumentos pendientes. La composición de varias casas de la acera este es estimada, y el letrero del pub, ficticio. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Autobuses guiados por el carril, sin física; interior provisional.`;
+  $('note').textContent = `Modelado: los frentes de Parliament Street y de la Cabinet Office, el Ministerio de Defensa, Banqueting House, Horse Guards, el Parlamento con Westminster Hall, seis monumentos, Elizabeth Tower, autobús y calle. Las casas corrientes (${sector.buildings.filter((b) => !b.pending).length}) comparten una misma fachada con distinto tono: planta real, aspecto no. Los volúmenes lisos son monumentos pendientes. La composición de varias casas de la acera este es estimada, y el letrero del pub, ficticio. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Autobuses guiados por el carril, sin física; interior provisional.`;
 
   const ui = mobile ? new MobileUi(walker, { view: (step) => goTo((current + step + VIEWS.length) % VIEWS.length), follow: () => (follow = !follow) }) : null;
   const governor = new ResolutionGovernor();
