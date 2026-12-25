@@ -101,6 +101,42 @@ def signals(config, blocks):
     return out
 
 
+# frente modelado: origen y final de la fachada, fondo que ocupa el activo, altura del resto
+FRONTS = {
+    "goggs": ("43b76f03", (132, 309.5), (138.5, 212.9), 17, 22.4),
+    "foreign-office": ("48128811", (143.55, 192.5), (138.55, 94), 17, 24.2),
+    "cabinet-office": ("4ba48ae7", (131.9, 78.7), (127.5, -11), 17, 20.4),
+}
+LINK = "228aa57f"  # arco de King Charles Street, dentro del activo foreign-office
+EAST = ("0633de32", "dccaee7a", "cd6ee9df", "7a00d152", "c0fe1c26", "2f8b9151")
+# cuerpos lisos tras las fachadas de la acera este: norte, sur, oeste, este y altura (bajo el antepecho)
+BODIES = [(116.2, 134.7, 188, 198, 13.6), (131.6, 152, 203.9, 222, 17.6), (159.2, 166.1, 183.6, 196, 12), (166.3, 180.7, 183.4, 197, 16.4), (184.1, 195.9, 183.2, 194.5, 16), (196.1, 206.8, 183, 194.2, 17.3),
+          (207, 211.2, 182.7, 200, 16), (224.8, 236.3, 181.8, 203.5, 16.9), (236.5, 251.5, 181.2, 203.5, 17.2), (251.7, 259.4, 180.7, 203.5, 12.3), (259.6, 267.1, 180.4, 203.5, 10.6),
+          (267.4, 280.7, 180.1, 203, 16.8), (280.9, 298.1, 179.6, 203, 18), (298.3, 302.4, 179.3, 203, 22.8), (302.6, 314.5, 181, 190.9, 23), (302.6, 314.5, 191, 201.8, 18.6)]
+
+
+def without_modelled(buildings):
+    """Quita los edificios que ya son activos y deja su parte trasera como volumen. Devuelve también sus plantas."""
+    plan = {b["id"][:8]: shapely.Polygon(b["outline"]) for b in buildings}
+    done = {code for code, *_ in FRONTS.values()} | {LINK, "e8b13135", *EAST}
+    solids = []
+
+    def add(name, shape, height):
+        shape = max(getattr(shape, "geoms", [shape]), key=lambda g: g.area)
+        keep.append({"id": name, "outline": [[round(x, 2), round(z, 2)] for x, z in shape.exterior.simplify(.15).coords[:-1]], "height": height, "origin": "estimado"})
+    keep = [b for b in buildings if b["id"][:8] not in done]
+    for name, (code, a, b, depth, height) in FRONTS.items():
+        strip = shapely.LineString([a, b]).buffer(depth, cap_style="square")
+        add(f"{name}-resto", plan[code].difference(strip), height)
+        solids.append(plan[code].intersection(strip))
+    for i, (z0, z1, x0, x1, height) in enumerate(BODIES):
+        add(f"este-cuerpo-{i}", shapely.box(x0, z0, x1, z1), height)
+    add("richmond-resto", plan[EAST[0]].difference(shapely.box(178, 100, 222, 153)).difference(shapely.box(178, 153, 197.5, 183)), 18.5)
+    solids += [plan[c] for c in EAST]
+    out = [[[round(x, 2), round(z, 2)] for x, z in g.exterior.simplify(.1).coords[:-1]] for s in solids for g in getattr(s, "geoms", [s]) if g.area > 5]
+    return keep, out
+
+
 def main():
     config = json.loads((HERE / "parliament_street.json").read_text())
     box = shapely.box(*config["limites"])
@@ -117,13 +153,7 @@ def main():
         for part in getattr(shape, "geoms", [shape]):
             if height and part.area > 25:
                 buildings.append({"id": row["id"], "outline": scene(part.exterior.simplify(0.15).coords[:-1]), "height": round(float(height), 1), "origin": origin})
-    # resto del edificio cuya fachada ya es un activo: su planta menos la franja modelada (17 m)
-    front = shapely.LineString([(132, 690.5), (138.5, 787.1)])
-    whole = shapely.Polygon([(x, N0 - DN - z) for x, z in next(b for b in buildings if b["id"].startswith("43b76f03"))["outline"]])
-    rest = whole.difference(front.buffer(17, cap_style="square"))
-    rest = max(getattr(rest, "geoms", [rest]), key=lambda g: g.area)
-    buildings = [b for b in buildings if not b["id"].startswith(("43b76f03", "e8b13135"))]
-    buildings.append({"id": "goggs-resto", "outline": scene(rest.exterior.simplify(.15).coords[:-1]), "height": 22.4, "origin": "estimado"})
+    buildings, solids = without_modelled(buildings)
     props = []
     kinds = {"traffic_signals": "semaforo", "street_lamp": "farola", "bus_stop": "parada", "fire_hydrant": "hidrante"}
     for row, shape in layer("infrastructure", box):
@@ -147,7 +177,11 @@ def main():
         "barriers": [{"kind": m["tipo"], "line": scene(m["linea"]), "origin": "real"} for m in config["muros"]],
         "props": props,
         "buildings": buildings,
+        "solids": solids,
         "landmarks": [{"id": "goggs", "asset": "buildings/treasury", "at": scene([[132, 690.5]])[0], "toward": scene([[138.5, 787.1]])[0], "base": 5.05, "origin": "real+estimado"},
+                      {"id": "east", "asset": "buildings/east", "at": [182, 159], "toward": [182, 260], "base": 4.4, "origin": "real+estimado"},
+                      {"id": "foreign-office", "asset": "buildings/foreign_office", "at": FRONTS["foreign-office"][1], "toward": FRONTS["foreign-office"][2], "base": 4.42, "origin": "real+estimado"},
+                      {"id": "cabinet-office", "asset": "buildings/cabinet_office", "at": FRONTS["cabinet-office"][1], "toward": FRONTS["cabinet-office"][2], "base": 3.95, "origin": "real+estimado"},
                       {"id": "elizabeth-tower", "asset": "landmarks/elizabeth_tower", "at": scene([[271.7, 640.8]])[0], "toward": scene([[281.7, 639.9]])[0], "base": 4.4, "origin": "real+estimado"}],
         "sources": [
             {"name": "Overture Maps", "license": "ODbL-1.0", "use": "plantas, bordillos, mobiliario, ejes"},

@@ -1,6 +1,6 @@
 # Autobús del jugador: exterior
 
-New Routemaster modelado por script. Fases A a C de [`02-autobus.md`](../preproduction/02-autobus.md); **la aprobación visual es del usuario**. El interior es provisional (colección `interior_provisional`).
+New Routemaster modelado por script. Fases A a C de [`02-autobus.md`](../preproduction/02-autobus.md); **exterior aprobado por el usuario el 25-12-2026**. El interior es provisional (colección `interior_provisional`).
 
 - Fuente editable: `assets-src/buses/player/new_routemaster.blend`.
 - Para el juego: `assets-src/buses/player/exterior.glb` y `assets-src/buses/lod1/exterior.glb`.
