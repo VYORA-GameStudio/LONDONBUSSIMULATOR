@@ -64,6 +64,17 @@ Las medidas verticales salen de la foto frontal de Carlos Delgado, rectificada c
 
 Fotos frontales de esta acera permitirían corregirla.
 
+## Banqueting House y Horse Guards
+
+| Fuente | Tipo | Uso |
+|---|---|---|
+| Overture/OpenStreetMap y LiDAR de la Environment Agency | Datos abiertos | Plantas, retranqueos y alturas |
+| [Banqueting House](https://en.wikipedia.org/wiki/Banqueting_House) y [ficha 1357353](https://historicengland.org.uk/listing/the-list/list-entry/1357353) | Texto y fotografía | Siete vanos, órdenes jónico y compuesto, frontones alternos, festones y balaustrada |
+| [Horse Guards](https://en.wikipedia.org/wiki/Horse_Guards_(building)) | Texto | Autores, fechas y diámetro de la esfera (7 pies y 5 pulgadas) |
+| [Fotografía aérea 45152987](https://commons.wikimedia.org/wiki/File:Horseguards_Building,_London_MOD_45152987.jpg) del Ministerio de Defensa (OGL) | Fotografía | Vanos, torres, torrecilla, garitas, verja y bolardos |
+
+**Estimado:** las alturas intermedias (proporcionadas sobre las fotos), el costado norte y el frente este de Banqueting House, y el frente a la Parade, los flancos y el interior del pasadizo de Horse Guards. Las armas reales del frontón son un relieve esquemático. En Horse Guards Avenue, los bordillos son estimados al este de la isleta de Spencer Compton. Las estatuas de Spencer Compton y del duque de Cambridge aún no están: sus isletas aparecen vacías.
+
 ## Ministerio de Defensa
 
 - Vanos, niveles y alternancia de ventanas: fotografía aérea del ministerio, [MOD 45152986](https://commons.wikimedia.org/wiki/File:Ministry_of_Defence_MoD_Main_Building,_London_MOD_45152986.jpg), Crown copyright, OGL.

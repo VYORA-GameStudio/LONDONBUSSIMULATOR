@@ -113,9 +113,9 @@ FRONTS = {
     "cabinet-office": ("4ba48ae7", (131.9, 78.7), (127.5, -11), 17, 20.4),
 }
 LINK = "228aa57f"  # arco de King Charles Street, dentro del activo foreign-office
-DEFENCE = "d95f1a7c"
+WHOLE = ("d95f1a7c", "2d22e8da", "1efcdd91")  # Ministerio de Defensa, Banqueting House y Horse Guards, enteros
 # monumentos que tendrán modelo propio: hasta entonces, volumen liso y no la fachada corriente
-PENDING = {"2d22e8da": "Banqueting House", "1efcdd91": "Horse Guards", "4c97bee5": "Westminster Hall", "358eb2c0": "Palace of Westminster", "a90765bf": "St Margaret's Church",
+PENDING = {"4c97bee5": "Westminster Hall", "358eb2c0": "Palace of Westminster", "a90765bf": "St Margaret's Church",
            "24a8d48c": "10 Downing Street", "adbe5ea0": "Old War Office"}
 EAST = ("0633de32", "dccaee7a", "cd6ee9df", "7a00d152", "c0fe1c26", "2f8b9151")
 # cuerpos lisos tras las fachadas de la acera este: norte, sur, oeste, este y altura (bajo el antepecho)
@@ -127,7 +127,7 @@ BODIES = [(116.2, 134.7, 188, 198, 13.6), (131.6, 152, 203.9, 222, 17.6), (159.2
 def without_modelled(buildings):
     """Quita los edificios que ya son activos y deja su parte trasera como volumen. Devuelve también sus plantas."""
     plan = {b["id"][:8]: shapely.Polygon(b["outline"]) for b in buildings}
-    done = {code for code, *_ in FRONTS.values()} | {LINK, "e8b13135", DEFENCE, *EAST}
+    done = {code for code, *_ in FRONTS.values()} | {LINK, "e8b13135", *WHOLE, *EAST}
     solids = []
 
     def add(name, shape, height):
@@ -141,7 +141,7 @@ def without_modelled(buildings):
     for i, (z0, z1, x0, x1, height) in enumerate(BODIES):
         add(f"este-cuerpo-{i}", shapely.box(x0, z0, x1, z1), height)
     add("richmond-resto", plan[EAST[0]].difference(shapely.box(178, 100, 222, 153)).difference(shapely.box(178, 153, 197.5, 183)), 18.5)
-    solids += [plan[c] for c in (*EAST, DEFENCE)]
+    solids += [plan[c] for c in (*EAST, *WHOLE)]
     out = [[[round(x, 2), round(z, 2)] for x, z in g.exterior.simplify(.1).coords[:-1]] for s in solids for g in getattr(s, "geoms", [s]) if g.area > 5]
     return keep, out
 
@@ -192,7 +192,7 @@ def main():
         "lanes": lanes(config),
         "crossings": [{"z": round(N0 - DN - c["y"], 2), "x": c["x"], "signals": c["semaforo"], "origin": "real"} for c in config["pasos"]],
         "signals": signals(config, config["manzanas"]),
-        "barriers": [{"kind": m["tipo"], "line": scene(m["linea"]), "origin": "real"} for m in config["muros"]],
+        "barriers": [{"kind": m["tipo"], "line": scene(m["linea"]), "origin": m.get("origen", "real")} for m in config["muros"]],
         "props": props,
         "greens": greens,
         "monuments": [{"id": q["id"], "at": scene([q["en"]])[0], "turn": q["giro"], "origin": q["origen"]} for q in config["monumentos"]],
@@ -203,6 +203,8 @@ def main():
                       {"id": "foreign-office", "asset": "buildings/foreign_office", "at": FRONTS["foreign-office"][1], "toward": FRONTS["foreign-office"][2], "base": 4.42, "origin": "real+estimado"},
                       {"id": "cabinet-office", "asset": "buildings/cabinet_office", "at": FRONTS["cabinet-office"][1], "toward": FRONTS["cabinet-office"][2], "base": 3.95, "origin": "real+estimado"},
                       {"id": "defence", "asset": "buildings/defence", "at": [200.5, -88.3], "toward": [208.4, 72.6], "base": 4.2, "origin": "real+estimado"},
+                      {"id": "banqueting-house", "asset": "buildings/banqueting_house", "at": [153.77, -83.5], "toward": [161, -47], "base": 4.35, "origin": "real+estimado"},
+                      {"id": "horse-guards", "asset": "buildings/horse_guards", "at": [121.9, -55.1], "toward": [102.5, -138.3], "base": 4.28, "origin": "real+estimado"},
                       {"id": "elizabeth-tower", "asset": "landmarks/elizabeth_tower", "at": scene([[271.7, 640.8]])[0], "toward": scene([[281.7, 639.9]])[0], "base": 4.4, "origin": "real+estimado"}],
         "sources": [
             {"name": "Overture Maps", "license": "ODbL-1.0", "use": "plantas, bordillos, mobiliario, ejes"},

@@ -1,6 +1,6 @@
 """Construye los frentes oeste en módulos instanciados. Uso:
 
-blender -b --factory-startup --python-exit-code 1 -P build_west.py -- <texturas> <salida> <foreign_office|cabinet_office|defence>
+blender -b --factory-startup --python-exit-code 1 -P build_west.py -- <texturas> <salida> <foreign_office|cabinet_office|defence|banqueting_house|horse_guards>
 """
 import math
 import os
@@ -10,10 +10,12 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import banqueting  # noqa: E402
 import defence as d  # noqa: E402
+import horseguards as hg  # noqa: E402
 import west as w  # noqa: E402
 from build_treasury import bake, report  # noqa: E402
-from materials import materials  # noqa: E402
+from materials import STONES, materials  # noqa: E402
 from mesh import Mesh, place  # noqa: E402
 from parts import STONE, WALL, Detail, shift  # noqa: E402
 
@@ -117,10 +119,30 @@ def defence(define, put):
     define("patio", d.forecourt(d.LENGTH), shift())
 
 
+def banqueting_house(define, put):
+    define("frente", banqueting.front(), shift())
+    define("anexo", banqueting.annexe(), shift(-4.85, 5.3))
+
+
+def horse_guards(define, put):
+    """Simétrico respecto a X=C: cada pieza sur se refleja al norte."""
+    c = hg.C
+    define("centro", hg.centre(), shift(c - 6.15, 25.1))
+    define("torrecilla", hg.turret(), shift(c, 37.2))
+    define("frente_oeste", hg.rear(), shift(c + 13, 47.8) @ Matrix.Rotation(math.pi, 4, "Z"))
+    define("verja", hg.screen(), shift(c))
+    for name, make, x, y in (("pabellon", hg.wing, 2.6, 0), ("galeria", hg.link, 10.3, 11.4), ("ala", hg.range_, 10.4, 20.7), ("pabellon_oeste", hg.parade, -2.6, 31.8),
+                             ("torre", hg.tower, 28.7, 20.7), ("garita", hg.sentry, c - 8.1, .3)):
+        define(name, make(), shift(x, y))
+        put(name, shift(2 * c - x, y, mirror=True))
+    for x in (28.7, 2 * c - 28.7):  # torres traseras, giradas hacia la Parade
+        put("torre", shift(x if x < c else x - 5.8, 42.9))
+
+
 def build(kind, textures, out, far, samples):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     Detail.far = Mesh.flat_blocks = far
-    mats, col, made = materials(textures), bpy.context.scene.collection, {}
+    mats, col, made = materials(textures, (*STONES, "pizarra")), bpy.context.scene.collection, {}
 
     def define(name, m, matrix):
         made[name] = [place(f"{name}_0", m.data(name, mats), col, matrix)]
