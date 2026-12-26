@@ -201,7 +201,7 @@ Planta y niveles: partes 3D de OpenStreetMap, vía Overture: reloj entre 48,5 y 
 
 ## Estatuas
 
-Doce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos autores murieron hace más de 70 años, y tres figuras neutras. No se usó ninguna foto. Las fichas de Historic England y parte de los artículos solo se han leído en extracto de buscador.
+Catorce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos autores murieron hace más de 70 años, y tres figuras neutras. Solo para Roberts se usó una foto, como referencia. Las fichas de Historic England y parte de los artículos solo se han leído en extracto de buscador.
 
 | Estatua | Fuente | Documentado | Posición |
 |---|---|---|---|
@@ -217,9 +217,11 @@ Doce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos autores
 | Disraeli (Raggi, 1883) | [1226370](https://historicengland.org.uk/listing/the-list/list-entry/1226370) | Manto; granito rojo | Coordenada de la ficha |
 | Palmerston (Woolner, 1876) | [1265876](https://historicengland.org.uk/listing/the-list/list-entry/1265876) | Pedestal de granito | Estimada |
 | Peel (Noble) | [1265874](https://historicengland.org.uk/listing/the-list/list-entry/1265874) | Granito rojo pulido | Estimada |
+| Wolseley (Goscombe John, 1920) | [1357125](https://historicengland.org.uk/listing/the-list/list-entry/1357125), [Wikipedia](https://en.wikipedia.org/wiki/Equestrian_statue_of_Viscount_Wolseley), [Waymarking](https://www.waymarking.com/waymarks/WMC9VM_Viscount_Wolseley_Horse_Guards_Parade_London_UK) | Bronce sobre piedra de Portland, algo mayor que el natural; «WOLSELEY» al frente; bicornio con plumas y sable; caballo quieto | Contorno y giro de Overture |
+| Roberts (Poole sobre Bates, 1924) | [1231292](https://historicengland.org.uk/listing/the-list/list-entry/1231292), [Wikipedia](https://en.wikipedia.org/wiki/Equestrian_statue_of_Earl_Roberts,_London) | Foto de Commons de 500 px: salacot, pelliza, mano derecha en el muslo, caballo frenado, forma del pedestal y «ROBERTS» | Contorno y giro de Overture |
 | Churchill, Smuts y Seacole | [1392374](https://historicengland.org.uk/listing/the-list/list-entry/1392374), [1226373](https://historicengland.org.uk/listing/the-list/list-entry/1226373), [Wikipedia](https://en.wikipedia.org/wiki/Statue_of_Mary_Seacole) | Solo sitio y nombre; **figuras neutras** | Smuts, de la ficha; las otras, estimadas |
 
-**Estimado:** postura exacta, pliegues, rasgos, molduras e inscripciones de los pedestales. Los relieves son grupos esquemáticos, no las escenas reales. A Clayton le faltan los querubines del pedestal, y a Seacole, el disco posterior. **Sin colocar**, por no tener posición fiable: Lloyd George, Mandela, Gandhi y Millicent Fawcett.
+**Estimado:** postura exacta, pliegues, rasgos, molduras e inscripciones de los pedestales. En Wolseley, además, la forma del pedestal, igualada a la de Roberts, que mide lo mismo en planta (3,1 × 1,9 m); el LiDAR da puntos a 3 m del suelo en Roberts, donde acaba la piedra. No se han puesto las inscripciones traseras. Los relieves son grupos esquemáticos, no las escenas reales. A Clayton le faltan los querubines del pedestal, y a Seacole, el disco posterior. **Sin colocar**, por no tener posición fiable: Lloyd George, Mandela, Gandhi y Millicent Fawcett.
 
 ## Cruce de Horse Guards Avenue
 
@@ -231,7 +233,7 @@ Doce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos autores
 - **Documentado** ([ficha 1066100](https://historicengland.org.uk/listing/the-list/list-entry/1066100), leída en extracto): ventanas venecianas inscritas en el centro, sobre el arco, y en los pabellones; en los extremos, la veneciana va entre dos arcos rehundidos con ventanas de frontón y balaustres ciegos. El reloj tiene una esfera hacia Whitehall y otra hacia la explanada.
 - **Medido sobre dos fotos pequeñas de Commons** (330 y 250 px, solo como referencia): número y ritmo de vanos, alturas de antepechos, arcos y ventanas, puertas y balaustrada de ático.
 - **Medido:** retranqueos sobre la planta de Overture; cuerpo bajo de unos 5 m, ala alta de 13 m, cumbrera de los pabellones a 16 m y torres a 18,5 m, del LiDAR.
-- **Estimado:** molduras, costados y trasera de los pabellones, chimeneas, e interior del pasadizo. Las estatuas de Wolseley y Roberts, los faroles y los mojones de la explanada no están.
+- **Estimado:** molduras, costados y trasera de los pabellones, chimeneas, e interior del pasadizo. Los faroles y los mojones de la explanada no están. Las estatuas de Wolseley y Roberts van en «Estatuas».
 
 ## Extremo del lago: Duck Island Cottage y el terraplén
 
@@ -257,4 +259,5 @@ Doce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos autores
 - **Medido, monumento:** estanques y grupos de Overture; plataforma a 7,6 m y rellanos a 6,4 m del LiDAR. Las dos escalinatas no son iguales: la del palacio arranca casi cinco metros más afuera.
 - **Medido, jardines:** calzadas, césped, arriates, balaustradas y pilares de Overture. Al norte faltaban árboles: se han añadido 140 donde el LiDAR ve copas de más de 6 m.
 - **Estimado:** molduras, tamaño de las ventanas, dibujo de rejas y escudos, relieves, alas de Nash y Blore, pórtico, posturas y rasgos de las figuras, número de peldaños, especie de los árboles, flores y su color, y algunas farolas. La bandera es siempre la de la Unión.
+- **Luz nocturna:** la fachada se alumbra con LED de blanco cálido ([LEDs Magazine](https://www.ledsmagazine.com/content/leds/en/ugc/2006/11/philips-lights-up-buckingham-palace-with-led-lighting.html), leído en extracto). Son 59 lámparas; aquí las representan dos focos. Del Victoria Memorial no se ha encontrado ningún dato de alumbrado: sus tres focos son estimados.
 - **Ayuda visual:** miniaturas públicas de Sketchfab, solo para comparar proporciones; no se ha copiado ni guardado ninguna.

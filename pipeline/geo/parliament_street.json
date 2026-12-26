@@ -49,7 +49,9 @@
     { "id": "peel", "en": [81.5, 608], "giro": 90, "origen": "estimado" },
     { "id": "smuts", "en": [108, 654], "giro": 0, "origen": "real+estimado" },
     { "id": "churchill", "en": [143, 653.8], "giro": 45, "origen": "estimado" },
-    { "id": "seacole", "en": [663, 608], "giro": -90, "origen": "estimado" }
+    { "id": "seacole", "en": [663, 608], "giro": -90, "origen": "estimado" },
+    { "id": "wolseley", "en": [56.75, 1110.41], "giro": -166, "origen": "real" },
+    { "id": "roberts", "en": [67.65, 1062.58], "giro": -166, "origen": "real" }
   ],
   "carriles_cortados": [[842, 873], [944, 968], [1022, 1151]],
   "carriles_por_sentido": 3,
