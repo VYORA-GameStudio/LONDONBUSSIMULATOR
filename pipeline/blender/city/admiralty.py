@@ -131,6 +131,8 @@ def gable(m, x, z, half, rise, y, back):
         else:
             at = Matrix.Translation((x - half, y, z)) @ Matrix.Rotation(-slope, 4, "Y") @ shift(-.45)
         m.add(rake, at)
+    c, v = math.cos(slope), math.sin(slope)  # cierra la junta de la cumbre
+    m.polygon([(x - .46 * v, z + rise + .46 * c), (x, z + rise + .2), (x + .46 * v, z + rise + .46 * c), (x, z + rise + .46 / c)], y - .62, y + back, STONE)
     if not p.Detail.far:
         p.cartouche(m, x, z + rise * .42, y, rise * .55, 1.0)
 
@@ -513,13 +515,13 @@ def build(define, put):
                 add("farol", lamp, shift(x, -4.1))
     # los demás frentes repiten el vano corriente
     plain = ("vano_sencillo", lambda: bay(False))
-    for a, b in (((72.5, 5), RING[3]), *zip(RING[3:7], RING[4:8]), (RING[8], (WEST, SET + R))):
+    for a, b in (((72.5, 5), RING[3]), *zip(RING[5:7], RING[6:8]), (RING[8], (WEST, SET + R))):  # al este lo cierra el Ripley Building (ripley.py)
         run(a, b, *plain)
     run((62.4, NORTH), (-17.2, NORTH), *plain)
     run((-24.2, NORTH), (WEST, NORTH), *plain)
     for x in (69.4, -17.2):
         add("torrecilla", northern, shift(x, NORTH + 1.2) @ Matrix.Rotation(math.pi, 4, "Z"))
-    for q, turn in ((RING[4], 0), (RING[5], 1), (RING[8], 2)):
+    for q, turn in ((RING[8], 2),):
         add("canto", corner, shift(*q) @ Matrix.Rotation(math.pi / 2 * turn, 4, "Z"))
     # cubiertas
     ring = [*BOW[1:], *RING]

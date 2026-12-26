@@ -255,6 +255,19 @@ Catorce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos auto
 - **Admiralty Citadel** (1939-41): búnker del Ministry of Works, con W. A. Forsyth como consultor ([ficha 1066638](https://historicengland.org.uk/listing/the-list/list-entry/1066638), leída en extracto; [Wikipedia](https://en.wikipedia.org/wiki/Admiralty_Citadel)). Planta de Overture y altura de cada cuerpo, del LiDAR.
 - **De una foto de Wikipedia tomada en invierno:** esquinas redondeadas, cuerpos escalonados, troneras altas y muros cubiertos de enredadera. Aquí va en verde, como los árboles de la zona. **Estimado:** número y sitio de las troneras, puerta hacia The Mall y borde de la enredadera. La torre exenta del lado oeste sale entera del LiDAR, porque en Overture está desplazada unos 4 m.
 
+## Admiralty Arch
+
+- **Documentado:** Aston Webb (muerto en 1930), 1906-12, piedra de Portland, inscripción latina de 1910 y grupos de la Navegación y la Artillería de Thomas Brock, muerto en 1922 ([ficha 1238982](https://historicengland.org.uk/listing/the-list/list-entry/1238982), leída en extracto; [Wikipedia](https://en.wikipedia.org/wiki/Admiralty_Arch)).
+- **Medido:** planta de Overture; rasante, cornisas, cuerpo central y puente, del LiDAR.
+- **De una foto frontal** ([A View on Cities](https://aviewoncities.com/london/admiralty-arch), solo como referencia): vanos, columnas, arcos, verja, inscripción y pabellones del frente a The Mall.
+- **Estimado:** frente a Trafalgar Square, costados, escalera redonda, detalle del puente, chimeneas, faroles y molduras. Las dos figuras son una versión propia y simplificada, no una copia. El asta lleva la Union Flag.
+
+## Admiralty House, Ripley Building y pantalla de Robert Adam
+
+- **Documentado:** Ripley Building, de Thomas Ripley, 1723-26, con patio abierto a Whitehall y pórtico jónico gigante; pantalla de Robert Adam, 1759-61, con columnata, pabellones y caballitos de mar alados ([ficha 1066099](https://historicengland.org.uk/listing/the-list/list-entry/1066099), leída en extracto); Admiralty House, de S. P. Cockerell, 1786-88, en ladrillo amarillo ([ficha 1267114](https://historicengland.org.uk/listing/the-list/list-entry/1267114), leída en extracto; [Wikipedia](https://en.wikipedia.org/wiki/Admiralty_House,_London); [Country Life](https://www.countrylife.co.uk/architecture/admiring-the-admiralty-the-grand-building-erected-on-whitehall-when-britain-still-ruled-the-waves)).
+- **Medido:** planta de Overture y alturas del LiDAR.
+- **Estimado:** todo el dibujo fino (molduras, columnas, caballitos de mar, verjas, tapia y reparto de ventanas) y el tono de los ladrillos. No se ha podido ver ninguna foto.
+
 ## Extremo del lago: Duck Island Cottage y el terraplén
 
 - **Documentado:** *cottage orné* de John Burges Watson, 1840-41 ([ficha 1235670](https://historicengland.org.uk/listing/the-list/list-entry/1235670), leída en extracto), y [estudio de Tim Knox](https://www.thelondongardener.org.uk/wp-content/uploads/2021/02/Volume01_01_TimKnox.pdf) en *The London Gardener* 1 (1995), con el grabado de 1841, un plano de 1884 y una foto de hacia 1910. De ahí salen los dos pabellones asimétricos, los piñones con faldón, los tableros tallados, los remates altos, la crestería, las chimeneas con capuchón, las celosías de rombos, el porche al noreste y la galería de troncos sobre el canal. Las ilustraciones son solo referencia y no están en el repositorio.
