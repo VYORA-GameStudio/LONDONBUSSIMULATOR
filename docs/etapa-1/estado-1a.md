@@ -70,7 +70,7 @@ En la zona ampliada son reales plantas, orillas, césped, caminos, verjas, ejes 
 
 ## Probado sin GPU
 
-Las 73 vistas se dibujan en WebGL sin errores, con un máximo de 3,85 millones de triángulos y 364 llamadas en calidad alta (antes, 3,83 y 349). **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (64 y 67), en nublado (72) y en WebGPU (69), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
+Las 115 vistas se dibujan en WebGL sin errores, con un máximo de 4,35 millones de triángulos y 416 llamadas en calidad alta. **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (103 y 107), en nublado (102 y 108) y en WebGPU (107), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
 
 ## Antes de publicar
 
