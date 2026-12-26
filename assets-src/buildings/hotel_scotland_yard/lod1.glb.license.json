@@ -1,0 +1,8 @@
+{
+  "title": "Hotel Great Scotland Yard",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/scotland_yard.py. Edificio eduardiano ampliado; arquitecto original sin identificar. Fachada compuesta tras consultar dos fotografías; el rótulo reproduce el nombre de la calle, sin logotipos. No se ha copiado ninguna imagen. Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3) (docs/etapa-1/referencias.md)."
+}

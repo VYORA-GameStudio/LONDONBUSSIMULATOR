@@ -355,6 +355,15 @@ Fichas de Historic England, leídas en extracto; fotografías de Wikipedia, solo
 - **Medido, Hotel Victoria:** pabellones a 42,7-44,3 m, faldón a 38,5, azotea a 40 y altura de cada ala trasera. El reparto 3+6+3+6+3 sale de encajar las 21 ventanas de la ficha en los pabellones del LiDAR.
 - **Estimado, Hotel Victoria:** cotas de planta, dibujo de cada hueco, rejas, traseras y el cuerpo bajo del extremo este. Las cariátides son figuras propias sin rasgos.
 
+## 22-26 Whitehall y Great Scotland Yard
+
+- **22-26 Whitehall, documentado:** lo forman el Ripley Building y el edificio Kirkland ([GPA](https://gpa.gov.uk/?p=6534), en extracto); el segundo es de los años treinta, con estructura de acero ([*Building*](https://www.building.co.uk/designer-politics/1024535.article), en extracto). Un registro de edificios públicos dice «anterior a 1900»: **las fuentes no coinciden**. No se ha encontrado el arquitecto.
+- **De una fotografía** ([TRC Windows](https://www.trcwindows.co.uk/case-studies/22-26-whitehall/), solo como referencia): bajo almohadillado, ladrillo rojo, dinteles y claves, cornisa de ménsulas entre los dos cuerpos salientes, ático, mansarda, portada con hueco monumental y testero sur con su faldón de teja.
+- **Medido, 22-26 Whitehall:** cornisa a 25-26 m, azotea delantera a 29-30 y cuerpo alto a 32-34, sobre el nivel del mar, y patio de luces. **Estimado:** reparto exacto del extremo norte, que en la foto apenas se ve, cotas de planta, dibujo de la portada y traseras.
+- **Hotel Great Scotland Yard, documentado:** edificio eduardiano de cinco plantas con dos añadidas, mansarda de pizarra de Westmorland y fachada de ladrillo y piedra de Portland ([Galliard Homes](https://www.galliardhomes.com/news/hotels/galliard-complete-the-construction-of-the-new-great-scotland-yard-hotel)); fue oficina de reclutamiento ([Wikipedia](https://en.wikipedia.org/wiki/Great_Scotland_Yard)). Se ha leído 1906 y 1910 como fecha: **las fuentes no coinciden**.
+- **De dos fotografías, solo como referencia:** la frontal de Galliard Homes da el ritmo de cuatro metros, los huecos de cada planta, la portada, el rótulo y los faroles; [otra de Geograph](https://commons.wikimedia.org/wiki/File:Great_Scotland_Yard_SW1_-_geograph.org.uk_-_1623573.jpg), los cuerpos extremos a franjas y la gran cornisa.
+- **Medido, hotel:** antepecho a 24-25 m, cubierta a 28-30 y patio. **Estimado:** las dos últimas plantas de ventanas, el ancho de los cuerpos extremos, buhardillas, costados y trasera.
+
 ## Distancias
 
 La escena está en metros y conserva la cuadrícula británica (EPSG:27700), sin reducir distancias. Comprobación con coordenadas geodésicas (WGS84) de los mismos puntos:

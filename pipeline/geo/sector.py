@@ -185,7 +185,7 @@ LINK = "228aa57f"  # arco de King Charles Street, dentro del activo foreign-offi
 FOREIGN = {"at": (143.55, 192.5), "toward": (138.55, 94), "base": 4.42, "origin": "real+estimado"}
 TREASURY = {"at": (132, 309.5), "toward": (138.5, 212.9), "base": 5.05, "origin": "real+estimado"}
 # Government Offices Great George Street, Foreign Office, Ministerio de Defensa, Banqueting House, Horse Guards, el Palacio de Westminster con Westminster Hall, la Abadía con su sala capitular y la Weston Tower, y St Margaret's, enteros
-WHOLE = ("43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5", "358eb2c0", "5ee0a505", "b0aa5388", "c8f9e960", "ec5956c2", "4e1fe087", "10ae7fe0",
+WHOLE = ("91155e67", "ec63d77c", "f128b9c9", "43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5", "358eb2c0", "5ee0a505", "b0aa5388", "c8f9e960", "ec5956c2", "4e1fe087", "10ae7fe0",
          "cd5df908", "a90765bf", "97d5c937", "408f5d8f",
          "24a8d48c", "973001ee", "7f9bf0c8", "5fab6880",  # y Downing Street 10, 11 y 12, y la plataforma del London Eye
          "5706f8cd", "1ffa65a7", "30384bd6", "22a4d794", "42c71e34", "ae0b967e", "2a75065b", "06df4ffa",  # National Gallery con el ala Sainsbury, St Martin-in-the-Fields con su cripta, la Columna de Nelson, Canada House con Sun Life y South Africa House
@@ -435,6 +435,8 @@ def main():
                       {"id": "whitehall-south", "asset": "buildings/whitehall_south", "at": [130, -90], "toward": [230, -90], "base": 0, "origin": "real+estimado"},
                       {"id": "hotel-metropole", "asset": "buildings/hotel_metropole", "at": [260, -290], "toward": [360, -290], "base": 0, "origin": "real+estimado"},
                       {"id": "hotel-victoria", "asset": "buildings/hotel_victoria", "at": [160, -330], "toward": [260, -330], "base": 0, "origin": "real+estimado"},
+                      {"id": "whitehall-22", "asset": "buildings/whitehall_22", "at": [60, -255], "toward": [160, -255], "base": 0, "origin": "real+estimado"},
+                      {"id": "hotel-scotland-yard", "asset": "buildings/hotel_scotland_yard", "at": [135, -265], "toward": [235, -265], "base": 0, "origin": "real+estimado"},
                       {"id": "duck-island", "asset": "buildings/duck_island", "at": [-121.84, 112.76], "toward": [-38.44, 167.96], "base": 2.35, "origin": "real+estimado"},
                       {"id": "blue-bridge", "asset": "buildings/blue_bridge", "at": scene(BLUE)[0], "toward": scene(BLUE)[1], "base": 0, "origin": "real+estimado"},
                       {"id": "buckingham-palace", "asset": "buildings/buckingham_palace", "at": scene([FRONT])[0], "toward": scene([beside(FRONT, 107.7, 0)])[0], "base": 6.2, "origin": "real+estimado"},
