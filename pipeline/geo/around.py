@@ -256,10 +256,12 @@ def dolphins(pools, solid):
 GATE = shapely.box(131, 905, 140, 921)  # verja de Downing Street: ahí no va ninguna farola estimada
 
 
-def lamps(road, land, solid, real):
-    """Farolas estimadas cada 32 m junto a los bordillos sin farolas en los datos."""
-    out, taken = [], list(real)
+def lamps(road, land, solid, real, placed):
+    """Farolas estimadas cada 32 m junto a los bordillos sin farolas en los datos. Las de `placed` conservan su sitio aunque la zona crezca."""
     free = land.difference(shapely.union_all([road.buffer(.5), solid.buffer(1.2), bridge_deck(14)]))
+    reach = free.buffer(.05)
+    out = [tuple(q) for q in placed if reach.contains(shapely.Point(q)) and all(np.hypot(q[0] - x, q[1] - y) > 31.9 for x, y in real)]
+    taken = [*real, *out]
     for ring in [r for g in polygons(road) for r in (g.exterior, *g.interiors)]:
         for d in np.arange(6, ring.length, 8):
             p, q = ring.interpolate(d), ring.interpolate(d + .5)

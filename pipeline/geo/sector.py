@@ -343,7 +343,7 @@ def main():
             props.append({"kind": kinds[row["class"]], "at": scene(shape.coords)[0], "origin": "real"})
     props.append({"kind": "plano", "at": scene([(144.4, 1108)])[0], "origin": "real"})  # tótem con el plano de la zona
     known = [(p["at"][0], N0 - DN - p["at"][1]) for p in props if p["kind"] == "farola"]
-    props += [{"kind": "farola", "at": scene([p])[0], "origin": "estimado"} for p in around.lamps(road, land, shapely.union_all([solid, around.GATE, fore, shapely.Point(MEMORIAL).buffer(28)]), known)]
+    props += [{"kind": "farola", "at": scene([p])[0], "origin": "estimado"} for p in around.lamps(road, land, shapely.union_all([solid, around.GATE, fore, shapely.Point(MEMORIAL).buffer(28)]), known, json.loads((HERE / "lamps.json").read_text()))]
     inland = box.buffer(-1)
     props += [{"kind": "delfin", "at": scene([p])[0], "origin": "estimado"} for p in around.dolphins(pools, solid) if inland.contains(shapely.Point(p))]
     decks = [(shapely.LineString(line).buffer(half, cap_style="flat"), line, levels) for line, half, levels in DECKS] + square.decks()

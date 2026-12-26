@@ -91,7 +91,7 @@ En la zona ampliada son reales plantas, orillas, césped, caminos, verjas, ejes 
 
 ## Probado sin GPU
 
-Las 188 vistas se dibujan en WebGL sin errores, con un máximo de 5,55 millones de triángulos (desde Trafalgar Square hacia el sur) y 440 llamadas en calidad alta. **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (0, 26, 27, 48, 87, 102, 107, 108, 112, 114, 115, 117, 118, 124, 125, 126, 128, 133, 134, 143, 147, 149, 161, 163, 168, 173, 174, 179 y 180), en nublado (102, 108, 130, 148, 171 y 179) y en WebGPU (107, 148, 173 y 180), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
+Las 193 vistas se dibujan en WebGL sin errores, con un máximo de 5,89 millones de triángulos (desde Trafalgar Square hacia el sur) y 440 llamadas en calidad alta. **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (0, 26, 27, 48, 87, 102, 107, 108, 112, 114, 115, 117, 118, 124, 125, 126, 128, 133, 134, 143, 147, 149, 161, 163, 168, 173, 174, 179, 180, 187, 188 y 191), en nublado (102, 108, 130, 148, 171, 179, 187 y 191) y en WebGPU (107, 148, 173, 180 y 191), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
 
 ## Antes de publicar
 
