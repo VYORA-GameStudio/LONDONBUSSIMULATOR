@@ -34,7 +34,30 @@ Si el móvil baja de 52 FPS, reduce solo la **resolución** (hasta el 55 %) y la
 
 Además, arrastrar a la derecha mira ahora a la derecha; antes iba al revés. La palanca acompaña al pulgar si se sale de su círculo. **No se ha podido probar en un iPhone real**, solo en dos móviles emulados.
 
-Siguen siendo hasta 2,67 millones de triángulos, por encima de los 2 previstos para calidad media: en teléfonos modestos puede no ir fluida.
+## Escena aligerada (26-12-2026)
+
+Calidad media, en las 210 vistas de la muestra:
+
+| | Antes | Ahora |
+|---|---|---|
+| Triángulos, vista más cargada | 6,15 millones | 1,73 millones |
+| Triángulos, vista típica (mediana) | 2,77 millones | 0,72 millones |
+| Llamadas de dibujo, máximo | 454 | 335 |
+| Memoria principal que retiene la página | 965 MB | 456 MB |
+
+El presupuesto de calidad media es de 2 millones, y ahora la prueba automática falla si una vista lo supera. **No es una medida de FPS**: el servidor no tiene GPU y falta probarlo en tu teléfono.
+
+Qué ha cambiado, también en el PC:
+
+- **Lo tapado no se dibuja.** Una rejilla de alturas macizas dice qué queda detrás de un edificio más alto. Se ha comparado cada vista, y 240 puntos al azar a pie de calle, dibujándola con y sin este descarte: como mucho cambia en torno a un píxel de cada mil, en rendijas de las fachadas.
+- **Dos versiones lejanas** de edificios y árboles, a partir de 150 y de 500 m. Solo pierden lo que a esa distancia mide menos de un píxel.
+- **Sombras** solo de lo que puede darlas cerca de ti. Antes contaban todos los árboles y casas de la zona.
+- **Suelo y casas en trozos**, para descartar los que no se ven.
+- **Memoria.** Los modelos ya no se guardan por duplicado una vez en la gráfica. Los pantallazos negros pueden venir de ahí, aunque no está confirmado.
+
+La descarga no baja: sube unos 10 MB, hasta unos 155. Cargar solo los edificios cercanos es el siguiente paso posible.
+
+Si se cambia un edificio hay que regenerar las versiones lejanas y la rejilla; `build_city.sh` lo hace solo y una prueba avisa si se olvida.
 
 ## Límites conocidos
 

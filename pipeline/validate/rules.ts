@@ -84,6 +84,8 @@ export interface AssetBudget {
   readonly prefix: string;
   readonly maxTriangles: number;
   readonly maxMB: number;
+  /** Solo si no es el general: las versiones lejanas reúnen toda la zona. */
+  readonly maxMaterials?: number;
   readonly requiredNodes?: readonly string[];
 }
 
@@ -140,7 +142,8 @@ export function checkBudgets(root: string, files: readonly string[], budgets: re
     try {
       const stats = glbStats(readFileSync(join(root, file)));
       if (stats.triangles > budget.maxTriangles) problems.push({ file, message: `${stats.triangles} triángulos: máximo ${budget.maxTriangles}` });
-      if (stats.materials > MAX_MATERIALS) problems.push({ file, message: `${stats.materials} materiales: máximo ${MAX_MATERIALS}` });
+      const materials = budget.maxMaterials ?? MAX_MATERIALS;
+      if (stats.materials > materials) problems.push({ file, message: `${stats.materials} materiales: máximo ${materials}` });
       if (mb > budget.maxMB) problems.push({ file, message: `${mb.toFixed(1)} MB: máximo ${budget.maxMB}` });
       for (const name of budget.requiredNodes ?? []) {
         if (!stats.nodes.includes(name)) problems.push({ file, message: `falta la pieza «${name}»` });

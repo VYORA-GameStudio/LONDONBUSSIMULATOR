@@ -2,7 +2,7 @@ import { Box3, CircleGeometry, Color, Group, InstancedMesh, Mesh, MeshBasicMater
 import type { Camera, Scene, Texture } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { type Point2, type SectorData, Terrain, contains } from '#core';
+import { type Horizon, type Point2, type SectorData, Terrain, contains } from '#core';
 import streetUrl from '../../../assets-src/street/street.glb?url';
 import parkUrl from '../../../assets-src/street/park.glb?url';
 import piecesUrl from '../../../assets-src/street/piezas.glb?url';
@@ -10,16 +10,15 @@ import monumentsUrl from '../../../assets-src/landmarks/monuments.glb?url';
 import eyeUrl from '../../../assets-src/landmarks/london_eye.glb?url';
 import towerUrl from '../../../assets-src/landmarks/elizabeth_tower.glb?url';
 import { Batches } from './batches.ts';
-import { buildHouses, loadHouses } from './houses.ts';
-import { Scatter } from './scatter.ts';
+import { FAR_URLS, farPieces } from './far.ts';
+import { buildHouses, loadHouses, outsideLevel } from './houses.ts';
+import { Levels, type Source, type Versions, createHorizon, single, tiles } from './levels.ts';
+import { type Casts, Scatter } from './scatter.ts';
 import type { Mood } from './sky.ts';
 import { lightAt } from './vehicles.ts';
 import { Jets } from './jets.ts';
 import { Water } from './water.ts';
 
-/** Bloques de la otra orilla y patios traseros: a pie de calle, desde esta distancia siempre los tapan otros edificios. */
-const ASIDE: ReadonlySet<string> = new Set(['st-thomas', 'st-thomas-modern', 'county-hall', 'buckingham-ranges', 'foreign-office-rest', 'goggs-courts', 'goggs-towers']);
-const ASIDE_REACH = 650;
 /** Agua de la taza alta de las dos fuentes, en el sistema de Trafalgar Square (`FOUNTAINS` en trafalgar.py). */
 const JETS = [[-25, 13.03, -34.4], [25.5, 13.03, -34.7]] as const;
 
@@ -74,14 +73,19 @@ interface Flood {
 
 export class World {
   readonly terrain: Terrain;
-  readonly volumes: Mesh;
+  /** Casas corrientes. */
+  readonly volumes: Group;
   /** Piezas de asfalto. */
   readonly road: Mesh[] = [];
   readonly #sector: SectorData;
   readonly #materials = new Map<string, MeshStandardMaterial[]>();
   readonly #original = new Map<MeshStandardMaterial, { color: Color; roughness: number }>();
-  readonly #swaps: { near: Object3D; far: Object3D | undefined; box: Box3; close: boolean; aside: boolean; shown: boolean }[] = [];
-  readonly #batches: Batches;
+  readonly #horizon: Horizon = createHorizon();
+  readonly #levels: Levels;
+  readonly #houseLevels: Levels;
+  /** Lo que se mueve o no va en lotes: se apaga entero cuando queda tapado. */
+  readonly #loose: { root: Object3D; box: Box3 }[];
+  #covered = true;
   readonly #monuments: readonly Box3[];
   readonly #lenses: InstancedMesh;
   readonly #scatter: Scatter;
@@ -94,33 +98,48 @@ export class World {
   readonly #houses: readonly MeshStandardMaterial[];
   #night = false;
 
-  private constructor(scene: Scene, sector: SectorData, street: Group, park: Group, pieces: Group, tower: Group, eye: Group, monuments: Group, blocks: readonly Block[], houses: MeshStandardMaterial[]) {
+  private constructor(scene: Scene, sector: SectorData, street: Group, park: Group, pieces: Group, tower: Group, eye: Group, monuments: Group, far: readonly Group[], blocks: readonly Block[], houses: MeshStandardMaterial[]) {
     this.#sector = sector;
     this.terrain = new Terrain(sector);
     // el parque toma las imágenes del suelo de la calle
     const paving = new Map<string, Mesh['material']>();
     street.traverse((o) => o instanceof Mesh && paving.set(materialName(o), o.material));
     park.traverse((o) => o instanceof Mesh && (o.material = paving.get(materialName(o)) ?? o.material));
-    scene.add(street, park, monuments);
-    this.#shareTextures(blocks, monuments, pieces, street);
+    this.#shareTextures(blocks, monuments, pieces, street, ...far);
     monuments.updateMatrixWorld(true);
+    const [middle, distant] = far.map(farPieces) as [Map<string, Group>, Map<string, Group>];
+    const swaps: Source[] = [];
     for (const { mark, near, far } of blocks) {
       const pivot = placed(mark);
-      pivot.add(near, far); // no entra en la escena: lo dibujan los lotes
-      pivot.updateMatrixWorld(true);
       const byName = new Map(far.children.map((o) => [o.name, o]));
-      for (const node of near.children) this.#swaps.push({ near: node, far: byName.get(node.name), box: new Box3().setFromObject(node), close: true, aside: ASIDE.has(mark.id), shown: true });
+      const pairs = near.children.map((node) => {
+        const name = `${mark.asset.replace('buildings/', '')}/${(byName.get(node.name) ?? node).userData['name'] as string}`;
+        const lesser = [middle, distant].map((m) => m.get(name));
+        if (lesser.includes(undefined)) throw new Error(`falta la versión lejana de ${name}`);
+        return [node, byName.get(node.name) ?? node, ...(lesser as Group[])] as const;
+      });
+      pivot.add(near, far, ...pairs.flatMap((q) => q.slice(2))); // no entra en la escena: lo dibujan los lotes
+      pivot.updateMatrixWorld(true);
+      for (const versions of pairs) swaps.push({ versions: versions as unknown as Versions, box: new Box3().setFromObject(versions[0]) });
     }
     this.#monuments = sector.monuments.flatMap(({ id }) => [monuments, ...blocks.map((b) => b.near)].flatMap((g) => g.getObjectByName(id) ?? [])).map((o) => new Box3().setFromObject(o));
-    scene.add(this.#clockTower(tower), this.#londonEye(eye));
-    for (const root of [street, park, tower, eye, this.#wheel, monuments, ...blocks.flatMap(({ near, far }) => [near, far])]) this.#prepare(root);
-    this.#batches = new Batches(blocks.flatMap(({ near, far }) => [...near.children, ...far.children]));
-    for (const { far } of this.#swaps) if (far) this.#batches.show(far, false);
-    scene.add(this.#batches.root);
-    this.#scatter = new Scatter(pieces, sector, this.terrain);
-    this.#prepare(this.#scatter.root);
+    this.#loose = [this.#clockTower(tower), this.#londonEye(eye)].map((root) => ({ root, box: new Box3().setFromObject(root) }));
+    scene.add(...this.#loose.map((q) => q.root));
+    for (const root of [street, park, tower, eye, this.#wheel, monuments, pieces, ...swaps.flatMap(({ versions }) => [...versions] as Object3D[])]) this.#prepare(root);
+    const pieceSets = [...swaps, ...monuments.children.map(single), ...tiles(street), ...tiles(park)];
+    const batches = new Batches([...new Set(pieceSets.flatMap(({ versions }) => versions.filter((v) => v !== undefined)))]);
+    this.#levels = new Levels(batches, this.#horizon, pieceSets);
+    scene.add(batches.root);
+    const trees = [middle, distant].flatMap((pieces, i) => [0, 1, 2].map((k) => {
+      const tree = new Group();
+      tree.name = `arbol${k}_lod${i + 2}`;
+      tree.add(...[...pieces].filter(([name]) => name.startsWith(`piezas/arbol${k}_`)).map(([, part]) => part)); // tronco y copa
+      this.#prepare(tree);
+      return tree;
+    }));
+    this.#scatter = new Scatter([...pieces.children, ...trees], sector, this.terrain, this.#horizon);
     this.#lamps.push(...this.#scatter.lamps);
-    for (const { near, box } of this.#swaps) if (/^(candelabro|farola)/.test(near.name)) this.#lamps.push(box.getCenter(new Vector3()).setY(box.min.y + 4)); // farolas del puente, del Arco y de la plaza
+    for (const { versions: [near], box } of swaps) if (/^(candelabro|farola)/.test(near.name)) this.#lamps.push(box.getCenter(new Vector3()).setY(box.min.y + 4)); // farolas del puente, del Arco y de la plaza
     this.#water = new Water(sector.water);
     const square = sector.landmarks.find((q) => q.id === 'trafalgar-square')!;
     this.#jets = new Jets(JETS.map((q) => placed(square).position.clone().add(new Vector3(...q).applyEuler(placed(square).rotation))));
@@ -139,7 +158,10 @@ export class World {
     // más allá del sector no hay calles modeladas: un plano neutro evita que los edificios lejanos floten
     scene.add(surroundings(sector));
     this.#houses = houses;
-    this.volumes = buildHouses(sector, houses);
+    const homes = buildHouses(sector, houses);
+    const homeBatches = new Batches([...new Set(homes.flatMap(({ versions }) => [...versions] as Object3D[]))]);
+    this.#houseLevels = new Levels(homeBatches, this.#horizon, homes);
+    this.volumes = homeBatches.root;
     scene.add(this.volumes);
     this.#lenses = this.#buildLenses();
     scene.add(this.#lenses);
@@ -148,11 +170,11 @@ export class World {
   static async create(scene: Scene, sector: SectorData): Promise<World> {
     const marks = sector.landmarks.filter((m) => m.asset.startsWith('buildings/'));
     const level = (asset: string, n: number): Promise<Group> => load(BLOCKS[`../../../assets-src/${asset}/lod${n}.glb`]!);
-    const [street, park, pieces, tower, eye, monuments, houses, ...blocks] = await Promise.all([
-      load(streetUrl), load(parkUrl), load(piecesUrl), load(towerUrl), load(eyeUrl), load(monumentsUrl), loadHouses(),
+    const [street, park, pieces, tower, eye, monuments, lod2, lod3, houses, ...blocks] = await Promise.all([
+      load(streetUrl), load(parkUrl), load(piecesUrl), load(towerUrl), load(eyeUrl), load(monumentsUrl), ...FAR_URLS.map(load), loadHouses(),
       ...marks.map(async (mark) => ({ mark, near: await level(mark.asset, 0), far: await level(mark.asset, 1) })),
     ] as const);
-    return new World(scene, sector, street as Group, park as Group, pieces as Group, tower as Group, eye as Group, monuments as Group, blocks as Block[], houses as MeshStandardMaterial[]);
+    return new World(scene, sector, street as Group, park as Group, pieces as Group, tower as Group, eye as Group, monuments as Group, [lod2 as Group, lod3 as Group], blocks as Block[], houses as MeshStandardMaterial[]);
   }
 
   /** Elizabeth Tower en su sitio, con las agujas en hora de Londres. */
@@ -277,22 +299,24 @@ export class World {
     each(/^estor$/, (m) => (m.emissive.set(0xffb46a), (m.emissiveIntensity = this.#night ? 0.9 : 0)));
   }
 
+  /** Si ese volumen queda detrás de los edificios. */
+  hides = (box: Box3): boolean => this.#covered && this.#horizon.hides(box);
+
   /** Nivel de detalle, semáforos y farolas cercanas. */
-  update(camera: Camera, time: number, detailRadius: number): void {
-    this.#scatter.update(camera, detailRadius);
+  update(camera: Camera, time: number, detailRadius: number, casts: Casts, sunMoved: boolean): void {
+    const eye = camera.position;
+    const covered = this.volumes.visible; // sin las casas se ve lo que hay detrás
+    const looked = this.#horizon.look(eye.x, eye.y, eye.z) || covered !== this.#covered;
+    this.#covered = covered;
+    this.#scatter.update(camera, detailRadius, casts, looked, covered, sunMoved);
+    if (looked) {
+      this.#levels.update(eye, detailRadius, covered);
+      this.#houseLevels.update(eye, detailRadius, covered);
+      for (const { root, box } of this.#loose) root.visible = !(covered && box.distanceToPoint(eye) > 270 && this.#horizon.hides(box));
+    }
     this.#water.update(time);
     this.#jets.update(camera, time);
     this.#wheel.rotation.z = (time / TURN_TIME) * 2 * Math.PI;
-    for (const swap of this.#swaps) {
-      const distance = swap.box.distanceToPoint(camera.position);
-      // un margen de 6 m evita que una pieza cambie de detalle una y otra vez en el límite
-      const close = !swap.far || distance < detailRadius + (swap.close ? 6 : 0);
-      const shown = !swap.aside || camera.position.y > 35 || distance < ASIDE_REACH + (swap.shown ? 6 : 0);
-      if (close === swap.close && shown === swap.shown) continue;
-      Object.assign(swap, { close, shown });
-      this.#batches.show(swap.near, shown && close);
-      if (swap.far) this.#batches.show(swap.far, shown && !close);
-    }
     this.#sector.signals.forEach((s, i) => {
       const light = lightAt(s.crossing, time, s.phase);
       const on = [light.startsWith('rojo'), light.endsWith('ámbar'), light === 'verde'];
@@ -340,16 +364,16 @@ interface Block {
 }
 
 /** Fuera de la zona no hay calles modeladas: un plano neutro, abierto en la zona y en el río, evita que lo lejano flote. */
-function surroundings({ outline, water }: SectorData): Mesh {
+function surroundings(sector: SectorData): Mesh {
   const ring = (shape: Path, points: readonly Point2[]): Path => {
     points.forEach(([x, z], i) => (i ? shape.lineTo(x, -z) : shape.moveTo(x, -z)));
     shape.closePath();
     return shape;
   };
   const shape = ring(new Shape(), [[-1900, -1300], [1800, -1300], [1800, 1700], [-1900, 1700]]) as Shape;
-  shape.holes.push(ring(new Path(), outline));
+  shape.holes.push(ring(new Path(), sector.outline));
   const mesh = new Mesh(new ShapeGeometry(shape).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0x8b8a84, roughness: 1 }));
-  mesh.position.y = Math.min(...water.filter((w) => w.kind === 'river').map((w) => w.level)) - 0.25; // el río pasa por encima
+  mesh.position.y = outsideLevel(sector); // el río pasa por encima
   return mesh;
 }
 

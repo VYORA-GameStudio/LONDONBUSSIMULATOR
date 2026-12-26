@@ -1,12 +1,13 @@
 /**
  * Abre la muestra compilada y captura vistas. Uso:
  * node apps/muestra/smoke.mjs [--vistas 1,3] [--luz sol] [--salida carpeta] [--motor WebGPU] [--url http://…] [--ancho 1280] [--tiempo s] [--sin-volumenes]
- * Falla si hay errores de consola o si no se dibuja nada. No mide rendimiento.
+ * Falla si hay errores de consola, si no se dibuja nada o si una vista supera el presupuesto de su calidad. No mide rendimiento.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { QUALITY } from '#config';
 
 const option = (name, fallback) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : fallback);
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -19,6 +20,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 const light = option('luz', 'sol');
+const budget = QUALITY[option('calidad', 'medium')];
 await page.goto(`${option('url', pathToFileURL(resolve('apps/muestra/dist/index.html')))}#quieto=1&motor=${option('motor', 'WebGL')}&calidad=${option('calidad', 'medium')}&luz=${light}`);
 await page.waitForFunction(() => window.muestra?.ready || !document.getElementById('load').textContent.startsWith('Cargando'), null, { timeout: 90_000 });
 if (!(await page.evaluate(() => window.muestra?.ready))) throw new Error(await page.textContent('#load'));
@@ -43,7 +45,8 @@ for (const view of option('vistas', '1').split(',').map(Number)) {
     if (spread < 60) errors.push(`vista ${view}: imagen uniforme en WebGPU`);
   } else await page.screenshot({ path, timeout: 90_000 });
   console.log(`${engine} vista ${view} ${light}: ${counts.calls} llamadas, ${(counts.triangles / 1e6).toFixed(2)} M triángulos`);
-  if (counts.triangles < 1e5) errors.push(`vista ${view}: casi vacía`);
+  if (counts.triangles < 5e4) errors.push(`vista ${view}: casi vacía`);
+  if (engine !== 'WebGPU' && (counts.triangles > budget.triangles || counts.calls > budget.drawCalls)) errors.push(`vista ${view}: por encima del presupuesto`); // WebGPU cuenta cada pieza de un lote como una llamada
 }
 if (option('motor', 'WebGL') === 'WebGL') {
   // las ruedas apoyan en el asfalto dibujado, en marcha y en la parada

@@ -7,5 +7,6 @@
   {"prefix": "assets-src/facades", "maxTriangles": 4000, "maxMB": 1},
   {"prefix": "assets-src/props", "maxTriangles": 5000, "maxMB": 1},
   {"prefix": "assets-src/buildings", "maxTriangles": 330000, "maxMB": 10},
+  {"prefix": "assets-src/far", "maxTriangles": 450000, "maxMB": 9, "maxMaterials": 70},
   {"prefix": "assets-src/street", "maxTriangles": 650000, "maxMB": 9}
 ]
