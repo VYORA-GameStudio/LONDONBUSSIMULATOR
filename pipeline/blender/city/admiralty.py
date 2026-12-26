@@ -118,7 +118,7 @@ def flank(m, w, y, deep, sides=(-1, 1), mat=STONE):
         m.face(q if s < 0 else q[::-1], mat)
 
 
-def gable(m, x, z, half, rise, y, back):
+def gable(m, x, z, half, rise, y, back, mark=True):
     """Frontón triangular grande con cornisa inclinada."""
     m.face([(x - half, y, z), (x + half, y, z), (x, y, z + rise)], WALL)
     slope = math.atan2(rise, half)
@@ -133,7 +133,7 @@ def gable(m, x, z, half, rise, y, back):
         m.add(rake, at)
     c, v = math.cos(slope), math.sin(slope)  # cierra la junta de la cumbre
     m.polygon([(x - .46 * v, z + rise + .46 * c), (x, z + rise + .2), (x + .46 * v, z + rise + .46 * c), (x, z + rise + .46 / c)], y - .62, y + back, STONE)
-    if not p.Detail.far:
+    if mark and not p.Detail.far:
         p.cartouche(m, x, z + rise * .42, y, rise * .55, 1.0)
 
 

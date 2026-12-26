@@ -1,0 +1,8 @@
+{
+  "title": "Canada House y el edificio de Sun Life",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/canada.py. Arquitectura de Robert Smirke (m. 1867) y Septimus Warwick (m. 1953), sin derechos vigentes. Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3). Fachadas según fotografías usadas solo como referencia; bandera nacional como en el edificio. Las fachadas de Sun Life son estimadas (docs/etapa-1/referencias.md)."
+}

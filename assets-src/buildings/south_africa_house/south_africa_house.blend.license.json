@@ -1,0 +1,8 @@
+{
+  "title": "South Africa House",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/southafrica.py. Arquitectura de Herbert Baker (m. 1946) con Alexander Thomson Scott (m. 1962); se representa solo el exterior, visible desde la vía pública. Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3). Fachadas según una fotografía usada solo como referencia. No se copia ninguna escultura: relieves de composición propia y figura neutra (docs/etapa-1/referencias.md)."
+}

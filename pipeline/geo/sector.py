@@ -188,7 +188,7 @@ TREASURY = {"at": (132, 309.5), "toward": (138.5, 212.9), "base": 5.05, "origin"
 WHOLE = ("43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5", "358eb2c0", "5ee0a505", "b0aa5388", "c8f9e960", "ec5956c2", "4e1fe087", "10ae7fe0",
          "cd5df908", "a90765bf", "97d5c937", "408f5d8f",
          "24a8d48c", "973001ee", "7f9bf0c8", "5fab6880",  # y Downing Street 10, 11 y 12, y la plataforma del London Eye
-         "5706f8cd", "1ffa65a7", "30384bd6", "22a4d794", "42c71e34",  # National Gallery con el ala Sainsbury, St Martin-in-the-Fields con su cripta y la Columna de Nelson
+         "5706f8cd", "1ffa65a7", "30384bd6", "22a4d794", "42c71e34", "ae0b967e", "2a75065b", "06df4ffa",  # National Gallery con el ala Sainsbury, St Martin-in-the-Fields con su cripta, la Columna de Nelson, Canada House con Sun Life y South Africa House
          "235b1c38", "a54c572d", "595ee7bb",  # Old Admiralty Building, Admiralty Citadel y Admiralty Arch
          "38a99856", "80df7839", "adbe5ea0",  # County Hall con su terraza y Old War Office
          PALACE, "d711565b", "0d66f518", "123e5f89", "d1032f3a", "0d3016a5", "23166628", "5db66eb3", "a4e59ecb", "50c8443b", "e3b44eb9", "75783360")  # hospital St Thomas'
@@ -419,6 +419,8 @@ def main():
                       {"id": "trafalgar-square", "asset": "buildings/trafalgar_square", "at": scene([square.ORIGIN])[0], "toward": scene([square.at(90, 0)])[0], "base": 0, "origin": "real+estimado"},
                       {"id": "national-gallery", "asset": "buildings/national_gallery", "at": scene([square.ORIGIN])[0], "toward": scene([square.at(90, 0)])[0], "base": 0, "origin": "real+estimado"},
                       {"id": "st-martin", "asset": "buildings/st_martin", "at": scene([square.ORIGIN])[0], "toward": scene([square.at(90, 0)])[0], "base": 0, "origin": "real+estimado"},
+                      {"id": "canada-house", "asset": "buildings/canada_house", "at": scene([square.ORIGIN])[0], "toward": scene([square.at(90, 0)])[0], "base": 0, "origin": "real+estimado"},
+                      {"id": "south-africa-house", "asset": "buildings/south_africa_house", "at": scene([square.ORIGIN])[0], "toward": scene([square.at(90, 0)])[0], "base": 0, "origin": "real+estimado"},
                       {"id": "duck-island", "asset": "buildings/duck_island", "at": [-121.84, 112.76], "toward": [-38.44, 167.96], "base": 2.35, "origin": "real+estimado"},
                       {"id": "blue-bridge", "asset": "buildings/blue_bridge", "at": scene(BLUE)[0], "toward": scene(BLUE)[1], "base": 0, "origin": "real+estimado"},
                       {"id": "buckingham-palace", "asset": "buildings/buckingham_palace", "at": scene([FRONT])[0], "toward": scene([beside(FRONT, 107.7, 0)])[0], "base": 6.2, "origin": "real+estimado"},

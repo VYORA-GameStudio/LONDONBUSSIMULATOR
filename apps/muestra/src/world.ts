@@ -50,6 +50,7 @@ const FLOODS: Readonly<Record<string, readonly { readonly at: readonly [number, 
     ...([[-13, 12], [13, -14]] as const).map(([x, z]) => ({ at: [x, 12, z] as const, color: 0xffe2bb, intensity: 60, range: 70, decay: 1, reach: 190 })),
     ...[-46, 0, 46].map((x) => ({ at: [x, 9, -86] as const, color: 0xffd9a8, intensity: 60, range: 62, decay: 1, reach: 190, out: [0, 0, 1] as const })),
     { at: [76, 9, -99] as const, color: 0xffe2bb, intensity: 55, range: 66, decay: 1, reach: 190, out: [-1, 0, 0.6] as const },
+    { at: [70.5, 10.8, -3] as const, color: 0xffe2bb, intensity: 34, range: 46, decay: 1, reach: 150, out: [-0.7, 0, 0.7] as const }, // esquina de South Africa House
   ],
 };
 /** Desde qué distancia se encienden los focos de un monumento. */
