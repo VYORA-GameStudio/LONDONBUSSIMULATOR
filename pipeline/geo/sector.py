@@ -26,7 +26,7 @@ FAR = (-360, 190, 790, 1400)  # edificios que se ven más allá
 NORTH = (-240, 1380, 330, 1660)  # y los de alrededor de Trafalgar Square
 PARK, WEST, MARGIN = "St. James's Park", -985, 45  # el parque se suma entero al suelo, con sus dos avenidas; se camina hasta WEST, junto al palacio
 GROUND = (-1130, 340, 720, 1641)  # rejilla del terreno
-NORTHERN = shapely.Polygon([(-200, 1140), (150, 1140), (132, 1200), (112, 1262), (98, 1300), (80, 1320), (80, 1370), (-95, 1370), (-95, 1300), (-200, 1300)]).union(square.place(square.REACH)).union(shapely.Polygon([(100, 1340), (160, 1312), (262, 1290), (262, 1402), (190, 1452), (120, 1478), (100, 1420)]))  # The Mall con Admiralty Arch, Whitehall hasta el Ripley Building y Northumberland Avenue
+NORTHERN = shapely.Polygon([(-200, 1140), (150, 1140), (132, 1200), (112, 1262), (98, 1300), (80, 1320), (80, 1370), (-95, 1370), (-95, 1300), (-200, 1300)]).union(square.place(square.REACH)).union(shapely.Polygon([(100, 1340), (160, 1312), (262, 1290), (262, 1402), (190, 1452), (120, 1478), (100, 1420)])).union(shapely.Polygon([(98, 1190), (210, 1190), (282, 1225), (282, 1262), (262, 1300), (160, 1312), (98, 1342)]))  # The Mall con Admiralty Arch, Whitehall hasta el Ripley Building, Northumberland Avenue y Whitehall Place con Great Scotland Yard
 E0, N0, DN = 530_000, 180_000, 179_000
 PHASES = {"lateral": "side", "peatones": "walk", "peatones-lateral": "walk-side", "peatones-todo": "walk-all"}  # fases del cruce de Horse Guards Avenue
 LANE = 3.1  # Whitehall se estrecha a 18,5 m al norte: seis carriles de 3,1 m
@@ -191,6 +191,8 @@ WHOLE = ("43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5",
          "5706f8cd", "1ffa65a7", "30384bd6", "22a4d794", "42c71e34", "ae0b967e", "2a75065b", "06df4ffa",  # National Gallery con el ala Sainsbury, St Martin-in-the-Fields con su cripta, la Columna de Nelson, Canada House con Sun Life y South Africa House
          "34f9744d",  # Dover House
          "096156c4", "3d4b231f",  # Grand Buildings y Trafalgar Buildings
+         "e45d0a8d", "7edf2897", "7a7a8447", "ce82e1a4", "9a313f4a", "f09a4cb3",  # banco Drummonds con su vecino, Trafalgar Theatre, The Old Shades, Whitehall House y 55 Whitehall
+         "f3f72ea9", "7bf98297", "c4175666",  # 36 Whitehall, RUSI y Gwydyr House
          "235b1c38", "a54c572d", "595ee7bb",  # Old Admiralty Building, Admiralty Citadel y Admiralty Arch
          "38a99856", "80df7839", "adbe5ea0",  # County Hall con su terraza y Old War Office
          PALACE, "d711565b", "0d66f518", "123e5f89", "d1032f3a", "0d3016a5", "23166628", "5db66eb3", "a4e59ecb", "50c8443b", "e3b44eb9", "75783360")  # hospital St Thomas'
@@ -428,6 +430,8 @@ def main():
                       {"id": "south-africa-house", "asset": "buildings/south_africa_house", "at": scene([square.ORIGIN])[0], "toward": scene([square.at(90, 0)])[0], "base": 0, "origin": "real+estimado"},
                       {"id": "dover-house", "asset": "buildings/dover_house", "at": [123.4, -10.51], "toward": [117.15, -55.08], "base": 0, "origin": "real+estimado"},
                       {"id": "charing-cross", "asset": "buildings/charing_cross", "at": [100, -380], "toward": [200, -380], "base": 0, "origin": "real+estimado"},
+                      {"id": "whitehall-north", "asset": "buildings/whitehall_north", "at": [100, -280], "toward": [200, -280], "base": 0, "origin": "real+estimado"},
+                      {"id": "whitehall-south", "asset": "buildings/whitehall_south", "at": [130, -90], "toward": [230, -90], "base": 0, "origin": "real+estimado"},
                       {"id": "duck-island", "asset": "buildings/duck_island", "at": [-121.84, 112.76], "toward": [-38.44, 167.96], "base": 2.35, "origin": "real+estimado"},
                       {"id": "blue-bridge", "asset": "buildings/blue_bridge", "at": scene(BLUE)[0], "toward": scene(BLUE)[1], "base": 0, "origin": "real+estimado"},
                       {"id": "buckingham-palace", "asset": "buildings/buckingham_palace", "at": scene([FRONT])[0], "toward": scene([beside(FRONT, 107.7, 0)])[0], "base": 6.2, "origin": "real+estimado"},

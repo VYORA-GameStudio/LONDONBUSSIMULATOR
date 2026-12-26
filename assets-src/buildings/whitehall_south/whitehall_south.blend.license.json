@@ -1,0 +1,8 @@
+{
+  "title": "36 Whitehall, 61 Whitehall (RUSI) y Gwydyr House",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/gwydyr.py. 36 Whitehall (John Lane, 1732-33, con frente de 1910), Gwydyr House (1772) y 61 Whitehall (Aston Webb e Ingress Bell, 1893-95), sin derechos vigentes; el centro del frente de este último es de dibujo propio. Descripciones de las fichas 1357390 y 1066107 de Historic England y proporciones de fotos de Wikipedia, usadas solo como referencia; no se han copiado imágenes (docs/etapa-1/referencias.md). Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3)."
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Banco Drummonds, Trafalgar Theatre, The Old Shades, Whitehall House y 55 Whitehall",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/whitehall.py y drummonds.py. Banco (hacia 1880), The Old Shades y Whitehall House (Treadwell y Martin, 1898 y 1904) y 55 Whitehall (J. W. Murray, 1909). El teatro (E. A. Stone, 1930) y la ampliación de C. E. Mee (1951-52) pueden conservar derechos: solo volumen y composición general, con detalle propio, sin las tallas de James Woodford, y sin carteles, logotipos ni nombres comerciales. Descripciones de las fichas 1225731, 1267004, 1066105 y 1066106 de Historic England y proporciones de fotos de Wikipedia, usadas solo como referencia; no se han copiado imágenes (docs/etapa-1/referencias.md). Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3)."
+}
