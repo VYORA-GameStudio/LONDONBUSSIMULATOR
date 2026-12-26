@@ -1,11 +1,11 @@
 """Estatuas de Whitehall, Parliament Square, el palacio, el puente y el hospital. Local: frente hacia -Y; los grupos a caballo miran a +X.
 
 Con detalle, solo las de autores muertos hace más de 70 años: Westmacott (1856), Marochetti (1867), Noble (1876), Thornycroft (1885), Woolner
-(1892), Raggi (1907), Saint-Gaudens (1907), Hamo Thornycroft (1925), Hampton (1929), Jones (1938) y Gibbons (1721). Churchill (Roberts-Jones,
+(1892), Raggi (1907), Saint-Gaudens (1907), Hamo Thornycroft (1925), Hampton (1929), Jones (1938), Gibbons (1721), Goscombe John (1952) y Bates (1899) con Poole (1928). Churchill (Roberts-Jones,
 1996), Smuts (Epstein, 1959) y Seacole (Jennings) tienen derechos: solo sitio, nombre y figura neutra de diseño propio.
 Documentado: Devonshire, 4 m sobre 5 m, con manto de la Jarretera; Cambridge, 7,6 m, de mariscal y con bastón; Ricardo I, 9 m, con yelmo coronado,
 cota, sobreveste y espada en alto; Boudica, de pie con lanza y la otra mano alzada, dos hijas y dos caballos encabritados; Cromwell, espada, biblia
-y león; Clayton, mármol, peluca y rollo; Canning, 3,56 m sobre 4,4 m. Del LiDAR: huella y altura de Boudica y Cromwell. Lo demás es estimado,
+y león; Roberts, salacot, pelliza y caballo frenado; Wolseley, bicornio con plumas, sable y caballo casi en posición de firmes; Clayton, mármol, peluca y rollo; Canning, 3,56 m sobre 4,4 m. Del LiDAR: huella y altura de Boudica y Cromwell. Lo demás es estimado,
 sin fotos: posturas exactas, pliegues, rasgos, molduras y relieves.
 """
 import math
@@ -17,7 +17,7 @@ from monuments import GOLD, around, boots, frustum, horse, seat, soldier, text
 from parts import GRANITE, STONE
 from sculpt import Clay
 
-ALL = ("devonshire", "cambridge", "boudica", "richard", "cromwell", "clayton", "canning", "lincoln", "derby", "disraeli", "palmerston", "peel", "smuts", "churchill", "seacole")
+ALL = ("devonshire", "cambridge", "boudica", "richard", "cromwell", "clayton", "canning", "lincoln", "derby", "disraeli", "palmerston", "peel", "smuts", "churchill", "seacole", "wolseley", "roberts")
 BRONZE, MARBLE, RED = "bronce_patina", "marmol", "granito_rojo"
 LOW, HIGH, VOXEL = (-.62, -.5, -.02), (.62, .56, 2.08), .0195
 
@@ -232,10 +232,10 @@ def cambridge():
     return m
 
 
-def ride(m, c, s, top, **more):
+def ride(m, c, s, top, detail=.5, **more):
     """Funde caballo y jinete; la cabeza mira a +X."""
     c.rough(.004)
-    c.into(m, BRONZE, s, (0, 0, top), .5)
+    c.into(m, BRONZE, s, (0, 0, top), detail)
     front = Mesh()
     head(front, (0, .03 * s, 0), s, **more)
     m.add(front, Matrix.Translation((0, 0, top + 2.47 * s)) @ Matrix.Rotation(math.pi / 2, 4, "Z"))
@@ -260,6 +260,220 @@ def helmet(c):
     c.limb([(x, y, .062) for x, y in ring], (.014,) * 17, .004)
     for x, y in ring[:-1:2]:
         c.limb([(x, y, .07), (x * 1.08, y * 1.08, .14)], (.015, .009), .004)
+
+
+# ---------------------------------------------------------------- Horse Guards Parade
+def parade(name):
+    """Pedestal de sillares de las dos estatuas de la explanada: huella de 3,1 x 1,9 m de Overture y cara alta a 3 m."""
+    m = Mesh()
+    for l, w, z0, z1 in ((4.5, 3.3, -.1, .1), (3.9, 2.7, .1, .24)):
+        m.box(-l / 2, l / 2, -w / 2, w / 2, z0, z1, GRANITE, "d")
+    ring = lambda l, w: [(-l / 2, -w / 2), (l / 2, -w / 2), (l / 2, w / 2), (-l / 2, w / 2)]  # noqa: E731
+    m.sweep([(.23, .24), (.23, .66), (.17, .72), (.15, .8), (.05, .9), (0, .94)], ring(2.66, 1.48), STONE, closed=True)
+    joint = lambda z: [(0, z - .008), (-.012, z), (0, z + .008)]  # noqa: E731
+    m.sweep([(0, .94), *joint(1.42), *joint(1.95), (0, 2.36)], ring(2.66, 1.48), STONE, closed=True)
+    m.sweep([(0, 2.36), (.05, 2.4), (.16, 2.46), (.16, 2.62), (.1, 2.66), (.04, 2.7), (-.03, 2.86), (-.1, 2.92), (-.1, 3.0)], ring(2.66, 1.48), STONE, closed=True)
+    m.box(-1.23, 1.23, -.64, .64, 2.9, 3.0, STONE, "d")
+    end = Mesh()
+    text(end, name, 0, -1.33, 1.72, .17, GRANITE, narrow=.9)
+    m.add(end, Matrix.Rotation(math.pi / 2, 4, "Z"))
+    return m
+
+
+def leg(c, top, joints, foot, thick=1.0):
+    """Pata de caballo: de la articulación alta al casco, que mira a +X."""
+    y = top[1]
+    c.limb([top, *joints, (foot[0] - .05, y, foot[1] + .13)], [r * thick for r in (.19, .125, .072, .05)[:len(joints) + 1]] + [.045], .045)
+    c.ball(joints[-1], (.068, .06, .075), .02)
+    c.limb([(foot[0] - .05, y, foot[1] + .14), (foot[0], y, foot[1] + .03)], (.048, .06), .02)
+    c.ball((foot[0] + .02, y, foot[1]), (.09, .072, .055), .02)
+
+
+def charger(c, collected):
+    """Devuelve los trazos finos (arreos y riendas), que van aparte. Caballo parado mirando a +X; `collected`: frenado, con el cuello arqueado y la cabeza metida."""
+    c.ball((-.02, 0, 1.42), (.6, .27, .295), .08)
+    c.ball((-.58, 0, 1.45), (.32, .28, .33), .1)
+    c.ball((.47, 0, 1.45), (.27, .245, .34), .1)
+    if collected:
+        c.limb([(.42, 0, 1.6), (.64, 0, 1.98), (.86, 0, 2.18), (1.05, 0, 2.15)], (.27, .195, .145, .1), .07)
+        ridge = [(.34, 0, 1.84), (.54, 0, 2.16), (.8, 0, 2.33), (1.06, 0, 2.27)]
+        poll, nose, jaw = (1.1, 0, 2.14), (1.17, 0, 1.64), (1.07, 0, 2.0)
+    else:
+        c.limb([(.45, 0, 1.62), (.62, 0, 2.02), (.74, 0, 2.36)], (.265, .185, .12), .07)
+        ridge = [(.36, 0, 1.84), (.46, 0, 2.1), (.56, 0, 2.32), (.7, 0, 2.5)]
+        poll, nose, jaw = (.77, 0, 2.42), (1.05, 0, 2.0), (.82, 0, 2.27)
+    c.limb(ridge, (.06, .055, .05, .045), .03)
+    for i in range(12):  # crin a mechones, a la derecha
+        t = i / 11 * 2.98
+        a, b = ridge[int(t)], ridge[int(t) + 1]
+        q = [u + (v - u) * (t % 1) for u, v in zip(a, b)]
+        c.limb([(q[0], -.02, q[2]), (q[0] + .02, -.13, q[2] - .1), (q[0] + .05, -.165, q[2] - .24)], (.036, .034, .016), .006)
+    mid = [(u + v) / 2 for u, v in zip(poll, nose)]
+    c.limb([poll, mid, nose], (.115, .088, .066), .03)
+    c.ball(jaw, (.1, .078, .125), .03)
+    c.ball((nose[0] + .01, 0, nose[2] - .02), (.066, .068, .06), .02)
+    dx, dz = nose[0] - poll[0], nose[2] - poll[2]
+    on = lambda t, y, o=0.0: (poll[0] + dx * t - dz * o, y, poll[2] + dz * t + dx * o)  # noqa: E731
+    tack = []
+    for q in (-1, 1):
+        ear = on(-.12, q * .06, .1)
+        c.limb([ear, (ear[0] + .05, q * .075, ear[2] + .15)], (.036, .009), .015)
+        c.ball(on(.3, q * .08, .05), (.025, .016, .02), .008)
+        c.carve(on(1.03, q * .045, .05), (.016, .014, .018), .006)
+        c.ball(on(.12, q * .075, .06), (.05, .03, .05), .02)  # arco de la ceja
+        tack += [([on(-.02, q * .118, -.03), on(.45, q * .1, -.03), on(.86, q * .076, -.01)], .012),  # carrillera, muserola y frontalera
+                 ([on(.62, 0, .09), on(.62, q * .068, .05), on(.62, q * .092, -.02), on(.62, q * .05, -.09)], .012),
+                 ([on(.02, 0, .12), on(.02, q * .085, .07), on(.0, q * .118, -.02)], .012),
+                 ([on(.8, q * .08, -.0), on(.98, q * .08, -.05)], .014),
+                 (rein(c, on(.98, q * .08, -.05), (.2, q * .03, 1.93)), .011), (rein(c, on(.86, q * .078), (.2, q * .02, 1.97)), .011)]
+        c.limb([(.44, q * .25, 1.8), (.68, q * .16, 1.5), (.74, 0, 1.42)], (.02, .02, .02), .006)  # petral
+        c.limb([(-.12, q * .27, 1.6), (-.1, q * .25, 1.3), (-.1, 0, 1.13)], (.022, .022, .022), .006)  # cincha
+    if collected:  # las cuatro patas frenando: manos por delante, pies retrasados
+        leg(c, (.52, -.16, 1.36), ((.6, -.165, 1.05), (.76, -.17, .62)), (.98, .07))
+        leg(c, (.5, .16, 1.36), ((.5, .165, 1.04), (.58, .17, .6)), (.62, .07))
+        for y, f, h in ((-.17, -1.12, -1.02), (.17, -.5, -.62)):
+            leg(c, (-.64, y, 1.36), ((-.7 if y < 0 else -.52, y, 1.06), (h, y, .58)), (f, .07), 1.18)
+    else:
+        for y, x in ((-.16, .5), (.16, .56)):
+            leg(c, (.5, y, 1.36), ((x, y, 1.04), (x + .01, y, .62)), (x + .02, .07))
+        for y, x in ((-.17, -.84), (.17, -.76)):
+            leg(c, (-.62, y, 1.36), ((x + .24, y, 1.06), (x - .03, y, .58)), (x, .07), 1.18)
+    c.limb([(-.82, 0, 1.6), (-.98, 0, 1.45), (-1.02, 0, 1.05), (-.99, 0, .62)], (.065, .09, .095, .03), .04)
+    for i in range(5):
+        c.limb([(-.97, -.05 + .025 * i, 1.4), (-1.06, -.08 + .04 * i, 1.0), (-1.02, -.05 + .025 * i, .62)], (.03, .032, .014), .015)
+    return tack
+
+
+def mounted_legs(c):
+    """Silla, muslos, botas altas, estribos y espuelas."""
+    c.ball((-.1, 0, 1.7), (.27, .225, .07), .03)
+    c.limb([(-.36, 0, 1.76), (-.4, 0, 1.84)], (.12, .05), .03)
+    for q in (-1, 1):
+        c.ball((-.06, q * .24, 1.48), (.2, .05, .21), .02)
+        c.limb([(-.1, q * .14, 1.74), (.14, q * .29, 1.56), (.04, q * .33, 1.24)], (.12, .09, .07), .03)
+        c.limb([(.05, q * .33, 1.3), (.0, q * .345, .96)], (.076, .05), .015)
+        c.limb([(.0, q * .345, .96), (.17, q * .36, .9)], (.052, .038), .02)
+        c.limb([(.09, q * .36, .87), (.09, q * .36, 1.0)], (.03, .012), .004)
+        c.limb([(-.05, q * .345, .97), (-.12, q * .345, .97)], (.014, .01), .004)
+
+
+def skin(c, y, z):
+    """Cara delantera de la figura en `y`, `z`."""
+    j, k = (int(round((v - l) / c.h)) for v, l in zip((y, z), c.low[1:]))
+    stop = int((.24 - c.low[0]) / c.h)  # sin llegar al cuello del caballo
+    inside = [i for i in range(stop) if c.d[i, j, k] < 0]
+    return c.low[0] + inside[-1] * c.h if inside else 0
+
+
+def rein(c, bit, hand):
+    """Rienda tensa que roza el cuello."""
+    q, points = 1 if bit[1] > 0 else -1, []
+    for t in (i / 8 for i in range(9)):
+        x, y, z = (a + (b - a) * t for a, b in zip(bit, hand))
+        i, k = int(round((x - c.low[0]) / c.h)), int(round((z - c.low[2]) / c.h))
+        near = [abs(c.low[1] + j * c.h) for j in range(c.d.shape[1]) if c.d[i, j, k] < 0] if t < .95 else []
+        points.append((x, q * max(abs(y), max(near, default=0) + .012), z))
+    return points
+
+
+def harness(m, tack, s, top):
+    """Arreos y estribos, en tubo fino."""
+    for q in (-1, 1):
+        tack += [([(.0, q * .3, 1.62), (.05, q * .375, 1.3), (.09, q * .38, 1.03)], .012), ([(.09, q * .42, .88), (.09, q * .4, 1.02), (.09, q * .32, 1.02), (.09, q * .3, .88)], .014)]
+    for points, r in tack:
+        m.tube([(x * s, y * s, top + z * s) for x, y, z in points], r * s, BRONZE, 6)
+
+
+def cocked(c):
+    """Bicornio de general, a lo largo, con plumas de cisne caídas."""
+    c.ball((0, .02, .085), (.092, .115, .05), .01)
+    fan = [(-.205, .035), (-.13, .11), (-.03, .16), (.08, .165), (.17, .11), (.25, .03)]
+    for q in (-1, 1):
+        c.limb([(q * .03, y, z) for y, z in fan], (.018, .034, .04, .04, .034, .018), .02)
+        c.limb([(q * .062, y * .96, .038 + .045 * (1 - (y / .24) ** 2)) for y in (-.19, -.09, .02, .13, .23)], (.018, .03, .034, .03, .018), .018)
+    c.ball((0, .02, .1), (.05, .15, .06), .03)
+    for i in range(16):
+        a, t = 2.4 * i, i / 15
+        y = -.09 + .2 * t
+        c.limb([(.0, y, .178), (.05 * math.sin(a), y + .02, .212 - .03 * abs(t - .4)), (.085 * math.sin(a), y + .03 * math.cos(a), .14)], (.022, .024, .008), .006)
+
+
+def roberts():
+    """Lord Roberts, de campaña: salacot con velo, pelliza afgana abierta y la mano derecha en el muslo."""
+    m, s, top = parade("ROBERTS"), 1.27, 3.0
+    c = Clay((-1.3, -.55, -.12), (1.35, .55, 2.75), .02)
+    c.ball((-.06, 0, -.02), (1.18, .4, .075), .02)  # terreno abrupto
+    for i in range(14):
+        a = 2.4 * i
+        c.ball((.95 * math.cos(a) - .06, .3 * math.sin(a), .0), (.16, .1, .05 + .02 * (i % 3)), .03)
+    tack = charger(c, True)
+    seat(c)
+    mounted_legs(c)
+    c.cloth((-.1, 0, 1.98), (-.14, 0, 1.6), .17, .27, 1.05, 7, .015, .04)  # faldón de la pelliza
+    for q in (-1, 1):
+        edge = [(q * (.05 + .009 * i), 2.25 - .06 * i) for i in range(9)]
+        edge = [(skin(c, y, z), y, z) for y, z in edge]
+        for i, (x, y, z) in enumerate(edge):  # vuelta de piel
+            c.ball((x + .012, y + .008 * (-1) ** i, z), (.036, .04, .04), .004)
+        c.limb([(-.0, q * .1, 2.28), (-.1, q * .07, 2.33)], (.04, .045), .015)
+        for z in (2.14, 1.99):  # bolsillos
+            c.ball((skin(c, q * .14, z) + .004, q * .14, z), (.03, .036, .036), .002)
+    for z in (2.2, 2.13, 2.06, 1.99, 1.92):  # alamares
+        c.limb([(skin(c, y, z) + .01, y, z) for y in (-.045, 0, .045)], (.018, .022, .018), .002)
+    c.limb([(-.08, -.2, 2.23), (-.2, -.36, 2.0), (-.0, -.32, 1.76)], (.088, .08, .055), .025)
+    c.limb([(-.0, -.32, 1.76), (.08, -.3, 1.7)], (.045, .036), .012)
+    c.limb([(-.08, .2, 2.23), (-.12, .33, 1.99), (.16, .1, 1.9)], (.088, .078, .05), .025)
+    c.limb([(.16, .1, 1.9), (.22, .04, 1.9)], (.044, .036), .012)
+    tack.append(([(-.1, .3, 1.76), (.12, .38, 1.36), (.3, .385, 1.03), (.42, .37, .74)], .022))  # sable al costado izquierdo
+    c.limb([(-.06, 0, 2.27), (-.05, 0, 2.38)], (.062, .056), .02)
+    ride(m, c, s, top + .06, .12, style="calvo", beard="bigote", crown=topee)
+    harness(m, tack, s, top + .06)
+    return m
+
+
+def topee(c):
+    """Salacot con turbante de gasa."""
+    c.ball((0, .02, .115), (.112, .13, .105), .008)
+    for r, z in ((.13, .075), (.127, .095), (.123, .115)):
+        ring_ = [(r * math.cos(a) * .92, .02 + r * 1.06 * math.sin(a), z) for a in (2 * math.pi * i / 18 for i in range(19))]
+        c.limb(ring_, (.013,) * 19, .003)
+    rim = [(.15 * math.cos(a), .025 + .19 * math.sin(a), .058 - .03 * math.sin(a) ** 2) for a in (2 * math.pi * i / 22 for i in range(23))]
+    c.limb(rim, (.017,) * 23, .012)
+    inner_ = [(.125 * math.cos(a), .02 + .155 * math.sin(a), .064 - .02 * math.sin(a) ** 2) for a in (2 * math.pi * i / 22 for i in range(23))]
+    c.limb(inner_, (.022,) * 23, .012)
+    c.ball((0, .02, .222), (.022, .022, .016), .006)
+    c.limb([(-.05, .17, .06), (0, .185, .05), (.05, .17, .06)], (.03, .03, .03), .02)
+
+
+def wolseley():
+    """Lord Wolseley de gala: bicornio con plumas, charreteras, banda y sable; el caballo, casi en posición de firmes."""
+    m, s, top = parade("WOLSELEY"), 1.27, 3.0
+    frustum(m, 2.44, .98, top, 2.36, .9, top + .1, BRONZE)
+    c = Clay((-1.25, -.55, -.05), (1.3, .55, 2.95), .02)
+    tack = charger(c, False)
+    seat(c)
+    mounted_legs(c)
+    c.cloth((-.08, 0, 1.96), (-.12, 0, 1.66), .15, .23, 1.05, 6, .008, .04)
+    for q in (-1, 1):
+        c.ball((-.52, q * .2, 1.5), (.24, .11, .19), .015)  # sudadera
+        c.ball((-.08, q * .215, 2.285), (.062, .055, .022), .008)
+        for i in range(5):
+            c.limb([(-.13 + .025 * i, q * .25, 2.28), (-.13 + .025 * i, q * .275, 2.21)], (.012, .008), .003)
+        c.limb([(.0, q * .05, 2.285), (.01, q * .015, 2.27)], (.026, .026), .006)  # cuello
+    c.limb([(-.06, -.19, 2.24), (-.12, -.32, 1.98), (.12, -.2, 1.86)], (.074, .064, .045), .025)
+    c.limb([(.12, -.2, 1.86), (.2, -.14, 1.88)], (.042, .034), .01)
+    c.limb([(-.06, .19, 2.24), (-.12, .3, 1.97), (.16, .08, 1.88)], (.074, .064, .044), .025)
+    c.limb([(.16, .08, 1.88), (.22, .02, 1.89)], (.042, .034), .01)
+    c.limb([(skin(c, y, z) + .008, y, z) for y, z in ((.13, 2.26), (.08, 2.18), (.02, 2.09), (-.05, 1.99), (-.11, 1.9))], (.036,) * 5, .002)  # banda
+    for y, z, r in ((-.05, 2.2, .024), (-.1, 2.19, .024), (-.15, 2.17, .024), (-.1, 2.1, .042), (.1, 2.04, .042), (.05, 1.95, .042)):  # condecoraciones
+        c.ball((skin(c, y, z), y, z), (.032, r, r), .001)
+    for i in range(6):  # botones
+        c.ball((skin(c, .0, 2.24 - .06 * i) + .006, .0, 2.24 - .06 * i), (.02, .02, .02), .001)
+    tack.append(([(.0, .33, 1.84), (-.12, .35, 1.7), (-.36, .4, 1.28), (-.56, .4, .84)], .022))
+    c.limb([(-.06, 0, 2.27), (-.05, 0, 2.38)], (.062, .056), .02)
+    ride(m, c, s, top + .06, .12, style="calvo", beard="bigote", crown=cocked)
+    harness(m, tack, s, top + .06)
+    return m
 
 
 # ---------------------------------------------------------------- palacio

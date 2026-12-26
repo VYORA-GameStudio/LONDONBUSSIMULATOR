@@ -124,5 +124,8 @@ export const VIEWS: readonly View[] = [
   { name: 'The Mall hacia el palacio', x: -688.5, y: null, z: 149.3, to: [-842.5, 16, 260.6], fov: 42 },
   { name: 'Dorados del Victoria Memorial', x: -825.0, y: 24, z: 259.4, to: [-842.5, 26, 260.6], fov: 54 },
   { name: 'El palacio y el monumento a vista de pájaro', x: -742.4, y: 75, z: 141.9, to: [-940.3, 6, 327.8], fov: 58 },
+  { name: 'Wolseley en Horse Guards Parade', x: 52.8, y: null, z: -103.2, to: [56.6, 7.9, -110.4], fov: 54 },
+  { name: 'Roberts en Horse Guards Parade', x: 62, y: null, z: -69.2, to: [67.4, 7.9, -62.6], fov: 54 },
+  { name: 'Wolseley y Roberts ante Horse Guards', x: 26, y: null, z: -78, to: [64, 9.5, -88], fov: 74 },
   { name: 'La zona entera a vista de pájaro', x: 420, y: 230, z: 600, to: [185, 0, 300], fov: 50 },
 ];

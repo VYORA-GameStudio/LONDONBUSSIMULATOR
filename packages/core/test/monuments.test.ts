@@ -7,7 +7,7 @@ const sector = parseSector(JSON.parse(readFileSync(new URL('../../../assets-src/
 const terrain = new Terrain(sector);
 
 test('cada monumento está sobre una isleta o la acera', () => {
-  assert.equal(sector.monuments.length, 21);
+  assert.equal(sector.monuments.length, 23);
   for (const { id, at } of sector.monuments) {
     assert.ok(terrain.onPavement(...at), id);
     assert.ok(terrain.kerbDistance(...at) > (id === 'cambridge' ? 1.1 : 1.5), // la isleta de Overture es más estrecha que la real

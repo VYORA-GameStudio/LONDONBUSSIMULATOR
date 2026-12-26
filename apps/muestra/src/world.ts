@@ -31,6 +31,24 @@ const TURN_TIME = 1800;
 const TURN = { S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 } as const;
 const LENS_ON = [0xff2a1c, 0xffa21a, 0x19e07c] as const;
 
+/** Luz de una farola. */
+const LAMP = { color: 0xffc48a, intensity: 150, range: 42, decay: 1.7 } as const;
+/** Focos nocturnos por monumento: sitio local [derecha, alto, delante]. La fachada del palacio lleva LED de blanco cálido (LEDs Magazine); sitios e intensidades, estimados. */
+const FLOODS: Readonly<Record<string, readonly { readonly at: readonly [number, number, number]; readonly color: number; readonly intensity: number; readonly range: number; readonly decay: number }[]>> = {
+  'victoria-memorial': [[0, 5, 15], [-13, 5, -7.5], [13, 5, -7.5]].map(([x, y, z]) => ({ at: [x!, y!, z!], color: 0xffe2bb, intensity: 150, range: 40, decay: 1.6 })),
+  'buckingham-palace': [26, 81.7].map((x) => ({ at: [x, 1.5, 21], color: 0xffd6a0, intensity: 110, range: 62, decay: 1 })),
+};
+/** Desde qué distancia se encienden los focos de un monumento. */
+const FLOOD_REACH = 360;
+
+interface Flood {
+  readonly at: Vector3;
+  readonly color: number;
+  readonly intensity: number;
+  readonly range: number;
+  readonly decay: number;
+}
+
 export class World {
   readonly terrain: Terrain;
   readonly volumes: Mesh;
@@ -47,6 +65,7 @@ export class World {
   readonly #water: Water;
   readonly #wheel = new Group();
   readonly #lamps: Vector3[] = [];
+  readonly #floods: readonly Flood[];
   readonly #pool: PointLight[] = [];
   readonly #houses: readonly MeshStandardMaterial[];
   #night = false;
@@ -80,8 +99,14 @@ export class World {
     for (const { near, box } of this.#swaps) if (near.name.startsWith('candelabro')) this.#lamps.push(box.getCenter(new Vector3()).setY(box.min.y + 4)); // farolas del puente
     this.#water = new Water(sector.water);
     scene.add(this.#scatter.root, this.#water.root);
-    for (let i = 0; i < 8; i++) {
-      const light = new PointLight(0xffc48a, 0, 42, 1.7);
+    this.#floods = sector.landmarks.flatMap((mark) => {
+      const root = placed(mark);
+      root.updateMatrixWorld(true);
+      return (FLOODS[mark.id] ?? []).map((f) => ({ ...f, at: root.localToWorld(new Vector3(...f.at)) }));
+    });
+    for (let i = 0; i < 10; i++) {
+      const light = new PointLight(LAMP.color, 0, LAMP.range, LAMP.decay);
+      light.visible = false; // de día no cuentan en los materiales
       this.#pool.push(light);
       scene.add(light);
     }
@@ -216,6 +241,7 @@ export class World {
         m.roughness *= m.name === 'asfalto' ? 0.24 : 0.34;
       });
     }
+    for (const light of this.#pool) light.visible = this.#night;
     this.#water.setMood(mood);
     for (const m of this.#houses) m.emissiveIntensity = this.#night ? 0.55 : 0;
     each(/^cristal_farola$/, (m) => (m.emissive.set(0xffc27a), (m.emissiveIntensity = this.#night ? 9 : 0)));
@@ -244,10 +270,21 @@ export class World {
       on.forEach((lit, k) => this.#lenses.setColorAt(i * 3 + k, COLOR.set(lit ? LENS_ON[k]! : 0x070707)));
     });
     this.#lenses.instanceColor!.needsUpdate = true;
-    const nearest = this.#night ? [...this.#lamps].sort((a, b) => a.distanceToSquared(camera.position) - b.distanceToSquared(camera.position)) : [];
+    if (this.#night) this.#light(camera.position);
+  }
+
+  /** Reparte la reserva de luces: primero los focos de un monumento cercano, que entran poco a poco, y el resto a las farolas más próximas. */
+  #light(eye: Vector3): void {
+    const floods = this.#floods.filter((f) => f.at.distanceTo(eye) < FLOOD_REACH);
+    const lamps = [...this.#lamps].sort((a, b) => a.distanceToSquared(eye) - b.distanceToSquared(eye));
     this.#pool.forEach((light, i) => {
-      const at = nearest[i];
-      light.intensity = at ? 150 : 0;
+      const flood = floods[i];
+      const at = flood?.at ?? lamps[i - floods.length];
+      const look = flood ?? LAMP;
+      light.color.set(look.color);
+      light.distance = look.range;
+      light.decay = look.decay;
+      light.intensity = !at ? 0 : flood ? look.intensity * Math.min(1, (FLOOD_REACH - at.distanceTo(eye)) / 60) : look.intensity;
       if (at) light.position.copy(at);
     });
   }
