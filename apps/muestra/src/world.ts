@@ -12,6 +12,7 @@ import { FAR_URLS, MATERIALS_URL, farPieces } from './far.ts';
 import { buildHouses, loadHouses, outsideLevel } from './houses.ts';
 import { load } from './load.ts';
 import { Levels, type Source, createHorizon, single, tiles } from './levels.ts';
+import { Plain } from './plain.ts';
 import { type Casts, Scatter } from './scatter.ts';
 import type { Mood } from './sky.ts';
 import { Stream } from './stream.ts';
@@ -102,6 +103,7 @@ export class World {
   readonly #batches = new Batches();
   readonly #stream: Stream;
   readonly #known = new Map<string, MeshStandardMaterial>();
+  readonly #plain: Plain;
   readonly #houseLevels: Levels;
   /** Lo que se mueve o no va en lotes: se apaga entero cuando queda tapado. */
   readonly #loose: { root: Object3D; box: Box3 }[];
@@ -127,6 +129,8 @@ export class World {
     park.traverse((o) => o instanceof Mesh && (o.material = paving.get(materialName(o)) ?? o.material));
     const near = far[0]!.userData['boxes'] as Record<string, readonly number[]>;
     this.#shareTextures(library, monuments, pieces, street, ...far);
+    this.#plain = new Plain(this.#known.values());
+    for (const root of [monuments, ...far]) root.traverse((o) => o instanceof Mesh && this.#plain.adopt(o));
     this.#prepare(library);
     monuments.updateMatrixWorld(true);
     const [middle, distant] = far.map(farPieces) as [Map<string, Group>, Map<string, Group>];
@@ -134,7 +138,7 @@ export class World {
     this.#stream = new Stream(this.#batches, async (url) => {
       const root = await load(url);
       const { prefix, matrix } = places.get(url)!;
-      root.traverse((o) => o instanceof Mesh && (o.material = this.#shared(o)));
+      root.traverse((o) => o instanceof Mesh && ((o.material = this.#shared(o)), this.#plain.adopt(o)));
       this.#prepare(root);
       root.applyMatrix4(matrix);
       return new Map(root.children.map((o) => [prefix + (o.userData['name'] as string), o]));
