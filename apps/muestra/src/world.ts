@@ -16,6 +16,10 @@ import type { Mood } from './sky.ts';
 import { lightAt } from './vehicles.ts';
 import { Water } from './water.ts';
 
+/** Bloques de la otra orilla y patios traseros: a pie de calle, desde esta distancia siempre los tapan otros edificios. */
+const ASIDE: ReadonlySet<string> = new Set(['st-thomas', 'st-thomas-modern', 'county-hall', 'buckingham-ranges', 'foreign-office-rest', 'goggs-courts', 'goggs-towers']);
+const ASIDE_REACH = 650;
+
 /** Dos niveles de detalle por bloque: `buildings/<bloque>/lod0.glb` y `lod1.glb`. */
 const BLOCKS = import.meta.glob<string>('../../../assets-src/buildings/*/lod*.glb', { query: '?url', import: 'default', eager: true });
 
@@ -42,6 +46,11 @@ const FLOODS: Readonly<Record<string, readonly { readonly at: readonly [number, 
     ...[18, 44, 70].map((x) => ({ at: [x, -4.5, -72] as const, color: 0xffd9a8, intensity: 52, range: 46, decay: 1, out: [0, 0, -1] as const })),
     ...[30, 58].map((x) => ({ at: [x, -4.5, 0] as const, color: 0xffd9a8, intensity: 40, range: 40, decay: 1, out: [0, 0, 1] as const })),
   ],
+  'trafalgar-square': [
+    ...([[-13, 12], [13, -14]] as const).map(([x, z]) => ({ at: [x, 12, z] as const, color: 0xffe2bb, intensity: 60, range: 70, decay: 1 })),
+    ...[-46, 0, 46].map((x) => ({ at: [x, 9, -86] as const, color: 0xffd9a8, intensity: 60, range: 62, decay: 1, out: [0, 0, 1] as const })),
+    { at: [76, 9, -99] as const, color: 0xffe2bb, intensity: 55, range: 66, decay: 1, out: [-1, 0, 0.6] as const },
+  ],
 };
 /** Desde qué distancia se encienden los focos de un monumento. */
 const FLOOD_REACH = 360;
@@ -64,7 +73,7 @@ export class World {
   readonly #sector: SectorData;
   readonly #materials = new Map<string, MeshStandardMaterial[]>();
   readonly #original = new Map<MeshStandardMaterial, { color: Color; roughness: number }>();
-  readonly #swaps: { near: Object3D; far: Object3D | undefined; box: Box3; close: boolean }[] = [];
+  readonly #swaps: { near: Object3D; far: Object3D | undefined; box: Box3; close: boolean; aside: boolean; shown: boolean }[] = [];
   readonly #batches: Batches;
   readonly #monuments: readonly Box3[];
   readonly #lenses: InstancedMesh;
@@ -85,14 +94,14 @@ export class World {
     street.traverse((o) => o instanceof Mesh && paving.set(materialName(o), o.material));
     park.traverse((o) => o instanceof Mesh && (o.material = paving.get(materialName(o)) ?? o.material));
     scene.add(street, park, monuments);
-    this.#shareTextures(blocks, monuments, pieces);
+    this.#shareTextures(blocks, monuments, pieces, street);
     monuments.updateMatrixWorld(true);
     for (const { mark, near, far } of blocks) {
       const pivot = placed(mark);
       pivot.add(near, far); // no entra en la escena: lo dibujan los lotes
       pivot.updateMatrixWorld(true);
       const byName = new Map(far.children.map((o) => [o.name, o]));
-      for (const node of near.children) this.#swaps.push({ near: node, far: byName.get(node.name), box: new Box3().setFromObject(node), close: true });
+      for (const node of near.children) this.#swaps.push({ near: node, far: byName.get(node.name), box: new Box3().setFromObject(node), close: true, aside: ASIDE.has(mark.id), shown: true });
     }
     this.#monuments = sector.monuments.flatMap(({ id }) => [monuments, ...blocks.map((b) => b.near)].flatMap((g) => g.getObjectByName(id) ?? [])).map((o) => new Box3().setFromObject(o));
     scene.add(this.#clockTower(tower), this.#londonEye(eye));
@@ -103,7 +112,7 @@ export class World {
     this.#scatter = new Scatter(pieces, sector, this.terrain);
     this.#prepare(this.#scatter.root);
     this.#lamps.push(...this.#scatter.lamps);
-    for (const { near, box } of this.#swaps) if (near.name.startsWith('candelabro')) this.#lamps.push(box.getCenter(new Vector3()).setY(box.min.y + 4)); // farolas del puente
+    for (const { near, box } of this.#swaps) if (/^(candelabro|farola)/.test(near.name)) this.#lamps.push(box.getCenter(new Vector3()).setY(box.min.y + 4)); // farolas del puente, del Arco y de la plaza
     this.#water = new Water(sector.water);
     scene.add(this.#scatter.root, this.#water.root);
     this.#floods = sector.landmarks.flatMap((mark) => {
@@ -266,10 +275,11 @@ export class World {
       const distance = swap.box.distanceToPoint(camera.position);
       // un margen de 6 m evita que una pieza cambie de detalle una y otra vez en el límite
       const close = !swap.far || distance < detailRadius + (swap.close ? 6 : 0);
-      if (close === swap.close) continue;
-      swap.close = close;
-      this.#batches.show(swap.near, close);
-      if (swap.far) this.#batches.show(swap.far, !close);
+      const shown = !swap.aside || camera.position.y > 35 || distance < ASIDE_REACH + (swap.shown ? 6 : 0);
+      if (close === swap.close && shown === swap.shown) continue;
+      Object.assign(swap, { close, shown });
+      this.#batches.show(swap.near, shown && close);
+      if (swap.far) this.#batches.show(swap.far, shown && !close);
     }
     this.#sector.signals.forEach((s, i) => {
       const light = lightAt(s.crossing, time, s.phase);

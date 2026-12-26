@@ -268,6 +268,16 @@ Catorce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos auto
 - **Medido:** planta de Overture y alturas del LiDAR.
 - **Estimado:** todo el dibujo fino (molduras, columnas, caballitos de mar, verjas, tapia y reparto de ventanas) y el tono de los ladrillos. No se ha podido ver ninguna foto.
 
+## Trafalgar Square, Columna de Nelson, National Gallery y St Martin
+
+- **Documentado, plaza:** Charles Barry, 1840-45; fuentes de Edwin Lutyens (muerto en 1944), 1937-39; escalinata central de 2003 ([Wikipedia](https://en.wikipedia.org/wiki/Trafalgar_Square); [ficha 1066235](https://historicengland.org.uk/listing/the-list/list-entry/1066235), leída en extracto).
+- **Documentado, columna:** William Railton, 1840-43; Nelson, de E. H. Baily; leones de Edwin Landseer, 1867; alturas y materiales ([Wikipedia](https://en.wikipedia.org/wiki/Nelson%27s_Column)).
+- **Documentado, National Gallery:** William Wilkins, 1832-38 ([Wikipedia](https://en.wikipedia.org/wiki/National_Gallery)). **St Martin:** James Gibbs, 1721-26 ([Wikipedia](https://en.wikipedia.org/wiki/St_Martin-in-the-Fields); [ficha 1217661](https://historicengland.org.uk/listing/the-list/list-entry/1217661), leída en extracto).
+- **Medido:** plantas, muros, estanques, pedestales, pasos de peatones, farolas, bancos y bolardos de Overture. Cota del recinto (9,5 m), rellanos (10,25 y 11,3), terraza (12,3), pretiles, cúpula (40,3), torreones (36), aleros y cumbrera de la iglesia (27,7 y 32), del LiDAR.
+- **De fotografías con licencia libre de Wikimedia Commons, solo como referencia:** órdenes, tipos de hueco, cúpula, torreones, cuerpos de la torre, fuentes, bolardos, leones, y postura y letreros de Napier y Havelock.
+- **Estimado:** molduras, despiece del pavimento, número de peldaños, barandillas, interior de los pórticos, lucernarios, testero de la iglesia, césped y verjas de la galería, carriles, luz nocturna, y las figuras de Jorge IV, Carlos I, Jacobo II y Washington, sin foto de cerca. Los relieves de la columna son composición propia.
+- **Omitido por derechos de autor:** bronces de las fuentes, de Charles Wheeler (muerto en 1974) y William McMillan (muerto en 1977), y la obra del cuarto pedestal ([Wikipedia](https://en.wikipedia.org/wiki/Fourth_plinth,_Trafalgar_Square)), que además cambia. Los bustos de almirantes son neutros. El ala Sainsbury ([ficha 1451082](https://historicengland.org.uk/listing/the-list/list-entry/1451082), leída en extracto) es un volumen propio.
+
 ## Extremo del lago: Duck Island Cottage y el terraplén
 
 - **Documentado:** *cottage orné* de John Burges Watson, 1840-41 ([ficha 1235670](https://historicengland.org.uk/listing/the-list/list-entry/1235670), leída en extracto), y [estudio de Tim Knox](https://www.thelondongardener.org.uk/wp-content/uploads/2021/02/Volume01_01_TimKnox.pdf) en *The London Gardener* 1 (1995), con el grabado de 1841, un plano de 1884 y una foto de hacia 1910. De ahí salen los dos pabellones asimétricos, los piñones con faldón, los tableros tallados, los remates altos, la crestería, las chimeneas con capuchón, las celosías de rombos, el porche al noreste y la galería de troncos sobre el canal. Las ilustraciones son solo referencia y no están en el repositorio.

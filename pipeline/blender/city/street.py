@@ -194,6 +194,9 @@ def surfaces(sector, m):
     for outline, holes in sector.red:
         for r in (outline, *holes):
             ring(r, True)
+    courts = [[(x, NORTH - z) for x, z in q["outline"]] for q in sector.data.get("courts", [])]  # recintos con pavimento propio
+    for q in courts:
+        ring(q, True)
     grid = np.array([(x, y) for x in np.arange(x0 + 1, x1, 2.5) for y in np.arange(y0 + 1, y1, 2.5) if 125 < x < 185 and y > 660 or (x // 2.5 + y // 2.5) % 4 < 1 and (x // 2.5) % 2 < 1])
     grid = grid[inside(border, grid)]
     grid = grid[sector.edge(grid) > .7]
@@ -209,7 +212,11 @@ def surfaces(sector, m):
     core &= block
     gravel &= core
     keep = (block | ~wet | inside(sector.deck, c)) & inside(border, c)
+    for q in courts:
+        keep &= ~inside(q, c)
     block &= keep
+    core &= keep
+    gravel &= keep
     d = sector.edge(v)
     road, pave = sector.road(v), sector.pavement(v)
     turn = np.cross(np.c_[v[f[:, 1]] - v[f[:, 0]], np.zeros(len(f))], np.c_[v[f[:, 2]] - v[f[:, 0]], np.zeros(len(f))])[:, 2]

@@ -162,7 +162,8 @@ test('el Victoria Memorial se sube por sus dos escalinatas y la verja cierra la 
     assert.ok(Math.abs(last! - 7.6) < 0.05, 'la plataforma queda a la cota del LiDAR');
   }
   assert.ok(solid(cx, cz), 'el pilón no se atraviesa');
-  assert.equal(sector.water.filter((w) => w.kind === 'basin').length, 2);
+  assert.equal(sector.water.filter((w) => w.kind === 'basin' && !w.clear).length, 2);
+  assert.equal(sector.water.filter((w) => w.clear).length, 2, 'fuentes de Trafalgar Square');
   const [px, pz] = sector.landmarks.find((l) => l.id === 'buckingham-palace')!.at;
   const forecourt: Point2 = [px - 0.5727 * 54 + 0.8198 * 20, pz - 0.8198 * 54 - 0.5727 * 20];
   assert.ok(solid(...forecourt), 'no se entra en la explanada');

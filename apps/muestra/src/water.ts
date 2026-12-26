@@ -11,6 +11,9 @@ const LOOK: Readonly<Record<Mood, { color: number; reflection: number }>> = {
   noche: { color: 0x0b0f10, reflection: 1.1 },
 };
 
+/** Color del agua limpia respecto al del río. */
+const CLEAR = [1.7, 3.4, 5.6] as const;
+
 /** Láminas del Támesis y del lago: material estándar con un mapa de oleaje calculado al cargar, que se desplaza con la marea. */
 export class Water {
   readonly root: Mesh;
@@ -19,8 +22,9 @@ export class Water {
   constructor(water: SectorData['water']) {
     const position: number[] = [];
     const uv: number[] = [];
+    const tint: number[] = [];
     const flat = (p: Point2): Vector2 => new Vector2(p[0], -p[1]);
-    for (const { outline, holes = [], level } of water) {
+    for (const { outline, holes = [], level, clear } of water) {
       const ring = outline.map(flat);
       const inner = holes.map((h) => h.map(flat));
       if (ShapeUtils.isClockWise(ring)) ring.reverse();
@@ -30,13 +34,15 @@ export class Water {
         const p = all[i!]!;
         position.push(p.x, level, -p.y);
         uv.push(p.x / SPAN, p.y / SPAN);
+        tint.push(...(clear ? CLEAR : [1, 1, 1]));
       }
     }
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
     geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
+    geometry.setAttribute('color', new BufferAttribute(new Float32Array(tint), 3));
     geometry.computeVertexNormals();
-    this.#material = new MeshStandardMaterial({ name: 'agua', roughness: 0.16, metalness: 0, normalMap: ripples(), normalScale: new Vector2(0.24, 0.24) });
+    this.#material = new MeshStandardMaterial({ name: 'agua', vertexColors: true, roughness: 0.16, metalness: 0, normalMap: ripples(), normalScale: new Vector2(0.24, 0.24) });
     this.root = new Mesh(geometry, this.#material);
     this.root.receiveShadow = true;
     this.root.name = 'agua';

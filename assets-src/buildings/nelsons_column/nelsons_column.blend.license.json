@@ -1,0 +1,8 @@
+{
+  "title": "Columna de Nelson",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/nelson.py. Arquitectura de William Railton (1840-43); figura de E. H. Baily (m. 1867) y leones de Edwin Landseer (m. 1873), sin derechos vigentes. Alturas documentadas y planta de Overture/OpenStreetMap (ODbL), con cotas de LiDAR de la Environment Agency (OGL v3). Figura y leones, versión propia según fotografías usadas solo como referencia; los relieves son composición propia, no copia de los originales (docs/etapa-1/referencias.md)."
+}
