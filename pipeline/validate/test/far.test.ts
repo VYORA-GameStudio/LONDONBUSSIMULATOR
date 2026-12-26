@@ -6,8 +6,10 @@ import { fingerprint as occluderPrint } from '../../geo/occluders.ts';
 
 const root = new URL('../../../assets-src/', import.meta.url);
 interface Json {
-  scenes: { extras: { source: string; pieces: [string, number[], number[]][] } }[];
+  scenes: { extras: { source: string; pieces: [string, number[], number[]][]; boxes?: Record<string, number[]> } }[];
   nodes: { name: string; mesh?: number }[];
+  materials: { name: string }[];
+  images?: unknown[];
 }
 const read = (path: string): Json => {
   const data = readFileSync(new URL(path, root));
@@ -27,5 +29,18 @@ test('cada pieza de cada edificio tiene sus dos versiones lejanas', () => {
     const names = new Set(read(`far/${level}.glb`).scenes[0]!.extras.pieces.map(([name]) => name));
     for (const block of blocks()) for (const { name, mesh } of read(`${block}/lod1.glb`).nodes) if (mesh !== undefined) assert.ok(names.has(`${block.replace('buildings/', '')}/${name}`), `${level}: ${name}`);
     for (const tree of [0, 1, 2]) assert.ok([...names].some((n) => n.startsWith(`piezas/arbol${tree}_lejos`)), `${level}: árbol ${tree}`);
+  }
+});
+
+test('cada edificio se descarga sin imágenes, y sus materiales y piezas están en los archivos comunes (si no: node pipeline/blender/materials.ts)', () => {
+  const materials = new Set(read('far/materials.glb').materials.map((m) => m.name));
+  const { boxes } = read('far/lod2.glb').scenes[0]!.extras;
+  for (const block of blocks()) {
+    for (const level of [0, 1]) {
+      const model = read(`${block}/lod${level}.glb`);
+      assert.equal(model.images, undefined, `${block} lleva imágenes`);
+      for (const { name } of model.materials) assert.ok(materials.has(name), `${block}: material ${name}`);
+      for (const { name, mesh } of model.nodes) if (mesh !== undefined) assert.ok(boxes?.[`${block.replace('buildings/', '')}/${name}`], `${block}: sin caja de ${name}`);
+    }
   }
 });

@@ -1,0 +1,8 @@
+{
+  "title": "Materiales comunes de los edificios",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Reunida por pipeline/blender/materials.ts a partir de los GLB de cada bloque. Todas las imágenes son propias, generadas por stone.py, brick.py y creeper.py."
+}

@@ -8,10 +8,15 @@ type Place = readonly [Lot, number];
 
 /** Lote en el que cada pieza se ve, da sombra, las dos cosas o ninguna. */
 class Lot extends BatchedMesh {
+  /** Piezas que se ven o dan sombra: sin ninguna, el lote ni se recorre. */
+  readonly #active = new Set<number>();
   readonly #differs = new Map<number, readonly [draw: boolean, cast: boolean]>();
 
   place(id: number, draw: boolean, cast: boolean): void {
     this.setVisibleAt(id, draw);
+    if (draw || cast) this.#active.add(id);
+    else this.#active.delete(id);
+    this.visible = this.#active.size > 0;
     if (draw === cast || !this.castShadow) this.#differs.delete(id);
     else this.#differs.set(id, [draw, cast]);
   }
@@ -51,7 +56,14 @@ export class Batches {
   readonly root = new Group();
   readonly #places = new Map<Object3D, Place[]>();
 
-  constructor(nodes: readonly Object3D[]) {
+  /** Añade piezas de una vez. */
+  add(nodes: readonly Object3D[]): this {
+    for (const _ of this.adding(nodes)); // de principio a fin
+    return this;
+  }
+
+  /** Añade piezas en pasos cortos, para repartir el trabajo entre fotogramas. Nacen sin dibujarse. */
+  *adding(nodes: readonly Object3D[]): Generator<void, void> {
     const groups = new Map<string, Item[]>();
     const owner = new Map<Mesh, Object3D>();
     for (const node of nodes) {
@@ -70,6 +82,7 @@ export class Batches {
         owner.set(o, node);
       });
     }
+    yield;
     for (const items of groups.values()) {
       const shapes = [...new Set(items.map((i) => i.mesh.geometry as BufferGeometry))];
       const count = (pick: (g: BufferGeometry) => number): number => shapes.reduce((sum, g) => sum + pick(g), 0);
@@ -80,17 +93,31 @@ export class Batches {
       batch.receiveShadow = first.mesh.receiveShadow;
       batch.name = (first.mesh.material as MeshStandardMaterial).name;
       if (first.mesh.matrixWorld.determinant() < 0) batch.scale.x = -1;
-      const ids = new Map(shapes.map((g) => [g, batch.addGeometry(g)]));
+      const ids = new Map<BufferGeometry, number>();
+      for (const g of shapes) {
+        ids.set(g, batch.addGeometry(g));
+        yield;
+      }
       for (const { mesh, matrix } of items) {
         const id = batch.addInstance(ids.get(mesh.geometry as BufferGeometry)!);
+        batch.setVisibleAt(id, false);
         batch.setMatrixAt(id, matrix);
         this.#places.get(owner.get(mesh)!)!.push([batch, id]);
       }
+      batch.visible = false;
       batch.release();
       this.root.add(batch);
+      yield;
     }
     const empty = new BufferGeometry();
     for (const mesh of owner.keys()) mesh.geometry = empty; // ya están en los lotes
+  }
+
+  /** Quita piezas añadidas juntas y devuelve su memoria a la gráfica. */
+  remove(nodes: readonly Object3D[]): void {
+    const lots = new Set(nodes.flatMap((n) => (this.#places.get(n) ?? []).map(([lot]) => lot)));
+    for (const n of nodes) this.#places.delete(n);
+    for (const lot of lots) lot.removeFromParent(), lot.dispose();
   }
 
   show(node: Object3D, draw: boolean, cast = draw): void {

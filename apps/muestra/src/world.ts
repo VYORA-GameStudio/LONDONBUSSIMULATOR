@@ -1,7 +1,5 @@
-import { Box3, CircleGeometry, Color, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Path, PointLight, Shape, ShapeGeometry, Vector3 } from 'three';
+import { Box3, CircleGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Path, PointLight, Shape, ShapeGeometry, Vector3 } from 'three';
 import type { Camera, Scene, Texture } from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { type Horizon, type Point2, type SectorData, Terrain, contains } from '#core';
 import streetUrl from '../../../assets-src/street/street.glb?url';
 import parkUrl from '../../../assets-src/street/park.glb?url';
@@ -10,11 +8,13 @@ import monumentsUrl from '../../../assets-src/landmarks/monuments.glb?url';
 import eyeUrl from '../../../assets-src/landmarks/london_eye.glb?url';
 import towerUrl from '../../../assets-src/landmarks/elizabeth_tower.glb?url';
 import { Batches } from './batches.ts';
-import { FAR_URLS, farPieces } from './far.ts';
+import { FAR_URLS, MATERIALS_URL, farPieces } from './far.ts';
 import { buildHouses, loadHouses, outsideLevel } from './houses.ts';
-import { Levels, type Source, type Versions, createHorizon, single, tiles } from './levels.ts';
+import { load } from './load.ts';
+import { Levels, type Source, createHorizon, single, tiles } from './levels.ts';
 import { type Casts, Scatter } from './scatter.ts';
 import type { Mood } from './sky.ts';
+import { Stream } from './stream.ts';
 import { lightAt } from './vehicles.ts';
 import { Jets } from './jets.ts';
 import { Water } from './water.ts';
@@ -25,8 +25,25 @@ const JETS = [[-25, 13.03, -34.4], [25.5, 13.03, -34.7]] as const;
 /** Dos niveles de detalle por bloque: `buildings/<bloque>/lod0.glb` y `lod1.glb`. */
 const BLOCKS = import.meta.glob<string>('../../../assets-src/buildings/*/lod*.glb', { query: '?url', import: 'default', eager: true });
 
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-export const load = async (url: string): Promise<Group> => (await loader.loadAsync(url)).scene;
+/** Edificios contiguos: se descargan juntos y comparten lotes, para dibujar con menos órdenes. */
+const QUARTERS: readonly (readonly string[])[] = [
+  ['treasury', 'treasury_south', 'treasury_west', 'treasury_towers', 'treasury_courts'],
+  ['foreign_office', 'foreign_office_rest', 'downing_street', 'cabinet_office'],
+  ['parliament', 'parliament_towers', 'westminster_hall', 'abbey', 'st_margarets'],
+  ['dover_house', 'horse_guards', 'parade'],
+  ['defence', 'banqueting_house', 'old_war_office', 'whitehall_south'],
+  ['admiralty', 'admiralty_house', 'citadel'],
+  ['buckingham_palace', 'buckingham_ranges', 'victoria_memorial'],
+];
+/** La versión media pesa poco y da casi todas las sombras: va en grupos mayores. */
+const DISTRICTS: readonly (readonly string[])[] = [
+  [...QUARTERS[0]!, ...QUARTERS[1]!, ...QUARTERS[2]!],
+  [...QUARTERS[3]!, ...QUARTERS[4]!, 'statues', 'east'],
+  [...QUARTERS[5]!, 'admiralty_arch', 'whitehall_north', 'hotel_metropole', 'hotel_victoria'],
+  ['trafalgar_square', 'nelsons_column', 'national_gallery', 'st_martin', 'canada_house', 'south_africa_house', 'charing_cross'],
+  QUARTERS[6]!,
+];
+
 
 const LENS_Z = [3.18, 2.86, 2.54] as const;
 const WALK_Z = [2.52, null, 2.24] as const; // hombre rojo y hombre verde
@@ -82,6 +99,9 @@ export class World {
   readonly #original = new Map<MeshStandardMaterial, { color: Color; roughness: number }>();
   readonly #horizon: Horizon = createHorizon();
   readonly #levels: Levels;
+  readonly #batches = new Batches();
+  readonly #stream: Stream;
+  readonly #known = new Map<string, MeshStandardMaterial>();
   readonly #houseLevels: Levels;
   /** Lo que se mueve o no va en lotes: se apaga entero cuando queda tapado. */
   readonly #loose: { root: Object3D; box: Box3 }[];
@@ -98,38 +118,67 @@ export class World {
   readonly #houses: readonly MeshStandardMaterial[];
   #night = false;
 
-  private constructor(scene: Scene, sector: SectorData, street: Group, park: Group, pieces: Group, tower: Group, eye: Group, monuments: Group, far: readonly Group[], blocks: readonly Block[], houses: MeshStandardMaterial[]) {
+  private constructor(scene: Scene, sector: SectorData, street: Group, park: Group, pieces: Group, tower: Group, eye: Group, monuments: Group, library: Group, far: readonly Group[], houses: MeshStandardMaterial[]) {
     this.#sector = sector;
     this.terrain = new Terrain(sector);
     // el parque toma las imágenes del suelo de la calle
     const paving = new Map<string, Mesh['material']>();
     street.traverse((o) => o instanceof Mesh && paving.set(materialName(o), o.material));
     park.traverse((o) => o instanceof Mesh && (o.material = paving.get(materialName(o)) ?? o.material));
-    this.#shareTextures(blocks, monuments, pieces, street, ...far);
+    const near = far[0]!.userData['boxes'] as Record<string, readonly number[]>;
+    this.#shareTextures(library, monuments, pieces, street, ...far);
+    this.#prepare(library);
     monuments.updateMatrixWorld(true);
     const [middle, distant] = far.map(farPieces) as [Map<string, Group>, Map<string, Group>];
-    const swaps: Source[] = [];
-    for (const { mark, near, far } of blocks) {
+    const places = new Map<string, { readonly prefix: string; readonly matrix: Matrix4 }>();
+    this.#stream = new Stream(this.#batches, async (url) => {
+      const root = await load(url);
+      const { prefix, matrix } = places.get(url)!;
+      root.traverse((o) => o instanceof Mesh && (o.material = this.#shared(o)));
+      this.#prepare(root);
+      root.applyMatrix4(matrix);
+      return new Map(root.children.map((o) => [prefix + (o.userData['name'] as string), o]));
+    });
+    const swaps = new Map<string, Source>();
+    const groups = new Map<string, { level: 0 | 1; sources: Map<string, Source>; urls: string[] }>();
+    for (const mark of sector.landmarks.filter((m) => m.asset.startsWith('buildings/'))) {
       const pivot = placed(mark);
-      const byName = new Map(far.children.map((o) => [o.name, o]));
-      const pairs = near.children.map((node) => {
-        const name = `${mark.asset.replace('buildings/', '')}/${(byName.get(node.name) ?? node).userData['name'] as string}`;
-        const lesser = [middle, distant].map((m) => m.get(name));
-        if (lesser.includes(undefined)) throw new Error(`falta la versión lejana de ${name}`);
-        return [node, byName.get(node.name) ?? node, ...(lesser as Group[])] as const;
-      });
-      pivot.add(near, far, ...pairs.flatMap((q) => q.slice(2))); // no entra en la escena: lo dibujan los lotes
+      const block = mark.asset.replace('buildings/', '');
+      const prefix = `${block}/`;
+      const own = new Map<string, Source>();
+      for (const [name, middling] of middle) {
+        if (!name.startsWith(prefix)) continue;
+        const [far, box] = [distant.get(name), near[name]];
+        if (!far || !box) throw new Error(`falta la versión lejana o la caja de ${name}`);
+        pivot.add(middling, far); // no entra en la escena: lo dibujan los lotes
+        const source: Source = { versions: [null, null, middling, far], box: new Box3(new Vector3(...box.slice(0, 3)), new Vector3(...box.slice(3))) };
+        own.set(name, source);
+        swaps.set(name, source);
+      }
       pivot.updateMatrixWorld(true);
-      for (const versions of pairs) swaps.push({ versions: versions as unknown as Versions, box: new Box3().setFromObject(versions[0]) });
+      for (const level of [0, 1] as const) {
+        const url = BLOCKS[`../../../assets-src/${mark.asset}/lod${level}.glb`]!;
+        places.set(url, { prefix, matrix: pivot.matrixWorld });
+        const key = `${level} ${[QUARTERS, DISTRICTS][level]!.find((q) => q.includes(block))?.[0] ?? block}`;
+        const group = groups.get(key) ?? { level, sources: new Map<string, Source>(), urls: [] };
+        groups.set(key, group);
+        group.urls.push(url);
+        for (const [name, source] of own) group.sources.set(name, source);
+      }
     }
-    this.#monuments = sector.monuments.flatMap(({ id }) => [monuments, ...blocks.map((b) => b.near)].flatMap((g) => g.getObjectByName(id) ?? [])).map((o) => new Box3().setFromObject(o));
+    for (const { level, sources, urls } of groups.values()) this.#stream.add(urls, level, sources);
+    this.#monuments = sector.monuments.flatMap(({ id }) => {
+      const o = monuments.getObjectByName(id);
+      return o ? new Box3().setFromObject(o) : ([...swaps].find(([name]) => name.endsWith(`/${id}`))?.[1].box ?? []);
+    });
     this.#loose = [this.#clockTower(tower), this.#londonEye(eye)].map((root) => ({ root, box: new Box3().setFromObject(root) }));
     scene.add(...this.#loose.map((q) => q.root));
-    for (const root of [street, park, tower, eye, this.#wheel, monuments, pieces, ...swaps.flatMap(({ versions }) => [...versions] as Object3D[])]) this.#prepare(root);
-    const pieceSets = [...swaps, ...monuments.children.map(single), ...tiles(street), ...tiles(park)];
-    const batches = new Batches([...new Set(pieceSets.flatMap(({ versions }) => versions.filter((v) => v !== undefined)))]);
-    this.#levels = new Levels(batches, this.#horizon, pieceSets);
-    scene.add(batches.root);
+    for (const root of [street, park, tower, eye, this.#wheel, monuments, pieces, ...[...swaps.values()].flatMap(({ versions }) => versions.filter((v) => v) as Object3D[])]) this.#prepare(root);
+    const blockPieces = [...swaps.values()];
+    const pieceSets = [...blockPieces, ...monuments.children.map(single), ...tiles(street), ...tiles(park)];
+    this.#batches.add([...new Set(pieceSets.flatMap(({ versions }) => versions.filter((v) => v !== undefined && v !== null)))]);
+    this.#levels = new Levels(this.#batches, this.#horizon, pieceSets);
+    scene.add(this.#batches.root);
     const trees = [middle, distant].flatMap((pieces, i) => [0, 1, 2].map((k) => {
       const tree = new Group();
       tree.name = `arbol${k}_lod${i + 2}`;
@@ -139,7 +188,7 @@ export class World {
     }));
     this.#scatter = new Scatter([...pieces.children, ...trees], sector, this.terrain, this.#horizon);
     this.#lamps.push(...this.#scatter.lamps);
-    for (const { versions: [near], box } of swaps) if (/^(candelabro|farola)/.test(near.name)) this.#lamps.push(box.getCenter(new Vector3()).setY(box.min.y + 4)); // farolas del puente, del Arco y de la plaza
+    for (const [name, { box }] of swaps) if (/\/(candelabro|farola)/.test(name)) this.#lamps.push(box.getCenter(new Vector3()).setY(box.min.y + 4)); // farolas del puente, del Arco y de la plaza
     this.#water = new Water(sector.water);
     const square = sector.landmarks.find((q) => q.id === 'trafalgar-square')!;
     this.#jets = new Jets(JETS.map((q) => placed(square).position.clone().add(new Vector3(...q).applyEuler(placed(square).rotation))));
@@ -159,7 +208,7 @@ export class World {
     scene.add(surroundings(sector));
     this.#houses = houses;
     const homes = buildHouses(sector, houses);
-    const homeBatches = new Batches([...new Set(homes.flatMap(({ versions }) => [...versions] as Object3D[]))]);
+    const homeBatches = new Batches().add([...new Set(homes.flatMap(({ versions }) => [...versions] as Object3D[]))]);
     this.#houseLevels = new Levels(homeBatches, this.#horizon, homes);
     this.volumes = homeBatches.root;
     scene.add(this.volumes);
@@ -168,13 +217,10 @@ export class World {
   }
 
   static async create(scene: Scene, sector: SectorData): Promise<World> {
-    const marks = sector.landmarks.filter((m) => m.asset.startsWith('buildings/'));
-    const level = (asset: string, n: number): Promise<Group> => load(BLOCKS[`../../../assets-src/${asset}/lod${n}.glb`]!);
-    const [street, park, pieces, tower, eye, monuments, lod2, lod3, houses, ...blocks] = await Promise.all([
-      load(streetUrl), load(parkUrl), load(piecesUrl), load(towerUrl), load(eyeUrl), load(monumentsUrl), ...FAR_URLS.map(load), loadHouses(),
-      ...marks.map(async (mark) => ({ mark, near: await level(mark.asset, 0), far: await level(mark.asset, 1) })),
-    ] as const);
-    return new World(scene, sector, street as Group, park as Group, pieces as Group, tower as Group, eye as Group, monuments as Group, [lod2 as Group, lod3 as Group], blocks as Block[], houses as MeshStandardMaterial[]);
+    const [street, park, pieces, tower, eye, monuments, library, lod2, lod3, houses] = await Promise.all([
+      load(streetUrl), load(parkUrl), load(piecesUrl), load(towerUrl), load(eyeUrl), load(monumentsUrl), load(MATERIALS_URL), load(FAR_URLS[0]), load(FAR_URLS[1]), loadHouses(),
+    ]);
+    return new World(scene, sector, street, park, pieces, tower, eye, monuments, library, [lod2, lod3], houses);
   }
 
   /** Elizabeth Tower en su sitio, con las agujas en hora de Londres. */
@@ -219,17 +265,22 @@ export class World {
     return root;
   }
 
-  /** Un solo material por nombre: las imágenes van una vez, en el primer bloque que las usa. */
-  #shareTextures(blocks: readonly Block[], ...others: readonly Group[]): void {
-    const known = new Map<string, MeshStandardMaterial>();
-    const roots = [...blocks.map((b) => b.near), ...blocks.map((b) => b.far), ...others];
+  /** Un solo material por nombre: vale el primero que traiga imagen. */
+  #shareTextures(...roots: readonly Group[]): void {
+    const known = this.#known;
     for (const root of roots) root.traverse((o) => o instanceof Mesh && !known.get(materialName(o))?.map && (!known.has(materialName(o)) || (o.material as MeshStandardMaterial).map) && known.set(materialName(o), o.material as MeshStandardMaterial));
     for (const material of known.values()) {
       const source = known.get(material.userData['mapa'] as string);
       if (source && source !== material) Object.assign(material, { map: source.map, normalMap: source.normalMap, roughnessMap: source.roughnessMap, metalnessMap: source.metalnessMap, roughness: source.roughness, metalness: source.metalness });
       material.normalScale.copy(source?.normalScale ?? material.normalScale);
     }
-    for (const root of roots) root.traverse((o) => o instanceof Mesh && (o.material = known.get(materialName(o))!));
+    for (const root of roots) root.traverse((o) => o instanceof Mesh && (o.material = this.#shared(o)));
+  }
+
+  #shared(o: Mesh): MeshStandardMaterial {
+    const material = this.#known.get(materialName(o));
+    if (!material) throw new Error(`material desconocido: ${materialName(o)} (node pipeline/blender/materials.ts)`);
+    return material;
   }
 
   #prepare(root: Object3D): void {
@@ -237,7 +288,7 @@ export class World {
       if (!(o instanceof Mesh)) return;
       const material = o.material as MeshStandardMaterial;
       const flat = /pintura|tactil|asfalto|losa|grava|cesped/.test(material.name);
-      o.castShadow = !flat && material.name !== 'vidrio';
+      o.castShadow = !flat && !/^(vidrio|estor)$/.test(material.name); // el estor queda detrás del muro
       o.receiveShadow = true;
       if (this.#original.has(material)) return;
       for (const map of [material.map, material.normalMap, material.roughnessMap] as (Texture | null)[]) if (map) map.anisotropy = 8;
@@ -302,6 +353,23 @@ export class World {
   /** Si ese volumen queda detrás de los edificios. */
   hides = (box: Box3): boolean => this.#covered && this.#horizon.hides(box);
 
+  /** Descargas que faltan para ver con detalle lo que hay alrededor. */
+  get pending(): number {
+    return this.#stream.missing();
+  }
+
+  /** Espera a que llegue lo cercano; con `ahead`, también lo que se pide por adelantado. Si no hay conexión, no se queda esperando. */
+  async settle(eye: Vector3, detailRadius: number, ahead = false): Promise<void> {
+    do {
+      const gone = this.#stream.look(eye, detailRadius, ahead);
+      this.#stream.build(Infinity);
+      this.#levels.update(eye, detailRadius, this.#covered);
+      this.#batches.remove(gone);
+      if (!this.#stream.missing(ahead) || this.#stream.failing) return;
+      await new Promise((done) => setTimeout(done, 30));
+    } while (true);
+  }
+
   /** Nivel de detalle, semáforos y farolas cercanas. */
   update(camera: Camera, time: number, detailRadius: number, casts: Casts, sunMoved: boolean): void {
     const eye = camera.position;
@@ -309,8 +377,12 @@ export class World {
     const looked = this.#horizon.look(eye.x, eye.y, eye.z) || covered !== this.#covered;
     this.#covered = covered;
     this.#scatter.update(camera, detailRadius, casts, looked, covered, sunMoved);
+    // aunque no se mueva, se vuelve a mirar mientras falte algo: puede haber sitio para otra descarga
+    const gone = looked || this.#stream.missing(true) ? this.#stream.look(eye, detailRadius) : [];
+    const fresh = this.#stream.build(3);
+    if (looked || fresh || gone.length) this.#levels.update(eye, detailRadius, covered);
+    if (gone.length) this.#batches.remove(gone);
     if (looked) {
-      this.#levels.update(eye, detailRadius, covered);
       this.#houseLevels.update(eye, detailRadius, covered);
       for (const { root, box } of this.#loose) root.visible = !(covered && box.distanceToPoint(eye) > 270 && this.#horizon.hides(box));
     }
@@ -357,12 +429,6 @@ export class World {
 }
 
 type Landmark = SectorData['landmarks'][number];
-interface Block {
-  readonly mark: Landmark;
-  readonly near: Group;
-  readonly far: Group;
-}
-
 /** Fuera de la zona no hay calles modeladas: un plano neutro, abierto en la zona y en el río, evita que lo lejano flote. */
 function surroundings(sector: SectorData): Mesh {
   const ring = (shape: Path, points: readonly Point2[]): Path => {

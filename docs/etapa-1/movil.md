@@ -55,9 +55,24 @@ Qué ha cambiado, también en el PC:
 - **Suelo y casas en trozos**, para descartar los que no se ven.
 - **Memoria.** Los modelos ya no se guardan por duplicado una vez en la gráfica. Los pantallazos negros pueden venir de ahí, aunque no está confirmado.
 
-La descarga no baja: sube unos 10 MB, hasta unos 155. Cargar solo los edificios cercanos es el siguiente paso posible.
+## Carga por cercanía (26-12-2026)
 
-Si se cambia un edificio hay que regenerar las versiones lejanas y la rejilla; `build_city.sh` lo hace solo y una prueba avisa si se olvida.
+| | Antes | Ahora |
+|---|---|---|
+| Descarga al entrar por Parliament Street | 155 MB | 50 MB |
+| Descarga al entrar por Buckingham | 155 MB | 29 MB |
+| Espera con una línea simulada de 50 Mbps | 29 s | 11 s |
+| Geometría en la gráfica | 351 MB | 193 MB |
+
+- La zona entera está siempre en su versión lejana. Las dos versiones detalladas se piden 70 m antes de hacer falta y se sueltan al alejarse; los edificios contiguos van juntos.
+- Si falla la conexión se sigue jugando con la versión lejana y se reintenta. Al saltar a una vista lejana, el detalle tarda lo que tarde la descarga: mientras, el nombre de la vista dice «Cargando detalle…».
+- Cada modelo se publica también en gzip, que ocupa la mitad, y las imágenes comunes viajan una sola vez.
+- A cambio, sube el número de órdenes de dibujo: hasta 427 en las vistas y 488 en 240 puntos al azar, con un límite de 500.
+- El navegador guarda lo descargado: la segunda visita no lo vuelve a pedir, salvo que el teléfono haya limpiado su caché.
+
+La espera se ha medido en un servidor, no en un teléfono.
+
+Si se cambia un edificio hay que regenerar los materiales comunes, las versiones lejanas y la rejilla; `build_city.sh` lo hace solo y una prueba avisa si se olvida.
 
 ## Límites conocidos
 

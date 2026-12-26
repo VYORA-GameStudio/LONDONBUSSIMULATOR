@@ -52,7 +52,7 @@ if (option('motor', 'WebGL') === 'WebGL') {
   // las ruedas apoyan en el asfalto dibujado, en marcha y en la parada
   let worst = 0;
   for (const time of [2, 14, 26, 40]) {
-    const gaps = await page.evaluate(([l, t]) => (window.muestra.set(0, l, t, false), window.muestra.wheelGaps().flat()), [light, time]);
+    const gaps = await page.evaluate(async ([l, t]) => (await window.muestra.set(0, l, t, false), window.muestra.wheelGaps().flat()), [light, time]);
     if (gaps.some(Number.isNaN)) errors.push(`t=${time}: una rueda está fuera del asfalto`);
     worst = Math.max(worst, ...gaps.map(Math.abs));
   }

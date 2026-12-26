@@ -13,12 +13,14 @@ const ASSETS = fileURLToPath(new URL('../../assets-src/', import.meta.url));
 const LEVELS = [{ name: 'lod2', error: 0.15 }, { name: 'lod3', error: 0.6 }] as const;
 const PIECES = 'street/piezas.glb';
 
-export const blocks = (): string[] => (JSON.parse(readFileSync(`${ASSETS}sectors/parliament-street.json`, 'utf8')) as { landmarks: { asset: string }[] }).landmarks.map((m) => m.asset).filter((a) => a.startsWith('buildings/'));
+interface Mark { asset: string; at: [number, number]; toward: [number, number]; base: number }
+const marks = (): Mark[] => (JSON.parse(readFileSync(`${ASSETS}sectors/parliament-street.json`, 'utf8')) as { landmarks: Mark[] }).landmarks.filter((m) => m.asset.startsWith('buildings/'));
+export const blocks = (): string[] => marks().map((m) => m.asset);
 
-/** Huella de los modelos de partida. */
+/** Huella de los modelos de partida y de su sitio. */
 export function fingerprint(): string {
-  const hash = createHash('sha256');
-  for (const file of [...blocks().map((b) => `${b}/lod1.glb`), PIECES]) hash.update(readFileSync(ASSETS + file));
+  const hash = createHash('sha256').update(JSON.stringify(marks().map(({ asset, at, toward, base }) => [asset, at, toward, base])));
+  for (const file of [...blocks().flatMap((b) => [`${b}/lod0.glb`, `${b}/lod1.glb`]), PIECES]) hash.update(readFileSync(ASSETS + file));
   return hash.digest('hex').slice(0, 16);
 }
 
@@ -118,6 +120,30 @@ function store(stock: Stock, source: Primitive, scale: number, raw: Uint32Array,
   return stock.shapes.push(count, sorted.length) / 2 - 1;
 }
 
+/** Caja de cada pieza detallada, ya en su sitio: con ella se decide qué dibujar y qué descargar sin tener la pieza. */
+async function boxes(io: NodeIO): Promise<Map<string, number[]>> {
+  const out = new Map<string, number[]>();
+  for (const { asset, at, toward, base } of marks()) {
+    const turn = Math.atan2(-(toward[1] - at[1]), toward[0] - at[0]);
+    const [s, c] = [Math.sin(turn), Math.cos(turn)];
+    for (const node of (await io.read(`${ASSETS}${asset}/lod0.glb`)).getRoot().listNodes().filter((n) => n.getMesh())) {
+      const m = node.getWorldMatrix();
+      const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+      for (const p of node.getMesh()!.listPrimitives()) {
+        const position = p.getAttribute('POSITION')!;
+        const [low, high] = [position.getMinNormalized([]), position.getMaxNormalized([])];
+        for (let i = 0; i < 8; i++) {
+          const [x, y, z] = [0, 1, 2].map((k) => (i & (1 << k) ? high : low)[k]!) as [number, number, number];
+          const [u, v, w] = [0, 1, 2].map((k) => m[k]! * x + m[k + 4]! * y + m[k + 8]! * z + m[k + 12]!) as [number, number, number];
+          [at[0] + u * c + w * s, v + base, at[1] - u * s + w * c].forEach((q, k) => ((box[k] = Math.min(box[k]!, q)), (box[k + 3] = Math.max(box[k + 3]!, q))));
+        }
+      }
+      out.set(`${asset.replace('buildings/', '')}/${node.getName()}`, box.map((q) => snap(q, 100)));
+    }
+  }
+  return out;
+}
+
 async function build(level: (typeof LEVELS)[number]): Promise<void> {
   await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
@@ -152,7 +178,8 @@ async function build(level: (typeof LEVELS)[number]): Promise<void> {
   }
   const doc = new Document().setLogger(new Logger(Logger.Verbosity.ERROR));
   const buffer = doc.createBuffer();
-  const scene = doc.createScene('lejos').setExtras({ source: fingerprint(), pieces });
+  const near = level.name === 'lod2' ? Object.fromEntries(await boxes(io)) : undefined;
+  const scene = doc.createScene('lejos').setExtras({ source: fingerprint(), pieces, ...(near && { boxes: near }) });
   for (const [key, stock] of stocks) {
     const [name, tinted] = key.split('|') as [string, string];
     const accessor = (type: 'VEC2' | 'VEC3', values: number[]): Accessor => doc.createAccessor().setBuffer(buffer).setType(type).setArray(Float32Array.from(values));
