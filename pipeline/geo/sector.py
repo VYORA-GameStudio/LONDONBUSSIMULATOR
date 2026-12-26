@@ -23,8 +23,8 @@ FORMAT, CELL = 1, 10
 AREA = (-170, 340, 720, 1151)  # zona con suelo: de St James's Park a la orilla de Lambeth
 FAR = (-360, 190, 790, 1400)  # edificios que se ven más allá
 PARK, WEST, MARGIN = "St. James's Park", -985, 45  # el parque se suma entero al suelo, con sus dos avenidas; se camina hasta WEST, junto al palacio
-GROUND = (-1130, 340, 720, 1301)  # rejilla del terreno
-NORTHERN = shapely.Polygon([(-200, 1140), (66, 1140), (66, 1300), (-200, 1300)])  # alrededor de la Citadel y del Old Admiralty, hasta The Mall
+GROUND = (-1130, 340, 720, 1371)  # rejilla del terreno
+NORTHERN = shapely.Polygon([(-200, 1140), (150, 1140), (132, 1200), (112, 1262), (98, 1300), (80, 1320), (80, 1370), (-95, 1370), (-95, 1300), (-200, 1300)])  # The Mall con Admiralty Arch y Whitehall hasta el Ripley Building
 E0, N0, DN = 530_000, 180_000, 179_000
 PHASES = {"lateral": "side", "peatones": "walk", "peatones-lateral": "walk-side", "peatones-todo": "walk-all"}  # fases del cruce de Horse Guards Avenue
 LANE = 3.1  # Whitehall se estrecha a 18,5 m al norte: seis carriles de 3,1 m
@@ -182,7 +182,7 @@ TREASURY = {"at": (132, 309.5), "toward": (138.5, 212.9), "base": 5.05, "origin"
 WHOLE = ("43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5", "358eb2c0", "5ee0a505", "b0aa5388", "c8f9e960", "ec5956c2", "4e1fe087", "10ae7fe0",
          "cd5df908", "a90765bf", "97d5c937", "408f5d8f",
          "24a8d48c", "973001ee", "7f9bf0c8", "5fab6880",  # y Downing Street 10, 11 y 12, y la plataforma del London Eye
-         "235b1c38", "a54c572d",  # Old Admiralty Building y Admiralty Citadel
+         "235b1c38", "a54c572d", "595ee7bb",  # Old Admiralty Building, Admiralty Citadel y Admiralty Arch
          "38a99856", "80df7839", "adbe5ea0",  # County Hall con su terraza y Old War Office
          PALACE, "d711565b", "0d66f518", "123e5f89", "d1032f3a", "0d3016a5", "23166628", "5db66eb3", "a4e59ecb", "50c8443b", "e3b44eb9", "75783360")  # hospital St Thomas'
 PENDING = {}  # monumentos que tendrán modelo propio: hasta entonces, volumen liso y no la fachada corriente
@@ -191,6 +191,38 @@ NAVY = ((-20.4, 1155.5), (.9736, .22827))  # Old Admiralty Building: arranque y 
 # contorno del modelo: el pabellón y el ala del este están en Overture dentro de la huella de Ripley Building
 ADMIRALTY = shapely.Polygon([(NAVY[0][0] + x * NAVY[1][0] - y * NAVY[1][1], NAVY[0][1] + x * NAVY[1][1] + y * NAVY[1][0]) for x, y in (
     (-30.3, 8), (-23, 3.4), (-13.6, 3.4), (-13.6, 0), (72.5, 0), (72.5, 10.7), (76.5, 10.7), (76.5, 62.5), (69.4, 62.5), (69.4, 95), (-31, 95))])
+
+
+def navy(ring):
+    """Del origen común del Old Admiralty, Admiralty House y el Ripley Building a (este, norte)."""
+    return [(NAVY[0][0] + x * NAVY[1][0] - y * NAVY[1][1], NAVY[0][1] + x * NAVY[1][1] + y * NAVY[1][0]) for x, y in ring]
+
+
+# Ripley Building, Admiralty House, pantalla de Adam y piezas menores de Overture: las sustituye `ripley.py`, con estas plantas
+RIPLEY = ("f06a7b26", "eeb77dd5", "05214573", "65795b77", "ab1056ed", "999b5f54", "a249d0b1", "bfd98c73", "ea3ceb02", "ee25afa8")
+RIPLEY_PLAN = [navy([(a, c), (b, c), (b, d), (a, d)]) for a, b, c, d in ((72.5, 106, 9.7, 19.4), (76.5, 105, 42.7, 52.7), (76.5, 99.1, 52.7, 63.8), (76.4, 80.6, 23.9, 37.5), (72.9, 97.6, -17.6, 9.7),
+                                                                                (110.8, 113.9, 9.8, 30.3), (110.8, 113.9, 33.4, 53.9), (112.4, 113, -15.1, 9.6))]
+# Admiralty Arch: origen en el eje de su fachada a The Mall y dirección de esa fachada; mismas circunferencias que `arch.py`
+ARCH = ((-32.02, 1302.4), (.57761, -.81631))
+
+
+def arch(x, y):
+    return ARCH[0][0] + x * ARCH[1][0] - y * ARCH[1][1], ARCH[0][1] + x * ARCH[1][1] + y * ARCH[1][0]
+
+
+def archway(at, half, out):
+    """Paso bajo el Arco entre las dos fachadas curvas, prolongado `out` metros por cada lado."""
+    def mall(s, r):
+        return arch(r * np.sin(s / 25.16), r * np.cos(s / 25.16) - 25.16)
+
+    def square(s, r):
+        return arch(-4.86 + r * np.sin(.1902 + s / 26.1), 35.93 - r * np.cos(.1902 + s / 26.1))
+    left, right = ([mall(s, 25.16 - out), mall(s, 25.16), square(s, 26.1), square(s, 26.1 - out)] for s in (at - half, at + half))
+    return shapely.Polygon([*left, *right[::-1]])
+
+
+ARCHWAYS = [archway(x, 2.8, 2.5) for x in (-7.47, 0, 7.47)]
+FOOTWAYS = [archway(x, 1.1, 2.5) for x in (-13.35, 13.35)]
 VENT = [(-121.3, 1191.6), (-119.4, 1184.2), (-115.8, 1185.1), (-117.7, 1192.5)]  # torre exenta de la Citadel: planta de LiDAR, porque la de Overture va desplazada
 PASSAGE = [(94.4, -93.9), (57.4, -85.2)]  # nave central de Horse Guards, abierta de Whitehall a la explanada
 SKIP = ("London Eye", "31a19235", "Victoria Memorial", "Art and Science", "Naval and Military Power", "7f116f1b")  # la noria y Duck Island Cottage ya son activos; el Victoria Memorial y el Guards Memorial no son edificios
@@ -217,7 +249,7 @@ BODIES = [(116.2, 134.7, 188, 198, 13.6), (131.6, 152, 203.9, 222, 17.6), (159.2
 def without_modelled(buildings):
     """Quita los edificios que ya son activos y deja su parte trasera como volumen. Devuelve también sus plantas."""
     plan = {b["id"][:8]: shapely.Polygon(b["outline"]) for b in buildings}
-    done = {code for code, *_ in FRONTS.values()} | {LINK, "e8b13135", *WHOLE, *EAST}
+    done = {code for code, *_ in FRONTS.values()} | {LINK, "e8b13135", *WHOLE, *EAST, *RIPLEY}
     solids = []
 
     def add(name, shape, height):
@@ -233,7 +265,9 @@ def without_modelled(buildings):
         add(f"este-cuerpo-{i}", shapely.box(x0, z0, x1, z1), height)
     add("richmond-resto", plan[EAST[0]].difference(shapely.box(178, 100, 222, 153)).difference(shapely.box(178, 153, 197.5, 183)), 18.5)
     solids += [plan[c].difference(shapely.LineString(PASSAGE).buffer(1.6, cap_style="flat")) if plan[c].intersects(shapely.LineString(PASSAGE)) else plan[c] for c in (*EAST, *WHOLE)]
-    solids += [shapely.Polygon(scene(q)) for q in (*COTTAGE, ADMIRALTY.exterior.coords[:-1], VENT, CORE.exterior.simplify(.3).coords[:-1], *(shapely.Point(p).buffer(2.1, 3).exterior.coords[:-1] for p in LIONS.values()))]
+    under = shapely.union_all([shapely.Polygon(scene(g.exterior.coords)) for g in (*ARCHWAYS, *FOOTWAYS)])
+    solids = [s.difference(under) if s.intersects(under) else s for s in solids]
+    solids += [shapely.Polygon(scene(q)) for q in (*RIPLEY_PLAN, *COTTAGE, ADMIRALTY.exterior.coords[:-1], VENT, CORE.exterior.simplify(.3).coords[:-1], *(shapely.Point(p).buffer(2.1, 3).exterior.coords[:-1] for p in LIONS.values()))]
     out = [[[round(x, 2), round(z, 2)] for x, z in g.exterior.simplify(.1).coords[:-1]] for s in solids for g in getattr(s, "geoms", [s]) if g.area > 5]
     return keep, out
 
@@ -262,8 +296,6 @@ def main():
         else:
             origin = "real" if state == "fiable" else "estimado"
         shape = shape.difference(FOUNTAIN)
-        if row["id"][:8] == "f06a7b26":
-            shape = shape.difference(ADMIRALTY.buffer(.05))
         for part in getattr(shape, "geoms", [shape]):
             if height and part.area > 25:
                 buildings.append({"id": row["id"], "outline": scene(part.exterior.simplify(0.15).coords[:-1]), "height": round(float(height), 1), "origin": origin})
@@ -277,6 +309,7 @@ def main():
     flip = lambda shape: shapely.transform(shape, lambda q: np.c_[q[:, 0], N0 - DN - q[:, 1]])  # noqa: E731
     solid = flip(shapely.union_all([shapely.Polygon(s).buffer(0) for s in [*solids, *(b["outline"] for b in buildings)]]))
     pools = around.water(layer, shapely.box(-900, 155, 795, 1445))
+    arched = shapely.Polygon([arch(*q) for q in ((-55, -28), (52, -28), (52, 42), (-55, 42))])
     fore = max(around.polygons(shapely.Polygon(FORECOURT).difference(palace.buffer(.1))), key=lambda g: g.area)
     wet = shapely.union_all([g for _, g in pools])
     land = box.difference(wet.difference(around.landing(around.BRIDGE_HALF)))
@@ -286,7 +319,9 @@ def main():
     road = shapely.union_all([road, fore.buffer(-.4).difference(solid.buffer(1.2))])
     tracks = around.cycleways(layer, box)
     road, splits = around.rework(road, tracks, solid)
+    road = shapely.union_all([road, *ARCHWAYS]).difference(shapely.union_all(FOOTWAYS))
     paint = around.strokes(road, tracks, splits, layer, core)
+    paint += [("eje", shapely.LineString([arch(s * 3.73, -4), arch(s * 3.6, -34)])) for s in (-1, 1)]  # separan los carriles que entran en cada arco
     props = []
     kinds = {"traffic_signals": "semaforo", "street_lamp": "farola", "bus_stop": "parada", "fire_hydrant": "hidrante"}
     drowned = wet.union(around.bridge_deck(16))  # las farolas del puente van en su modelo
@@ -340,7 +375,8 @@ def main():
         + [{"at": scene([q["en"]])[0], "faces": q["mira"], "crossing": len(config["pasos"]), **({"phase": PHASES[q["fase"]]} if "fase" in q else {}), "origin": "estimado"} for q in cross["baculos"]],
         "drops": [scene(q) for q in cross["rebajes"]],
         "barriers": [{"kind": m["tipo"], "line": scene(m["linea"]), "origin": m.get("origen", "real")} for m in config["muros"]]
-        + [{"kind": kind, "line": scene(g.coords), "origin": "real"} for kind, g in around.fences(layer, box, road, solid.union(shapely.Point(MEMORIAL).buffer(29)), wet)],
+        + [{"kind": kind, "line": scene(g.coords), "origin": "real"} for kind, g in around.fences(layer, box, road, solid.union(shapely.Point(MEMORIAL).buffer(29)), wet) if not g.within(arched)],  # la balaustrada del foso ya va en el modelo
+
         "marks": [{"kind": "eje", "line": scene(g.coords)} for g in axes] + [{"kind": kind, "line": scene(g.coords)} for kind, g in paint]
         + [{"kind": kind, "line": scene(q)} for kind, group in (("paso", cross["pasos"]), ("alto", cross["altos"]), ("eje", [cross["eje"]])) for q in group],
         "red": [area(g) for g in around.polygons(road.intersection(mall).simplify(.1), 50)],
@@ -353,7 +389,7 @@ def main():
         "greens": greens,
         "monuments": [{"id": q["id"], "at": scene([q["en"]])[0], "turn": q["giro"], "origin": q["origen"]} for q in config["monumentos"]],
         "buildings": buildings,
-        "solids": [*solids, ring(fore.simplify(.1).exterior)],
+        "solids": [*solids, ring(fore.simplify(.1).exterior), scene([arch(*q) for q in ((-3, 3.9), (3, 3.9), (3, 4.5), (-3, 4.5))])],  # con la verja cerrada del arco central
         "landmarks": [{"id": "goggs", "asset": "buildings/treasury", **TREASURY},
                       *({"id": f"goggs-{part}", "asset": f"buildings/treasury_{part}", **TREASURY} for part in ("south", "west", "towers", "courts")),
                       {"id": "east", "asset": "buildings/east", "at": [182, 159], "toward": [182, 260], "base": 4.4, "origin": "real+estimado"},
@@ -368,6 +404,8 @@ def main():
                       {"id": "parade", "asset": "buildings/parade", "at": [0, 0], "toward": [100, 0], "base": 0, "origin": "real+estimado"},
                       {"id": "admiralty", "asset": "buildings/admiralty", "at": scene([NAVY[0]])[0], "toward": scene([(NAVY[0][0] + 90 * NAVY[1][0], NAVY[0][1] + 90 * NAVY[1][1])])[0], "base": 3.6, "origin": "real+estimado"},
                       {"id": "citadel", "asset": "buildings/citadel", "at": scene([(-100, 1140)])[0], "toward": scene([(0, 1140)])[0], "base": 4, "origin": "real+estimado"},
+                      {"id": "admiralty-house", "asset": "buildings/admiralty_house", "at": scene([NAVY[0]])[0], "toward": scene([(NAVY[0][0] + 90 * NAVY[1][0], NAVY[0][1] + 90 * NAVY[1][1])])[0], "base": 3.6, "origin": "real+estimado"},
+                      {"id": "admiralty-arch", "asset": "buildings/admiralty_arch", "at": scene([ARCH[0]])[0], "toward": scene([arch(80, 0)])[0], "base": 7.5, "origin": "real+estimado"},
                       {"id": "duck-island", "asset": "buildings/duck_island", "at": [-121.84, 112.76], "toward": [-38.44, 167.96], "base": 2.35, "origin": "real+estimado"},
                       {"id": "blue-bridge", "asset": "buildings/blue_bridge", "at": scene(BLUE)[0], "toward": scene(BLUE)[1], "base": 0, "origin": "real+estimado"},
                       {"id": "buckingham-palace", "asset": "buildings/buckingham_palace", "at": scene([FRONT])[0], "toward": scene([beside(FRONT, 107.7, 0)])[0], "base": 6.2, "origin": "real+estimado"},

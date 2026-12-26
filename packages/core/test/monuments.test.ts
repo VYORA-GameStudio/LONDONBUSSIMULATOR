@@ -29,7 +29,25 @@ test('ningún carril atraviesa una isleta', () => {
 
 test('los monumentos con modelo propio no se dibujan además como edificio corriente', () => {
   const own = new Set(sector.landmarks.map((l) => l.id));
-  for (const id of ['old-war-office', 'county-hall', 'st-thomas', 'st-thomas-modern', 'buckingham-palace', 'buckingham-ranges', 'victoria-memorial', 'admiralty', 'citadel']) assert.ok(own.has(id), id);
-  assert.ok(sector.buildings.every((b) => !/^(2f30b3f5|38a99856|adbe5ea0|d711565b|d1032f3a|7f116f1b|235b1c38|a54c572d)/.test(b.id)));
+  for (const id of ['old-war-office', 'county-hall', 'st-thomas', 'st-thomas-modern', 'buckingham-palace', 'buckingham-ranges', 'victoria-memorial', 'admiralty', 'citadel', 'admiralty-arch', 'admiralty-house']) assert.ok(own.has(id), id);
+  assert.ok(sector.buildings.every((b) => !/^(2f30b3f5|38a99856|adbe5ea0|d711565b|d1032f3a|7f116f1b|235b1c38|a54c572d|595ee7bb|eeb77dd5|f06a7b26)/.test(b.id)));
   assert.deepEqual(sector.buildings.flatMap((b) => b.pending ?? []), []); // ninguno queda como volumen liso
+});
+
+test('se pasa por debajo de Admiralty Arch salvo por la verja central, y no a través de sus muros', () => {
+  const at = (x: number, y: number) => [-32.02 + x * 0.57761 + y * 0.81631, 1000 - (1302.4 - x * 0.81631 + y * 0.57761)] as const;
+  const inside = ([x, z]: readonly [number, number]) => sector.solids.some((ring) => {
+    let hit = false;
+    for (const [i, [ax, az]] of ring.entries()) {
+      const [bx, bz] = ring[(i + 1) % ring.length]!;
+      if ((az > z) !== (bz > z) && x < ((bx - ax) * (z - az)) / (bz - az) + ax) hit = !hit;
+    }
+    return hit;
+  });
+  const ways = [[-12.7, -3.5, -13.1, 11.2], [-7.35, -1.1, -7.36, 9.95], [7.35, -1.1, 7.11, 12.7], [12.7, -3.5, 12, 16]] as const; // de fachada a fachada
+  for (const [ax, ay, bx, by] of ways) for (let t = 0; t <= 1; t += 0.05) assert.ok(!inside(at(ax + (bx - ax) * t, ay + (by - ay) * t)), `cerrado en ${ax}, ${t}`);
+  assert.ok(inside(at(0, 4.2)), 'la verja central se atraviesa');
+  for (const y of [1, 8]) assert.ok(!inside(at(0, y)), `arco central cerrado en ${y}`);
+  for (const x of [-3.7, 3.7, -20, 20]) assert.ok(inside(at(x, 5)), `abierto en ${x}`);
+  for (const x of [-7.4, 0, 7.4]) assert.ok(!terrain.onPavement(...at(x, 5)), `sin calzada en ${x}`);
 });
