@@ -413,34 +413,6 @@ def trafalgar_roof(front):
     return m
 
 
-def neighbour():
-    """Pabellón de la antigua Hotel Victoria que Overture incluye en la planta de Trafalgar Buildings: volumen y alturas del LiDAR, dibujo estimado."""
-    m, rng = Mesh(), random.Random(1887)
-    a, b = (16.4, -23.6), (10.6, -22.1)
-    at, w = span(a, b)
-    part = Mesh()
-    levels = (12.0, 15.8, 19.2, 22.4, 25.4, 28.2)
-    for z0, z1 in zip(levels, levels[1:]):
-        holes = [k.Hole(w * t, 1.2, z0 + .7, z1 - .7) for t in (.28, .72)]
-        k.wall(part, 0, w, z0, z1, -.25, holes, WALL, .35, STONE, 1.5)
-        for h in holes:
-            k.light(part, h, 0, rng, 2, 4)
-            k.architrave(part, h, -.25, .16, .07)
-            k.hood(part, h.x, 1.8, h.box[3] + .18, -.25, .2, False)
-    part.add(shop(w, 7.1, 7.2, 12.0, 10.4, rng), shift(0, -.25))
-    q = [(0, 14), (0, -.25), (w, -.25), (w, 14)]
-    entablature(part, q, 12.0)
-    k.cornice(part, q, 28.2, 29.6, .7, STONE, .55, False, .42)
-    for s in ((0, 1), (3, 2)):
-        side = [(*q[s[0]], 5), (*q[s[1]], 5), (*q[s[1]], 28.4), (*q[s[0]], 28.4)]
-        part.face(side if s[0] == 0 else side[::-1], WALL)
-    part.face([(w, 14, 5), (0, 14, 5), (0, 14, 28.4), (w, 14, 28.4)], WALL)
-    k.dormer(part, w / 2, .1, 29.6, 2.4, 3.1, rng, 2.2, "curvo")
-    louvre(part, [(0, -.25), (w, -.25), (w, 14), (0, 14)], 29.6, 43, 1.0, (1, 3))
-    m.add(part, at)
-    return m
-
-
 def build(define, put):
     made = {}
 
@@ -477,4 +449,3 @@ def build(define, put):
     front = trafalgar_front()
     bays(front, "trafalgar", trafalgar_bay, lambda kind: {"b": SMALL, "P": WIDE, "C": 5.0, "q": 4.97}[kind], trafalgar_dormer, skip(front), T[0], 10.4)
     define("trafalgar_cubierta", trafalgar_roof(front), shift())
-    define("vecino", neighbour(), shift())

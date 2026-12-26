@@ -212,4 +212,11 @@ export const VIEWS: readonly View[] = [
   { name: 'RUSI, junto a la Banqueting House', x: 141, y: 20, z: -40, to: [163.5, 13.8, -39], fov: 58 },
   { name: 'Gwydyr House', x: 145, y: null, z: -15.5, to: [168.5, 12.3, -20.7], fov: 60 },
   { name: 'El norte de Whitehall a vista de pájaro', x: 20, y: 95, z: -130, to: [100, 8, -240], fov: 54 },
+  { name: 'Corinthia, antiguo Hotel Metropole, desde el Embankment', x: 352, y: 15, z: -300, to: [312, 24, -294], fov: 76 },
+  { name: 'Corinthia y Northumberland Avenue', x: 316, y: null, z: -322, to: [272, 22, -306], fov: 82 },
+  { name: 'Corinthia desde Whitehall Place', x: 216, y: null, z: -238, to: [262, 20, -272], fov: 78 },
+  { name: 'Northumberland House, antiguo Hotel Victoria', x: 178, y: null, z: -362, to: [156, 20, -343], fov: 84 },
+  { name: 'Mirador y portada del Hotel Victoria', x: 163, y: 13, z: -363, to: [158.5, 17, -345], fov: 60 },
+  { name: 'Northumberland Avenue hacia el río', x: 118, y: null, z: -372, to: [230, 16, -336], fov: 66 },
+  { name: 'Northumberland Avenue a vista de pájaro', x: 372, y: 78, z: -338, to: [230, 14, -318], fov: 52 },
 ];
