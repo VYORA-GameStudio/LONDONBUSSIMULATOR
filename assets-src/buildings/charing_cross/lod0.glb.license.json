@@ -1,0 +1,8 @@
+{
+  "title": "Grand Buildings y Trafalgar Buildings",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/charing.py. Trafalgar Buildings: arquitectura de F. y H. Francis (1881-82), sin derechos vigentes. Grand Buildings: reconstrucción de Sidell Gibson (1986) del Grand Hotel de los mismos autores; solo volumen y composición general, con huecos de dibujo propio y sin las tallas de Barry Baldwin. Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3). Descripción de la ficha 1266434 de Historic England; no se han copiado imágenes (docs/etapa-1/referencias.md)."
+}

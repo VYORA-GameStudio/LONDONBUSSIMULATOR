@@ -321,3 +321,25 @@ Catorce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos auto
 - **Medido:** planta del antecuerpo y del pórtico (8,6 × 4 m) de Overture. Del LiDAR, en metros sobre el nivel del mar: antepecho de Whitehall a 11,9; rotonda de unos 13 m de diámetro y 16 de cota; casa de 23,2 × 18,7 m con cubierta a 21,6; y tapia del jardín.
 - **Visto en dos fotografías de Wikimedia Commons, solo como referencia:** [el pórtico](https://commons.wikimedia.org/wiki/File:Scotland_Office,_Dover_House,_Whitehall_01.jpg) y [el frente a la explanada](https://commons.wikimedia.org/wiki/File:Dover_House_Scottish_Office_(West_Face_-_01).jpg). La primera se calibró con la planta de Overture: columnas de 5,3 m y dos columnas adosadas a cada lado del pórtico.
 - **Estimado:** linterna de la rotonda, costados, frente trasero de la casa, planta baja a la explanada, anexo sur, sitio exacto de chimeneas y astas, tonos de piedra y el foco nocturno del pórtico.
+
+## Grand Buildings, Trafalgar Buildings y las fuentes
+
+- **Documentado, Trafalgar Buildings:** F. y H. Francis, 1881-82, estilo Segundo Imperio; cinco plantas y mansarda, nueve vanos y esquina en cuarto de círculo de cinco, entrada central en arco, tiendas entre pilastras de granito pulido, ventanas de tres hojas en pabellones y centro, mirador en la segunda planta, pilastras gigantes, buhardillas con frontón unidas por balaustrada y dos cúpulas cuadradas con óculos ([ficha 1266434](https://historicengland.org.uk/listing/the-list/list-entry/1266434), leída en extracto).
+- **Documentado, Grand Buildings:** el Grand Hotel, de los mismos arquitectos, se derribó en 1986 y Sidell Gibson levantó otro de aspecto parecido ([London Picture Archive](https://www.londonpicturearchive.org.uk/view-item?i=143401), leído en extracto). Cornisas y marcos de piedra de Portland, atrio central y tiendas ([Sidell Architects](https://sidellarchitects.com/projects/grand-buildings/), leído en extracto). El original tenía el frente semicircular y pilastras de granito de Shap ([Heritage Images](https://www.heritage-images.com/preview/3052776), leído en extracto).
+- **Medido:** plantas de Overture; la curva grande es un círculo de 20,55 m de radio, la torre, de 8,19, y la esquina de Trafalgar Buildings, de 13,6. Del LiDAR, sobre el nivel del mar: azotea a 44,2, cúpulas a 47,6-47,9, torre a 36,8 con remate a 44, y Trafalgar Buildings a 34,5 con cúpulas a 38.
+- **Estimado:** ventanas, molduras y alturas de planta de Grand Buildings, su entrada, cupulín, tono del granito y todos los escaparates. No se ha podido ver ninguna fotografía. El pabellón contiguo a Trafalgar Buildings pertenece a la antigua Hotel Victoria: volumen medido, dibujo estimado.
+- **Omitido por derechos de autor:** las tallas de animales en peligro de Barry Baldwin en la planta baja de Grand Buildings.
+- **Fuentes:** con las bombas de 2009 el chorro puede llegar a 24 m, pero se bajó para ahorrar agua ([IanVisits](https://www.ianvisits.co.uk/blog/2018/04/18/everything-you-always-wanted-to-know-about-trafalgar-square-but-were-afraid-to-ask/) y [Attractions Management](https://www.attractionsmanagement.com/attractions-news/Upgrade-for-Trafalgar-Square-fountains/128483), leídos en extracto). Aquí sube 7,5 m, estimado. La luz nocturna representa los LED de 2009; su color real varía.
+
+## Distancias
+
+La escena está en metros y conserva la cuadrícula británica (EPSG:27700), sin reducir distancias. Comprobación con coordenadas geodésicas (WGS84) de los mismos puntos:
+
+| Tramo | En el simulador | Geodésica |
+|---|---|---|
+| Columna de Nelson - Big Ben | 818,7 m | 818,8 m |
+| Columna de Nelson - Cenotafio | 580,2 m | 580,3 m |
+| Cenotafio - Big Ben | 242,8 m | 242,8 m |
+| Big Ben - London Eye | 447,8 m | 447,8 m |
+
+La comprobación valida la escala y la proyección; la posición de cada objeto depende de su fuente, indicada en su apartado.

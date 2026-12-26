@@ -100,6 +100,8 @@ function place(sector: SectorData, terrain: Terrain): Item[] {
   const lamps: Point2[] = [];
   for (const { kind, at: [x, z], turn = 0 } of sector.props) {
     if (kind === 'arbol') {
+      seed = 1 + (Math.abs(Math.round(x * 100) * 7919 + Math.round(z * 100) * 104729) % 2147483000); // cada árbol depende solo de su sitio, no de cuántos haya
+      random();
       const size = 0.72 + 0.4 * random();
       add('arbol', `arbol${Math.floor(random() * 3)}`, x, terrain.height(x, z), z, random() * 2 * Math.PI, new Vector3(size, size * (0.9 + 0.2 * random()), size));
     }

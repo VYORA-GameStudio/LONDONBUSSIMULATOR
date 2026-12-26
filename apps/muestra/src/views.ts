@@ -196,5 +196,10 @@ export const VIEWS: readonly View[] = [
   { name: 'Millicent Fawcett', x: 94, y: null, z: 359.6, to: [87.9, 6.9, 361.5], fov: 54 },
   { name: 'Gandhi', x: 93.4, y: null, z: 380, to: [87, 6.7, 378.4], fov: 54 },
   { name: 'Mandela', x: 87.4, y: null, z: 394.2, to: [80.6, 6.9, 396.4], fov: 58 },
+  { name: 'Grand Buildings desde la plaza', x: 47, y: null, z: -409, to: [98, 23, -396], fov: 72 },
+  { name: 'Trafalgar Buildings', x: 71, y: null, z: -398, to: [84, 20, -361], fov: 78 },
+  { name: 'Torre de Grand Buildings en Northumberland Avenue', x: 207.5, y: null, z: -345, to: [172, 19, -372], fov: 84 },
+  { name: 'La esquina de Charing Cross a vista de pájaro', x: 38, y: 74, z: -312, to: [118, 18, -390], fov: 56 },
+  { name: 'Fuentes de Trafalgar Square', x: 47.5, y: null, z: -443, to: [31, 13.6, -462], fov: 66 },
   { name: 'La zona entera a vista de pájaro', x: 420, y: 230, z: 600, to: [185, 0, 300], fov: 50 },
 ];

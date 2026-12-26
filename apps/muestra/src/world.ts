@@ -14,11 +14,14 @@ import { buildHouses, loadHouses } from './houses.ts';
 import { Scatter } from './scatter.ts';
 import type { Mood } from './sky.ts';
 import { lightAt } from './vehicles.ts';
+import { Jets } from './jets.ts';
 import { Water } from './water.ts';
 
 /** Bloques de la otra orilla y patios traseros: a pie de calle, desde esta distancia siempre los tapan otros edificios. */
 const ASIDE: ReadonlySet<string> = new Set(['st-thomas', 'st-thomas-modern', 'county-hall', 'buckingham-ranges', 'foreign-office-rest', 'goggs-courts', 'goggs-towers']);
 const ASIDE_REACH = 650;
+/** Agua de la taza alta de las dos fuentes, en el sistema de Trafalgar Square (`FOUNTAINS` en trafalgar.py). */
+const JETS = [[-25, 13.03, -34.4], [25.5, 13.03, -34.7]] as const;
 
 /** Dos niveles de detalle por bloque: `buildings/<bloque>/lod0.glb` y `lod1.glb`. */
 const BLOCKS = import.meta.glob<string>('../../../assets-src/buildings/*/lod*.glb', { query: '?url', import: 'default', eager: true });
@@ -83,6 +86,7 @@ export class World {
   readonly #lenses: InstancedMesh;
   readonly #scatter: Scatter;
   readonly #water: Water;
+  readonly #jets: Jets;
   readonly #wheel = new Group();
   readonly #lamps: Vector3[] = [];
   readonly #floods: readonly Flood[];
@@ -118,7 +122,9 @@ export class World {
     this.#lamps.push(...this.#scatter.lamps);
     for (const { near, box } of this.#swaps) if (/^(candelabro|farola)/.test(near.name)) this.#lamps.push(box.getCenter(new Vector3()).setY(box.min.y + 4)); // farolas del puente, del Arco y de la plaza
     this.#water = new Water(sector.water);
-    scene.add(this.#scatter.root, this.#water.root);
+    const square = sector.landmarks.find((q) => q.id === 'trafalgar-square')!;
+    this.#jets = new Jets(JETS.map((q) => placed(square).position.clone().add(new Vector3(...q).applyEuler(placed(square).rotation))));
+    scene.add(this.#scatter.root, this.#water.root, this.#jets.root);
     this.#floods = sector.landmarks.flatMap((mark) => {
       const root = placed(mark);
       root.updateMatrixWorld(true);
@@ -263,6 +269,7 @@ export class World {
     }
     for (const light of this.#pool) light.visible = this.#night;
     this.#water.setMood(mood);
+    this.#jets.setMood(mood);
     for (const m of this.#houses) m.emissiveIntensity = this.#night ? 0.55 : 0;
     each(/^cristal_farola$/, (m) => (m.emissive.set(0xffc27a), (m.emissiveIntensity = this.#night ? 9 : 0)));
     each(/^esfera$/, (m) => (m.emissive.set(0xfff0c8), (m.emissiveIntensity = this.#night ? 1.6 : 0)));
@@ -274,6 +281,7 @@ export class World {
   update(camera: Camera, time: number, detailRadius: number): void {
     this.#scatter.update(camera, detailRadius);
     this.#water.update(time);
+    this.#jets.update(camera, time);
     this.#wheel.rotation.z = (time / TURN_TIME) * 2 * Math.PI;
     for (const swap of this.#swaps) {
       const distance = swap.box.distanceToPoint(camera.position);

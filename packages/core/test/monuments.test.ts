@@ -84,3 +84,20 @@ test('en Trafalgar Square se baja al recinto y se sube a la terraza por sus tres
   for (const [u, v] of [[0, 0], [-51.8, 40], [-25, 61.3], [-40.8, 59]] as const) assert.ok(closed(at(u, v)), `sin muro en ${u}, ${v}`);
   for (const u of [-25, 25.5]) assert.ok(closed(at(u, 40)), 'no se anda sobre el agua de las fuentes');
 });
+
+test('Grand Buildings y Trafalgar Buildings no se atraviesan y se rodea la torre por la acera', () => {
+  for (const p of [[110, -402], [140, -385], [183, -371], [92, -354], [76, -353]] as const) assert.ok(closed(p), `se atraviesa en ${p}`);
+  for (let a = 275; a <= 420; a += 5) {
+    const p = [182.94 + 10 * Math.cos((a * Math.PI) / 180), -370.68 - 10 * Math.sin((a * Math.PI) / 180)] as const;
+    assert.ok(!closed(p), `cerrado a ${a} grados`);
+  }
+});
+
+test('las distancias entre monumentos son las reales', () => {
+  // geodésicas sobre WGS84 entre las coordenadas de cada punto
+  const at = (id: string) => (sector.landmarks.find((q) => q.id === id) ?? sector.monuments.find((q) => q.id === id))!.at;
+  for (const [a, b, metres] of [['nelsons-column', 'elizabeth-tower', 818.8], ['nelsons-column', 'cenotaph', 580.3], ['cenotaph', 'elizabeth-tower', 242.8], ['elizabeth-tower', 'london-eye', 447.8]] as const) {
+    const [p, q] = [at(a), at(b)];
+    assert.ok(Math.abs(Math.hypot(p[0] - q[0], p[1] - q[1]) - metres) < 0.5, `${a} - ${b}`);
+  }
+});
