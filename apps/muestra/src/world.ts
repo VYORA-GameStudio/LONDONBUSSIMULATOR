@@ -33,14 +33,14 @@ const QUARTERS: readonly (readonly string[])[] = [
   ['parliament', 'parliament_towers', 'westminster_hall', 'abbey', 'st_margarets'],
   ['dover_house', 'horse_guards', 'parade'],
   ['defence', 'banqueting_house', 'old_war_office', 'whitehall_south'],
-  ['admiralty', 'admiralty_house', 'citadel'],
+  ['admiralty', 'admiralty_house', 'citadel', 'whitehall_22'],
   ['buckingham_palace', 'buckingham_ranges', 'victoria_memorial'],
 ];
 /** La versión media pesa poco y da casi todas las sombras: va en grupos mayores. */
 const DISTRICTS: readonly (readonly string[])[] = [
   [...QUARTERS[0]!, ...QUARTERS[1]!, ...QUARTERS[2]!],
   [...QUARTERS[3]!, ...QUARTERS[4]!, 'statues', 'east'],
-  [...QUARTERS[5]!, 'admiralty_arch', 'whitehall_north', 'hotel_metropole', 'hotel_victoria'],
+  [...QUARTERS[5]!, 'admiralty_arch', 'whitehall_north', 'hotel_metropole', 'hotel_victoria', 'hotel_scotland_yard'],
   ['trafalgar_square', 'nelsons_column', 'national_gallery', 'st_martin', 'canada_house', 'south_africa_house', 'charing_cross'],
   QUARTERS[6]!,
 ];

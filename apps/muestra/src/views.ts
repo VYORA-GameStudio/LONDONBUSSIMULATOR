@@ -219,4 +219,9 @@ export const VIEWS: readonly View[] = [
   { name: 'Mirador y portada del Hotel Victoria', x: 163, y: 13, z: -363, to: [158.5, 17, -345], fov: 60 },
   { name: 'Northumberland Avenue hacia el río', x: 118, y: null, z: -372, to: [230, 16, -336], fov: 66 },
   { name: 'Northumberland Avenue a vista de pájaro', x: 372, y: 78, z: -338, to: [230, 14, -318], fov: 52 },
+  { name: '22-26 Whitehall, junto a la pantalla de Adam', x: 87, y: null, z: -219, to: [66, 17, -246], fov: 80 },
+  { name: 'Portada de 22-26 Whitehall', x: 88, y: null, z: -262, to: [67, 11, -253.5], fov: 72 },
+  { name: 'Hotel Great Scotland Yard', x: 142.4, y: null, z: -245.2, to: [137, 11.5, -256], fov: 96 },
+  { name: 'Great Scotland Yard hacia Northumberland Avenue', x: 122, y: null, z: -239, to: [140, 11, -256], fov: 74 },
+  { name: '22-26 Whitehall y Great Scotland Yard desde el aire', x: 128, y: 62, z: -196, to: [92, 12, -262], fov: 58 },
 ];

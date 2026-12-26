@@ -67,7 +67,6 @@ Qué ha cambiado, también en el PC:
 - La zona entera está siempre en su versión lejana. Las dos versiones detalladas se piden 70 m antes de hacer falta y se sueltan al alejarse; los edificios contiguos van juntos.
 - Si falla la conexión se sigue jugando con la versión lejana y se reintenta. Al saltar a una vista lejana, el detalle tarda lo que tarde la descarga: mientras, el nombre de la vista dice «Cargando detalle…».
 - Cada modelo se publica también en gzip, que ocupa la mitad, y las imágenes comunes viajan una sola vez.
-- A cambio, sube el número de órdenes de dibujo: hasta 427 en las vistas y 488 en 240 puntos al azar, con un límite de 500.
 - El navegador guarda lo descargado: la segunda visita no lo vuelve a pedir, salvo que el teléfono haya limpiado su caché.
 
 La espera se ha medido en un servidor, no en un teléfono.
@@ -82,3 +81,12 @@ Si se cambia un edificio hay que regenerar los materiales comunes, las versiones
 ## Pruebas
 
 `npm run demo:web` y `npm run demo:smoke:movil` recorren todo lo anterior con toques en un móvil emulado (`--movil "iPhone SE (3rd gen)"` para otro modelo). No sustituyen a un teléfono real.
+
+## Menos órdenes de dibujo (26-12-2026)
+
+| | Con la carga por cercanía | Ahora |
+|---|---|---|
+| Máximo en las vistas | 427 | @V@ |
+| Máximo en 240 puntos al azar | 488 | @R@ |
+
+Cada edificio usaba un material por color liso: plomo, hierro, marcos, cristales. Ahora todos comparten uno que lee el color y el brillo de una paleta, sin sombreadores propios. En las 210 vistas anteriores cambian como mucho 25 píxeles de cada 230.400. El límite sigue en 500. Menos órdenes alivian al procesador del teléfono, pero **el efecto en la fluidez está sin medir**.
