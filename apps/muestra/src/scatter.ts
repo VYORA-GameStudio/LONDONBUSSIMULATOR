@@ -1,6 +1,6 @@
-import { Frustum, Group, InstancedMesh, Matrix4, Mesh, Quaternion, Sphere, Vector3 } from 'three';
-import type { BufferGeometry, Camera, MeshStandardMaterial } from 'three';
-import type { Point2, SectorData, Terrain } from '#core';
+import { Box3, Frustum, Group, InstancedMesh, Matrix4, Mesh, Quaternion, Sphere, Vector3 } from 'three';
+import type { BufferGeometry, Camera, MeshStandardMaterial, Object3D } from 'three';
+import type { Horizon, Point2, SectorData, Terrain } from '#core';
 
 /** Piezas de `piezas.glb`: hasta dónde se dibuja la versión detallada, respecto al radio de detalle, y hasta dónde la pieza. */
 const KINDS = {
@@ -22,63 +22,78 @@ interface Item {
   readonly centre: Vector3;
 }
 
-/** Lo cercano se conserva aunque quede fuera de cámara: su sombra puede verse. */
-const SHADOW_REACH = 60;
+/** Los árboles tienen otras dos versiones para lo lejano (`far.ts`), con el radio de detalle en 80 m. */
+const FAR = [[150, 'lod2'], [500, 'lod3']] as const;
+/** Si algo de ese centro y ese radio puede dar sombra en la zona que cubre el sol. */
+export type Casts = (centre: Vector3, radius: number) => boolean;
 
 /** Reparte árboles, farolas y verjas por la zona con instancias: en cada momento solo están las visibles, en su nivel de detalle. */
 export class Scatter {
   readonly root = new Group();
   /** Centros de los faroles. */
   readonly lamps: Vector3[] = [];
-  readonly #items: Item[];
-  /** Cada malla, con su matriz dentro de la pieza: la compresión la guarda a otra escala. */
+  readonly #items: (Item & { hidden: boolean })[];
+  /** Cada malla, con su matriz dentro de la pieza: la compresión la guarda a otra escala. Va doble, con sombra y sin ella. */
   readonly #meshes = new Map<string, { mesh: InstancedMesh; local: Matrix4 }[]>();
+  readonly #horizon: Horizon;
   readonly #matrix = new Matrix4();
   readonly #frustum = new Frustum();
   readonly #view = new Matrix4();
   readonly #last = new Matrix4();
   readonly #sphere = new Sphere();
 
-  constructor(pieces: Group, sector: SectorData, terrain: Terrain) {
-    this.#items = place(sector, terrain);
-    pieces.updateMatrixWorld(true);
-    for (const piece of [...pieces.children]) {
+  constructor(pieces: readonly Object3D[], sector: SectorData, terrain: Terrain, horizon: Horizon) {
+    this.#horizon = horizon;
+    this.#items = place(sector, terrain).map((item) => ({ ...item, hidden: false }));
+    for (const piece of pieces) {
+      piece.updateMatrixWorld(true);
       const count = this.#items.filter((i) => piece.name.startsWith(`${i.variant}_`)).length;
       if (!count) continue;
       const home = piece.matrixWorld.clone().invert();
-      const list: { mesh: InstancedMesh; local: Matrix4 }[] = [];
-      piece.traverse((o) => {
-        if (!(o instanceof Mesh)) return;
-        const mesh = new InstancedMesh(o.geometry as BufferGeometry, o.material as MeshStandardMaterial, count);
-        mesh.name = piece.name;
-        mesh.count = 0;
-        mesh.frustumCulled = false; // ya se descarta pieza a pieza
-        list.push({ mesh, local: new Matrix4().multiplyMatrices(home, o.matrixWorld) });
-        this.root.add(mesh);
-      });
-      this.#meshes.set(piece.name, list);
+      for (const shadow of [true, false]) {
+        const list: { mesh: InstancedMesh; local: Matrix4 }[] = [];
+        piece.traverse((o) => {
+          if (!(o instanceof Mesh)) return;
+          const mesh = new InstancedMesh(o.geometry as BufferGeometry, o.material as MeshStandardMaterial, count);
+          mesh.name = piece.name;
+          mesh.count = 0;
+          mesh.castShadow = shadow;
+          mesh.receiveShadow = true;
+          mesh.frustumCulled = false; // ya se descarta pieza a pieza
+          list.push({ mesh, local: new Matrix4().multiplyMatrices(home, o.matrixWorld) });
+          this.root.add(mesh);
+        });
+        this.#meshes.set(`${piece.name}|${shadow}`, list);
+      }
     }
     for (const { kind, matrix } of this.#items) {
       if (kind === 'farola' || kind === 'delfin') this.lamps.push(new Vector3(0, kind === 'farola' ? 7.5 : 4.75, 0).applyMatrix4(matrix));
     }
   }
 
-  update(camera: Camera, detail: number): void {
+  /** `looked` indica que hay que volver a preguntar qué queda tapado; `fresh`, que ha cambiado el sol. */
+  update(camera: Camera, detail: number, casts: Casts, looked: boolean, covered: boolean, fresh: boolean): void {
     camera.updateMatrixWorld();
     this.#view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    if (this.#view.equals(this.#last)) return;
+    if (!looked && !fresh && this.#view.equals(this.#last)) return;
     this.#last.copy(this.#view);
     this.#frustum.setFromProjectionMatrix(this.#view, camera.coordinateSystem);
     const used = new Map<string, number>();
-    for (const { kind, variant, matrix, centre } of this.#items) {
+    for (const item of this.#items) {
+      const { kind, variant, matrix, centre } = item;
       const { near, limit, radius } = KINDS[kind];
       const distance = centre.distanceTo(camera.position) - radius;
       if (distance > limit) continue;
-      if (distance > SHADOW_REACH && !this.#frustum.intersectsSphere(this.#sphere.set(centre, radius))) continue;
-      const name = `${variant}_${distance < detail * near ? 'cerca' : 'lejos'}`;
+      if (looked) item.hidden = covered && this.#horizon.hides(BOX.setFromCenterAndSize(centre, SIZE.setScalar(radius * 1.6)));
+      const shadow = casts(centre, radius);
+      if (!shadow && (item.hidden || !this.#frustum.intersectsSphere(this.#sphere.set(centre, radius)))) continue;
+      const far = kind === 'arbol' && FAR.findLast(([reach]) => distance > (reach * detail) / 80)?.[1];
+      const name = `${variant}_${distance < detail * near ? 'cerca' : far || 'lejos'}|${shadow}`;
       const index = used.get(name) ?? 0;
       used.set(name, index + 1);
-      for (const { mesh, local } of this.#meshes.get(name) ?? []) mesh.setMatrixAt(index, this.#matrix.multiplyMatrices(matrix, local));
+      const meshes = this.#meshes.get(name);
+      if (!meshes?.length) throw new Error(`falta la pieza ${name}`);
+      for (const { mesh, local } of meshes) mesh.setMatrixAt(index, this.#matrix.multiplyMatrices(matrix, local));
     }
     for (const [name, meshes] of this.#meshes) for (const { mesh } of meshes) {
       mesh.count = used.get(name) ?? 0;
@@ -87,6 +102,8 @@ export class Scatter {
     }
   }
 }
+
+const [BOX, SIZE] = [new Box3(), new Vector3()];
 
 function place(sector: SectorData, terrain: Terrain): Item[] {
   const items: Item[] = [];

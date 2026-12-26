@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { fingerprint as farPrint, blocks } from '../../blender/far.ts';
+import { fingerprint as occluderPrint } from '../../geo/occluders.ts';
+
+const root = new URL('../../../assets-src/', import.meta.url);
+interface Json {
+  scenes: { extras: { source: string; pieces: [string, number[], number[]][] } }[];
+  nodes: { name: string; mesh?: number }[];
+}
+const read = (path: string): Json => {
+  const data = readFileSync(new URL(path, root));
+  return JSON.parse(data.subarray(20, 20 + data.readUInt32LE(12)).toString('utf8')) as Json;
+};
+
+test('las versiones lejanas salen de los modelos actuales (si no: node pipeline/blender/far.ts)', () => {
+  for (const level of ['lod2', 'lod3']) assert.equal(read(`far/${level}.glb`).scenes[0]!.extras.source, farPrint(), level);
+});
+
+test('las alturas que tapan salen de los edificios actuales (si no: node pipeline/geo/occluders.ts)', () => {
+  assert.equal((JSON.parse(readFileSync(new URL('sectors/occluders.json', root), 'utf8')) as { source: string }).source, occluderPrint());
+});
+
+test('cada pieza de cada edificio tiene sus dos versiones lejanas', () => {
+  for (const level of ['lod2', 'lod3']) {
+    const names = new Set(read(`far/${level}.glb`).scenes[0]!.extras.pieces.map(([name]) => name));
+    for (const block of blocks()) for (const { name, mesh } of read(`${block}/lod1.glb`).nodes) if (mesh !== undefined) assert.ok(names.has(`${block.replace('buildings/', '')}/${name}`), `${level}: ${name}`);
+    for (const tree of [0, 1, 2]) assert.ok([...names].some((n) => n.startsWith(`piezas/arbol${tree}_lejos`)), `${level}: árbol ${tree}`);
+  }
+});

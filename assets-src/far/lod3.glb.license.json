@@ -1,0 +1,8 @@
+{
+  "title": "Edificios y árboles de la zona, versión para más de 500 m",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Generada por pipeline/blender/far.ts a partir de los lod1.glb de cada bloque y de piezas.glb. Procedencia de cada edificio, en la ficha de su bloque (plantas de Overture/OpenStreetMap, ODbL; alturas de LiDAR de la Environment Agency, OGL v3)."
+}

@@ -90,3 +90,8 @@ if [[ $what == all || $what == pieces ]]; then
   node pipeline/blender/pack.ts "$tmp/pieces/piezas.glb" assets-src/street/piezas.glb piedra_lisa,ladrillo  # la del ladrillo ya viaja con las casas
   cp "$tmp/pieces/piezas.blend" assets-src/street/
 fi
+# lo que sale de los modelos ya comprimidos: versiones lejanas y alturas que tapan
+if [[ $what != facade && $what != street && $what != tower && $what != london_eye && $what != monuments ]]; then
+  node pipeline/blender/far.ts
+  node pipeline/geo/occluders.ts
+fi

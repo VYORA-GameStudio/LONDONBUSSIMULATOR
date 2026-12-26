@@ -1,4 +1,4 @@
-import { DefaultLoadingManager, DirectionalLight, FogExp2, PerspectiveCamera, Raycaster, Scene, Vector3 } from 'three';
+import { Box3, DefaultLoadingManager, DirectionalLight, FogExp2, PerspectiveCamera, Raycaster, Scene, Vector3 } from 'three';
 import type { DataTexture } from 'three';
 import { QUALITY, ResolutionGovernor, allowedQuality, isMobile } from '#config';
 import { parseSector } from '#core';
@@ -6,6 +6,7 @@ import raw from '../../../assets-src/sectors/parliament-street.json';
 import { BusModel } from './bus.ts';
 import { type EngineName, createEngine } from './engine.ts';
 import { MobileUi } from './mobile.ts';
+import type { Casts } from './scatter.ts';
 import { MOODS, type Mood, createSky } from './sky.ts';
 import { GuidedBus } from './vehicles.ts';
 import { VIEWS } from './views.ts';
@@ -20,6 +21,9 @@ const preset = QUALITY[quality];
 /** Alrededor de la cámara; más lejos se usa la versión sin talla menuda. */
 const DETAIL = { low: 45, medium: 80, high: 140 }[quality];
 const SHADOW = { low: 45, medium: 60, high: 75 }[quality];
+
+/** Caja que envuelve a un autobús mire hacia donde mire. */
+const BUS_SIZE = new Vector3(11, 4.6, 11);
 
 function setHash(key: string, value: string): void {
   params.set(key, value);
@@ -157,6 +161,10 @@ async function main(): Promise<void> {
   goTo(Number(params.get('vista') ?? 1) - 1);
 
   const focus = new Vector3();
+  const shade = new Vector3();
+  const busBox = new Box3();
+  /** La zona con sombras es una columna de base cuadrada a lo largo del sol; aquí, el cilindro que la envuelve. */
+  const casts: Casts = (centre, radius) => shade.subVectors(centre, sun.target.position).cross(MOODS[mood].sun).length() < SHADOW * Math.SQRT2 + radius;
   const place = (time: number, dt: number): void => {
     for (const bus of buses) bus.update(dt, time);
     if (follow && walker.moving) setFollow(false); // andar es dejar de seguirlo
@@ -169,15 +177,21 @@ async function main(): Promise<void> {
       [walker.yaw, walker.pitch, walker.flying] = [Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz)), true];
     }
     walker.update(dt);
-    world.update(camera, time, DETAIL);
-    for (const { model, guide } of fleet) model.apply(guide, camera.position.distanceTo(model.root.position));
     // la sombra sigue a la cámara por pasos, para que no tiemble
     camera.getWorldDirection(focus);
     const ahead = SHADOW * 0.55;
     const cell = 2;
     const [x, z] = [camera.position.x + focus.x * ahead, camera.position.z + focus.z * ahead].map((v) => Math.round(v / cell) * cell) as [number, number];
     sun.target.position.set(x, 5, z);
+    const before = shade.copy(sun.position);
     sun.position.copy(sun.target.position).addScaledVector(MOODS[mood].sun, 150);
+    world.update(camera, time, DETAIL, casts, !before.equals(sun.position));
+    for (const { model, guide } of fleet) {
+      const { position } = model.root;
+      const distance = camera.position.distanceTo(position);
+      model.root.visible = distance < 60 || !world.hides(busBox.setFromCenterAndSize(shade.copy(position).setY(position.y + 2.2), BUS_SIZE));
+      model.apply(guide, distance);
+    }
   };
 
   let last = performance.now();
