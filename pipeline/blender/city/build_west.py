@@ -1,6 +1,6 @@
 """Construye los frentes oeste en módulos instanciados. Uso:
 
-blender -b --factory-startup --python-exit-code 1 -P build_west.py -- <texturas> <salida> <foreign_office|cabinet_office|defence|banqueting_house|horse_guards|parliament|parliament_towers|westminster_hall|abbey|st_margarets|treasury_south|treasury_west|treasury_towers|treasury_courts|foreign_office_rest|westminster_bridge|downing_street|county_hall|old_war_office|st_thomas|st_thomas_modern|duck_island>
+blender -b --factory-startup --python-exit-code 1 -P build_west.py -- <texturas> <salida> <foreign_office|cabinet_office|defence|banqueting_house|horse_guards|parliament|parliament_towers|westminster_hall|abbey|st_margarets|treasury_south|treasury_west|treasury_towers|treasury_courts|foreign_office_rest|westminster_bridge|downing_street|county_hall|old_war_office|st_thomas|st_thomas_modern|duck_island|admiralty|citadel>
 """
 import math
 import os
@@ -12,10 +12,12 @@ from mathutils import Matrix, Vector
 BRICK = "ladrillo_rojo"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import abbey as ab  # noqa: E402
+import admiralty as navy  # noqa: E402
 import banqueting  # noqa: E402
 import blue_bridge as blue  # noqa: E402
 import bridge  # noqa: E402
 import buckingham  # noqa: E402
+import citadel as bunker  # noqa: E402
 import county  # noqa: E402
 import defence as d  # noqa: E402
 import downing  # noqa: E402
@@ -181,6 +183,7 @@ treasury_south, treasury_west, treasury_towers, treasury_courts = goggs.south, g
 westminster_bridge, foreign_office_rest, downing_street = bridge.build, fco_rest.build, downing.build
 county_hall, old_war_office = county.build, war_office.build
 st_thomas, st_thomas_modern = thomas.south_wing, thomas.modern
+admiralty, citadel = navy.build, bunker.build
 duck_island, blue_bridge = duck.build, blue.build
 buckingham_palace, buckingham_ranges, victoria_memorial = buckingham.build, buckingham.build_ranges, victoria.build
 
@@ -188,17 +191,17 @@ buckingham_palace, buckingham_ranges, victoria_memorial = buckingham.build, buck
 HONEY = {STONE: (1, .78, .51), WALL: (1, .82, .60), RUSTIC: (1, .80, .56)}
 GOGGS = ("treasury_south", "treasury_west", "treasury_towers", "treasury_courts", "foreign_office_rest")
 PALACE = ("buckingham_palace", "buckingham_ranges")
-AREAS = {**{name: (-20, 120, -30, 240) for name in GOGGS}, "westminster_bridge": (-20, 270, -40, 40), "blue_bridge": (-10, 55, -12, 12), **{name: (-70, 180, -60, 190) for name in PALACE}, "victoria_memorial": (-40, 40, -40, 40), "downing_street": (-10, 150, -40, 60), "county_hall": (0, 140, -130, 116), "old_war_office": (15, 170, 5, 150), "st_thomas": (-50, 70, -250, 85), "st_thomas_modern": (-10, 175, -45, 240), "duck_island": (-25, 35, -20, 40), "parliament": (-20, 160, -270, 60), "parliament_towers": (-20, 160, -270, 60), "westminster_hall": (-40, 80, -140, 40), "abbey": (-20, 190, -70, 60), "st_margarets": (-20, 70, -40, 40)}
+AREAS = {**{name: (-20, 120, -30, 240) for name in GOGGS}, "westminster_bridge": (-20, 270, -40, 40), "blue_bridge": (-10, 55, -12, 12), **{name: (-70, 180, -60, 190) for name in PALACE}, "victoria_memorial": (-40, 40, -40, 40), "admiralty": (-60, 110, -40, 130), "citadel": (-30, 70, -20, 120), "downing_street": (-10, 150, -40, 60), "county_hall": (0, 140, -130, 116), "old_war_office": (15, 170, 5, 150), "st_thomas": (-50, 70, -250, 85), "st_thomas_modern": (-10, 175, -45, 240), "duck_island": (-25, 35, -20, 40), "parliament": (-20, 160, -270, 60), "parliament_towers": (-20, 160, -270, 60), "westminster_hall": (-40, 80, -140, 40), "abbey": (-20, 190, -70, 60), "st_margarets": (-20, 70, -40, 40)}
 GREY = {STONE: (1, .92, .77), WALL: (1, .88, .70), RUSTIC: (1, .88, .70)}  # caliza de Reigate y Portland, remendada
 
 WHITE = {STONE: (1, .97, .90), WALL: (1, .95, .86), RUSTIC: (1, .95, .86)}  # caliza de Portland
-TONES = {**{name: {} for name in GOGGS}, "victoria_memorial": {STONE: (1, .98, .94), WALL: (1, .98, .94)}, "buckingham_palace": WHITE, "buckingham_ranges": TINTS, "blue_bridge": {STONE: (.93, .96, 1)}, "westminster_bridge": {STONE: (.62, .63, .64), WALL: (.55, .56, .57)}, "abbey": GREY, "st_margarets": WHITE, "downing_street": TINTS, "duck_island": TINTS, "county_hall": {**WHITE, "teja": TINTS["teja"]}, "old_war_office": WHITE, "st_thomas": {**WHITE, BRICK: TINTS[BRICK]}, "st_thomas_modern": {**WHITE, "terracota_roja": TINTS["terracota_roja"]}}
+TONES = {"admiralty": {**WHITE, BRICK: TINTS[BRICK]}, "citadel": {STONE: (.62, .52, .39), "enredadera": (.27, .40, .13), RUSTIC: (.5, .45, .37)}, **{name: {} for name in GOGGS}, "victoria_memorial": {STONE: (1, .98, .94), WALL: (1, .98, .94)}, "buckingham_palace": WHITE, "buckingham_ranges": TINTS, "blue_bridge": {STONE: (.93, .96, 1)}, "westminster_bridge": {STONE: (.62, .63, .64), WALL: (.55, .56, .57)}, "abbey": GREY, "st_margarets": WHITE, "downing_street": TINTS, "duck_island": TINTS, "county_hall": {**WHITE, "teja": TINTS["teja"]}, "old_war_office": WHITE, "st_thomas": {**WHITE, BRICK: TINTS[BRICK]}, "st_thomas_modern": {**WHITE, "terracota_roja": TINTS["terracota_roja"]}}
 
 
 def build(kind, textures, out, far, samples):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     Detail.far = Mesh.flat_blocks = far
-    mats, col, made = materials(textures, (*STONES, *(("ladrillo_rojo", "ladrillo_negro", "ladrillo_gris") if kind == "downing_street" else ("teja",) if kind in ("county_hall", "duck_island") else (BRICK,) if kind == "st_thomas" else ("piedra_bath",) if kind == "buckingham_ranges" else ("terracota_roja",) if kind == "st_thomas_modern" else ()), "pizarra")), bpy.context.scene.collection, {}
+    mats, col, made = materials(textures, (*STONES, *(("ladrillo_rojo", "ladrillo_negro", "ladrillo_gris") if kind == "downing_street" else ("teja",) if kind in ("county_hall", "duck_island") else (BRICK,) if kind == "st_thomas" else ("piedra_bath",) if kind == "buckingham_ranges" else ("terracota_roja",) if kind == "st_thomas_modern" else (BRICK,) if kind == "admiralty" else ("enredadera",) if kind == "citadel" else ()), "pizarra")), bpy.context.scene.collection, {}
 
     def define(name, m, matrix):
         made[name] = [place(f"{name}_0", m.data(name, mats), col, matrix)]
@@ -214,7 +217,7 @@ def build(kind, textures, out, far, samples):
         bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(out, f"{kind}.blend")), compress=True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(out, f"{name}.glb"), export_format="GLB", export_tangents=False,
-                              export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_yup=True, export_image_format="NONE")
+                              export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_yup=True, export_image_format="AUTO" if kind == "citadel" and not far else "NONE")
 
 
 def main():

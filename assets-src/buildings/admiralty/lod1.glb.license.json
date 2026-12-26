@@ -1,0 +1,8 @@
+{
+  "title": "Old Admiralty Building (Admiralty Extension)",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/admiralty.py. Arquitectura de Leeming & Leeming (1894-1905), sin derechos vigentes. Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3). El frente a la explanada sigue una foto de 2006 usada solo como referencia; los frentes norte, oeste y este, los patios, la cúpula central y las torrecillas son estimados (docs/etapa-1/referencias.md)."
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Admiralty Citadel",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/citadel.py; enredadera de creeper.py. Búnker del Ministry of Works (1939-41). Planta de Overture/OpenStreetMap (ODbL) y altura de cada cuerpo de LiDAR de la Environment Agency (OGL v3). Una foto de 2008 usada solo como referencia para el aspecto; troneras, puerta y borde de la enredadera, estimados (docs/etapa-1/referencias.md)."
+}

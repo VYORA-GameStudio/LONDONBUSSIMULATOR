@@ -29,7 +29,7 @@ test('ningún carril atraviesa una isleta', () => {
 
 test('los monumentos con modelo propio no se dibujan además como edificio corriente', () => {
   const own = new Set(sector.landmarks.map((l) => l.id));
-  for (const id of ['old-war-office', 'county-hall', 'st-thomas', 'st-thomas-modern', 'buckingham-palace', 'buckingham-ranges', 'victoria-memorial']) assert.ok(own.has(id), id);
-  assert.ok(sector.buildings.every((b) => !/^(2f30b3f5|38a99856|adbe5ea0|d711565b|d1032f3a|7f116f1b)/.test(b.id)));
-  assert.deepEqual(sector.buildings.flatMap((b) => b.pending ?? []), ['Admiralty Citadel']); // sin modelar: volumen liso
+  for (const id of ['old-war-office', 'county-hall', 'st-thomas', 'st-thomas-modern', 'buckingham-palace', 'buckingham-ranges', 'victoria-memorial', 'admiralty', 'citadel']) assert.ok(own.has(id), id);
+  assert.ok(sector.buildings.every((b) => !/^(2f30b3f5|38a99856|adbe5ea0|d711565b|d1032f3a|7f116f1b|235b1c38|a54c572d)/.test(b.id)));
+  assert.deepEqual(sector.buildings.flatMap((b) => b.pending ?? []), []); // ninguno queda como volumen liso
 });

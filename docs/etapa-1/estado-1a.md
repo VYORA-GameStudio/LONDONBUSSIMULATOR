@@ -42,8 +42,11 @@
 | Victoria Memorial | Plataforma con sus dos escalinatas, que se suben a pie, dos estanques, pilón y todos los grupos: la reina, Justicia, Verdad, Maternidad, Victoria con Valor y Constancia, cuatro leones de bronce y dos fuentes. Los pilares de las puertas de la plaza, sin figuras. **Aprobado por ti el 26-12-2026** |
 | Wolseley y Roberts, en Horse Guards Parade | Las dos estatuas ecuestres, con pedestal y nombre, en su sitio medido y mirando a la explanada. Roberts, a partir de una foto pequeña; Wolseley, solo de descripciones. **Aprobado por ti el 26-12-2026** |
 | Iluminación nocturna del palacio | Focos sobre la fachada y el Victoria Memorial; se encienden poco a poco al acercarse. El tono cálido de la fachada está documentado; el resto es estimado. **Aprobado por ti el 26-12-2026** |
-| Kitchener y los monumentos de la explanada | Kitchener ante la tapia del n.º 10, mortero de Cádiz, cañón turco, fuente de la Royal Naval Division, Guards Memorial y Mountbatten. Las figuras del Guards Memorial y la de Mountbatten son neutras. **Pendientes de tu aprobación** |
-| Iluminación nocturna de Horse Guards | Las dos fachadas, a Whitehall y a la explanada. Consta que se iluminaban en los años cincuenta; focos, tono y fuerza actuales son estimados. **Pendiente de tu aprobación** |
+| Kitchener y los monumentos de la explanada | Kitchener ante la tapia del n.º 10, mortero de Cádiz, cañón turco, fuente de la Royal Naval Division, Guards Memorial y Mountbatten. Las figuras del Guards Memorial y la de Mountbatten son neutras. **Aprobados por ti el 26-12-2026** |
+| Iluminación nocturna de Horse Guards | Las dos fachadas, a Whitehall y a la explanada. Consta que se iluminaban en los años cincuenta; focos, tono y fuerza actuales son estimados. **Aprobada por ti el 26-12-2026** |
+| Old Admiralty Building | Los cuatro frentes, dos cúpulas de cobre sobre la explanada, cúpula central, torrecillas, patios y cubiertas. El frente a la explanada sigue una foto; los otros tres, los patios y el dibujo de la cúpula central y las torrecillas son estimados. **Pendiente de tu aprobación** |
+| Admiralty Citadel | Búnker con sus cuerpos escalonados a la altura medida, esquinas redondeadas, troneras y enredadera. Troneras, puerta y borde de la enredadera, estimados. **Pendiente de tu aprobación** |
+| Suelo entre la explanada y The Mall | Horse Guards Road hasta The Mall, aceras, césped, verjas y árboles alrededor de los dos edificios. Se ha añadido para que no queden sobre un plano vacío. **Pendiente de tu aprobación** |
 | Whitehall entre Haig y Horse Guards | Calle prolongada 70 m, solo para dar frente a esos dos edificios. Bordillos e isletas de Whitehall reales; marcas, farolas y bolardos nuevos, estimados. El cruce con Horse Guards Avenue va en su propia fila |
 | Cruce de Horse Guards Avenue | Tres pasos con semáforo y refugios, tres líneas de detención, vados y tótem del plano, con posición real; 18 báculos de vehículos y peatones y sus fases, estimados. Los autobuses también frenan aquí. **Aprobado por ti el 25-12-2026** |
 | Palacio de Westminster y Westminster Hall | Exterior completo en dos niveles, con Victoria Tower, Central Tower, St Stephen's y los patios, **aprobado por ti el 25-12-2026**. Los frentes al río y al sur, que no se ven desde la calle, van simplificados. Qué es estimado: [referencias.md](referencias.md) |
@@ -74,7 +77,7 @@ En la zona ampliada son reales plantas, orillas, césped, caminos, verjas, ejes 
 
 ## Probado sin GPU
 
-Las 127 vistas se dibujan en WebGL sin errores, con un máximo de 4,39 millones de triángulos y 424 llamadas en calidad alta. **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (0, 26, 27, 48, 87, 102, 107, 108, 112, 114, 115, 117, 118, 124 y 125), en nublado (102 y 108) y en WebGPU (107, de día y de noche), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
+Las 134 vistas se dibujan en WebGL sin errores, con un máximo de 4,39 millones de triángulos y 424 llamadas en calidad alta. **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (0, 26, 27, 48, 87, 102, 107, 108, 112, 114, 115, 117, 118, 124, 125, 126 y 128), en nublado (102, 108 y 130) y en WebGPU (107, de día y de noche), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
 
 ## Antes de publicar
 
