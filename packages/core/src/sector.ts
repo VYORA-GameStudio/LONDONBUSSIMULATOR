@@ -47,12 +47,14 @@ export interface SectorData {
   readonly barriers: readonly { readonly kind: string; readonly line: readonly Point2[]; readonly origin: Origin }[];
   readonly props: readonly { readonly kind: string; readonly at: Point2; /** Grados, como en `monuments`. */ readonly turn?: number; readonly origin: Origin }[];
   readonly greens: readonly (Area & { readonly origin: Origin })[];
+  /** Arriates de flores. */
+  readonly beds: readonly Area[];
   /** Marcas viales y registros, como líneas en planta. */
   readonly marks: readonly { readonly kind: string; readonly line: readonly Point2[] }[];
   /** Calzada de asfalto rojo. */
   readonly red: readonly Area[];
   readonly gravel: readonly Area[];
-  readonly water: readonly (Area & { readonly kind: 'river' | 'lake'; /** Altura de la lámina. */ readonly level: number; readonly origin: Origin })[];
+  readonly water: readonly (Area & { readonly kind: 'river' | 'lake' | 'basin'; /** Altura de la lámina. */ readonly level: number; readonly origin: Origin })[];
   /** Eje del tablero sobre el río, de orilla a orilla. */
   readonly bridge: readonly [Point2, Point2];
   /** Pasos peatonales sobre el lago: alturas repartidas por igual a lo largo del eje. */
@@ -72,7 +74,7 @@ export function parseSector(value: unknown): SectorData {
   const data = value as Partial<SectorData> | null;
   if (typeof data !== 'object' || data === null) throw new Error('sector: no es un objeto');
   if (data.format !== SECTOR_FORMAT) throw new Error(`sector: formato ${String(data.format)}, se esperaba ${SECTOR_FORMAT}`);
-  for (const key of ['outline', 'decks', 'red', 'blocks', 'lanes', 'crossings', 'signals', 'marks', 'greens', 'water', 'monuments', 'buildings', 'solids', 'landmarks', 'sources'] as const) {
+  for (const key of ['outline', 'decks', 'red', 'blocks', 'lanes', 'crossings', 'signals', 'marks', 'greens', 'beds', 'water', 'monuments', 'buildings', 'solids', 'landmarks', 'sources'] as const) {
     if (!Array.isArray(data[key]) || data[key].length === 0) throw new Error(`sector ${data.id}: falta «${key}»`);
   }
   const g = data.ground;

@@ -89,6 +89,19 @@ def low_wall(length):
     return m
 
 
+def stone_balustrade(length):
+    """Balaustrada de piedra de Queens Gardens, 1,05 m, con un dado en cada tramo (dibujo estimado)."""
+    m, far = Mesh(), p.Detail.far
+    m.box(0, length, -.2, .2, -.3, .2, STONE, "dlr")
+    m.sweep([(.13, .82), (.2, .88), (.2, .99), (-.2, 1.05), (-.2, .88), (-.13, .82)], [(0, 0), (length, 0)], STONE, caps=False)
+    m.box(-.22, .22, -.24, .24, -.3, 1.12, STONE, "d")
+    n = 4 if far else 7
+    for i in range(n):
+        x = .3 + (length - .6) * i / (n - 1)
+        m.lathe([(.07, .2), (.115, .38), (.05, .62), (.08, .82)] if not far else [(.08, .2), (.08, .82)], (x, 0), STONE, 4 if far else 7)
+    return m
+
+
 def signal():
     """Semáforo británico de tres luces y silueta peatonal; mira hacia -Y."""
     m = Mesh()

@@ -11,6 +11,8 @@ from shapely import LineString, Polygon, box
 
 KEEP = shapely.union_all([box(60, 670, 300, 1151), box(149, 560, 180, 672)])
 WIDTH = {"primary": 5.6, "secondary": 5.2, "tertiary": 4.6, "residential": 3.6, "unclassified": 3.6, "service": 2.4}  # semianchos estimados
+REDS = ("The Mall", "Constitution Hill", "Spur Road", "Queens Gardens")  # asfalto rojo
+EXPANSE = shapely.Point(-868, 700)  # calzada abierta entre la verja del palacio y el Victoria Memorial: Overture la da como zona peatonal
 BRIDGE = [(333, 664.8), (341, 664.5), (590, 659.5), (600, 659.3)]  # eje del tablero de Westminster Bridge
 BRIDGE_HALF, ROAD_HALF = 13.0, 8.4  # 26 m de ancho total y calzada entre aceras
 # Bridge Street, su cruce con Victoria Embankment y la salida del puente en Lambeth, con los bordillos reales de Overture; donde
@@ -68,7 +70,7 @@ def water(layer, area):
     """Támesis y lago de St James's Park; el tablero del puente no se descuenta."""
     out = []
     for row, shape in layer("water", area):
-        if row["class"] in ("river", "lake") and shape.geom_type == "Polygon":
+        if row["class"] in ("river", "lake", "basin") and shape.geom_type == "Polygon":
             smooth_bank = shape.buffer(8, join_style="mitre").buffer(-8, join_style="mitre") if row["class"] == "river" else shape.difference(CAUSEWAY)  # sin pilas ni pontones
             for g in polygons(smooth_bank.intersection(area), 200):
                 out.append((row["class"], Polygon(g.exterior, [h for h in g.interiors if Polygon(h).area > 400]).simplify(.15)))
@@ -85,7 +87,7 @@ def carriageway(config, layer, area, solid, wet):
     strips, marks, ends = [], [], {}
     for row, shape in layer("segment", area):
         kind = row["class"]
-        named = (row["names"] or {}).get("primary") in ("Bridge Street", "Westminster Bridge", "Downing Street", "King Charles Street", "The Mall")  # su eje sale de SPINE, están cerradas al tráfico o no se conocen sus marcas
+        named = (row["names"] or {}).get("primary") in ("Bridge Street", "Westminster Bridge", "Downing Street", "King Charles Street", *REDS)  # su eje sale de SPINE, están cerradas al tráfico o no se conocen sus marcas
         if row["subtype"] != "road" or kind not in WIDTH or shape.geom_type != "LineString":
             continue
         flags = {v for f in row.get("road_flags") or [] for v in f["values"]}
@@ -104,7 +106,8 @@ def carriageway(config, layer, area, solid, wet):
             oneway = any(r.get("access_type") == "denied" and (r.get("when") or {}).get("heading") == "backward" for r in rules)
             if kind in ("primary", "secondary", "tertiary", "residential", "unclassified") and not oneway and not named:
                 marks.append(part)
-    paved = shapely.union_all([s for r, s in layer("land_use", area) if r["class"] in ("pedestrian", "plaza") and s.geom_type.endswith("Polygon") and not s.intersects(LineString(BRIDGE))])
+    strips += [s for r, s in layer("land_use", EXPANSE) if r["class"] == "pedestrian"]
+    paved = shapely.union_all([s for r, s in layer("land_use", area) if r["class"] in ("pedestrian", "plaza") and not s.contains(EXPANSE) and s.geom_type.endswith("Polygon") and not s.intersects(LineString(BRIDGE))])
     new = shapely.union_all(strips).difference(shapely.union_all([solid.buffer(1.8), paved, wet]))
     new = new.buffer(-1.2).buffer(3.7).buffer(-2.5).difference(shapely.union_all([solid.buffer(.8), paved]))
     deck = LineString(BRIDGE).buffer(ROAD_HALF, cap_style="flat")
@@ -214,13 +217,24 @@ def greens(layer, area, road, solid, wet, old):
     return [g.simplify(.08) for g in polygons(shapely.union_all([lawn.difference(old), *[]]), 14)]
 
 
+def beds(layer, area, lawns):
+    """Arriates de los jardines de la Reina: los recintos pequeños de clase «garden» dentro del césped."""
+    grass = shapely.union_all(lawns)
+    return [g.simplify(.05) for r, s in layer("land_use", shapely.Point(-842, 739).buffer(110)) if r["class"] == "garden" and s.area < 200 for g in polygons(s.buffer(-.15).intersection(grass), 8)]
+
+
+BALUSTRADES = ("d01088ac", "1acae18c")  # cierres de piedra de los jardines de la Reina
+PALACE_RAIL = "eda51220"  # verja de la explanada: va en el activo del palacio
+
+
 def fences(layer, area, road, solid, wet):
     """Verjas y muros bajos reales fuera de la calle ajustada."""
     out = []
     for row, shape in layer("infrastructure", area):
-        if row["class"] in ("fence", "wall") and shape.geom_type == "LineString":
+        if row["class"] in ("fence", "wall") and shape.geom_type == "LineString" and row["id"][:8] != PALACE_RAIL:
             clean = shape.difference(shapely.union_all([KEEP, road.buffer(.3), solid.buffer(.4), wet.buffer(2)])).intersection(area)
-            out += [("verja" if row["class"] == "fence" else "murete", g.simplify(.1)) for g in lines(clean, 2.5)]
+            kind = "balaustrada" if row["id"][:8] in BALUSTRADES else "verja" if row["class"] == "fence" else "murete"
+            out += [(kind, g.simplify(.1)) for g in lines(clean, 2.5)]
     return out
 
 

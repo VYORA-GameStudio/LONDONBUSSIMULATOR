@@ -67,6 +67,7 @@ def main():
         show(f"verja_{end}", plain(props.park_fence(2.0), f"verja_{end}"))
         show(f"banco_{end}", plain(props.bench(), f"banco_{end}"))
         show(f"murete_{end}", plain(props.low_wall(2.0), f"murete_{end}"))
+        show(f"balaustrada_{end}", plain(props.stone_balustrade(2.0), f"balaustrada_{end}"))
     os.makedirs(out, exist_ok=True)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.file.pack_all()
