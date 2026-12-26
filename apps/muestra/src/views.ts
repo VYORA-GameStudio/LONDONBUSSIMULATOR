@@ -188,5 +188,13 @@ export const VIEWS: readonly View[] = [
   { name: 'Frontón y ático de South Africa House', x: 63.5, y: 33, z: -467.6, to: [88.8, 32.5, -481.1], fov: 46 },
   { name: 'Duncannon Street', x: 91.5, y: null, z: -515.1, to: [115.7, 19, -503.3], fov: 80 },
   { name: 'Las dos casas a los lados de la plaza', x: 45.7, y: 88, z: -304.4, to: [11.8, 12, -459.1], fov: 62 },
+  { name: 'Dover House desde Whitehall', x: 141.0, y: null, z: -22.1, to: [120.3, 9, -32.3], fov: 74 },
+  { name: 'Pórtico de Dover House', x: 128.9, y: null, z: -27.4, to: [121.2, 7.6, -33.4], fov: 76 },
+  { name: 'Dover House desde la explanada', x: 51.0, y: null, z: -29.6, to: [82.8, 12.5, -26.5], fov: 56 },
+  { name: 'Dover House a vista de pájaro', x: 142.8, y: 46, z: -59.7, to: [104.6, 9, -29.1], fov: 50 },
+  { name: 'Lloyd George', x: 126.6, y: null, z: 356.4, to: [124.3, 7.8, 350], fov: 56 },
+  { name: 'Millicent Fawcett', x: 94, y: null, z: 359.6, to: [87.9, 6.9, 361.5], fov: 54 },
+  { name: 'Gandhi', x: 93.4, y: null, z: 380, to: [87, 6.7, 378.4], fov: 54 },
+  { name: 'Mandela', x: 87.4, y: null, z: 394.2, to: [80.6, 6.9, 396.4], fov: 58 },
   { name: 'La zona entera a vista de pájaro', x: 420, y: 230, z: 600, to: [185, 0, 300], fov: 50 },
 ];

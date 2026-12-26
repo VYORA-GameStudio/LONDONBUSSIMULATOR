@@ -88,8 +88,8 @@ def rail(m, path, z0, z1, closed=False, every=3.4, pitch=.36, pier=.55, blind=()
         m.add(part, at)
 
 
-def greek(m, x, y, z0, z1, r, seg=20, back=True):
-    """Columna jónica griega: basa ática, fuste estriado y capitel de volutas paralelas al frente."""
+def greek(m, x, y, z0, z1, r, seg=20, back=True, flute=.055):
+    """Columna jónica griega: basa ática, fuste estriado y capitel de volutas paralelas al frente; con `flute` 0, fuste liso."""
     far, cap = p.Detail.far, r * .95
     b = z0 + r * .3
     m.box(x - r * 1.36, x + r * 1.36, y - r * 1.36, y + r * 1.36, z0, b, STONE, "d")
@@ -99,8 +99,8 @@ def greek(m, x, y, z0, z1, r, seg=20, back=True):
     rows, n = [], 10 if far else seg * 3
     for t in (0, .33, .66, 1) if not far else (0, 1):
         q = r * (1 - .15 * t ** 1.6)
-        rows.append([(x + (q - (0 if far else (.0, .055, .055)[i % 3])) * math.cos(2 * math.pi * i / n), y + (q - (0 if far else (.0, .055, .055)[i % 3])) * math.sin(2 * math.pi * i / n), s + (e - s) * t) for i in range(n)])
-    m.grid(rows, STONE, close=True, smooth=far)
+        rows.append([(x + (q - (0 if far else (.0, flute, flute)[i % 3])) * math.cos(2 * math.pi * i / n), y + (q - (0 if far else (.0, flute, flute)[i % 3])) * math.sin(2 * math.pi * i / n), s + (e - s) * t) for i in range(n)])
+    m.grid(rows, STONE, close=True, smooth=far or not flute)
     q = r * .85
     m.lathe([(q, e), (q * 1.06, e + .03), (q * 1.02, e + .07), (q * 1.25, e + cap * .45)], (x, y), STONE, 10 if far else 20)
     cz, cr, cx = e + cap * .42, cap * .44, r * 1.12

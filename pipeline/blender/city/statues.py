@@ -17,7 +17,7 @@ from monuments import GOLD, around, boots, frustum, horse, seat, soldier, text
 from parts import GRANITE, STONE
 from sculpt import Clay
 
-ALL = ("devonshire", "cambridge", "boudica", "richard", "cromwell", "clayton", "canning", "lincoln", "derby", "disraeli", "palmerston", "peel", "smuts", "churchill", "seacole", "wolseley", "roberts")
+ALL = ("devonshire", "cambridge", "boudica", "richard", "cromwell", "clayton", "canning", "lincoln", "derby", "disraeli", "palmerston", "peel", "smuts", "churchill", "lloyd_george", "gandhi", "mandela", "fawcett", "seacole", "wolseley", "roberts")
 BRONZE, MARBLE, RED = "bronce_patina", "marmol", "granito_rojo"
 LOW, HIGH, VOXEL = (-.62, -.5, -.02), (.62, .56, 2.08), .0195
 
@@ -837,6 +837,59 @@ def smuts():
 def churchill():
     m, scale = neutral("CHURCHILL", 2.4, 1.9, 2.0)
     cast(m, civilian(), scale, 2.4)
+    return m
+
+
+def lloyd_george():
+    """Bloque de pizarra que se ensancha hacia arriba."""
+    m = Mesh()
+    a, b, z = .62, .72, 2.2
+    low, high = ([(-q, -q), (q, -q), (q, q), (-q, q)] for q in (a, b))
+    for i in range(4):
+        j = (i + 1) % 4
+        m.face([(*low[i], 0), (*low[j], 0), (*high[j], z), (*high[i], z)], "basalto")
+    m.face([(*q, z) for q in high], "basalto")
+    for line, h in (("DAVID", 1.92), ("LLOYD GEORGE", 1.74)):
+        text(m, line, 0, -.715, h, .12, GOLD, narrow=.85)
+    cast(m, civilian(), 1.31, z)
+    return m
+
+
+def slab(name, w, z, step):
+    """Pedestal bajo de caliza sobre una grada ancha."""
+    m = Mesh()
+    m.box(-w / 2 - step, w / 2 + step, -w / 2 - step, w / 2 + step, 0, .22, STONE, "d")
+    m.box(-w / 2, w / 2, -w / 2, w / 2, .22, z, STONE, "d")
+    text(m, name, 0, -w / 2 - .005, z - .28, .15, "negro", narrow=.72)
+    return m
+
+
+def gandhi():
+    m = slab("MAHATMA GANDHI", 1.8, .72, .5)
+    m.box(-.62, .62, -.62, .62, .72, .82, BRONZE, "d")
+    cast(m, civilian(), 1.46, .82)
+    return m
+
+
+def mandela():
+    m = slab("NELSON MANDELA", 2.4, 1.15, .12)
+    m.lathe([(.85, 1.15), (.85, 1.2), (.002, 1.2)], (0, 0), BRONZE, 24)
+    cast(m, civilian(), 1.46, 1.2)
+    return m
+
+
+def updo(c):
+    """Pelo recogido en un moño bajo."""
+    c.ball((0, .035, .06), (.102, .112, .085), .015)
+    for q in (-1, 1):
+        c.limb([(q * .015, -.078, .108), (q * .078, -.03, .06), (q * .09, .045, -.03), (q * .03, .11, -.06)], (.018, .028, .03, .03), .012)
+    c.ball((0, .135, -.045), (.055, .045, .05), .015)
+
+
+def fawcett():
+    m, scale = neutral("", 1.5, 1.35, 1.7)
+    text(m, "MILLICENT FAWCETT", 0, -.85, .78, .12, GOLD, narrow=.7)
+    cast(m, civilian(True), scale, 1.5, crown=updo)
     return m
 
 
