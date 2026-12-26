@@ -224,6 +224,8 @@ def beds(layer, area, lawns):
 
 
 BALUSTRADES = ("d01088ac", "1acae18c")  # cierres de piedra de los jardines de la Reina
+GARDEN = ("a1af734b", "3455fa89", "23eab84b")  # tapia del jardín de Downing Street
+CADIZ_RAIL = "1263614d"  # postes del mortero de Cádiz: van en su modelo
 PALACE_RAIL = "eda51220"  # verja de la explanada: va en el activo del palacio
 
 
@@ -231,9 +233,9 @@ def fences(layer, area, road, solid, wet):
     """Verjas y muros bajos reales fuera de la calle ajustada."""
     out = []
     for row, shape in layer("infrastructure", area):
-        if row["class"] in ("fence", "wall") and shape.geom_type == "LineString" and row["id"][:8] != PALACE_RAIL:
+        if row["class"] in ("fence", "wall") and shape.geom_type == "LineString" and row["id"][:8] not in (PALACE_RAIL, CADIZ_RAIL):
             clean = shape.difference(shapely.union_all([KEEP, road.buffer(.3), solid.buffer(.4), wet.buffer(2)])).intersection(area)
-            kind = "balaustrada" if row["id"][:8] in BALUSTRADES else "verja" if row["class"] == "fence" else "murete"
+            kind = "tapia" if row["id"][:8] in GARDEN else "balaustrada" if row["id"][:8] in BALUSTRADES else "verja" if row["class"] == "fence" else "murete"
             out += [(kind, g.simplify(.1)) for g in lines(clean, 2.5)]
     return out
 

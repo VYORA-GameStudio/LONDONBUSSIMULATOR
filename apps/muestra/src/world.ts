@@ -34,9 +34,14 @@ const LENS_ON = [0xff2a1c, 0xffa21a, 0x19e07c] as const;
 /** Luz de una farola. */
 const LAMP = { color: 0xffc48a, intensity: 150, range: 42, decay: 1.7 } as const;
 /** Focos nocturnos por monumento: sitio local [derecha, alto, delante]. La fachada del palacio lleva LED de blanco cálido (LEDs Magazine); sitios e intensidades, estimados. */
-const FLOODS: Readonly<Record<string, readonly { readonly at: readonly [number, number, number]; readonly color: number; readonly intensity: number; readonly range: number; readonly decay: number }[]>> = {
+const FLOODS: Readonly<Record<string, readonly { readonly at: readonly [number, number, number]; readonly color: number; readonly intensity: number; readonly range: number; readonly decay: number; readonly out?: readonly [number, number, number] }[]>> = {
   'victoria-memorial': [[0, 5, 15], [-13, 5, -7.5], [13, 5, -7.5]].map(([x, y, z]) => ({ at: [x!, y!, z!], color: 0xffe2bb, intensity: 150, range: 40, decay: 1.6 })),
   'buckingham-palace': [26, 81.7].map((x) => ({ at: [x, 1.5, 21], color: 0xffd6a0, intensity: 110, range: 62, decay: 1 })),
+  // emisores bajo la rasante: bañan la fachada sin charcos de luz en el suelo. La explanada y el patio de Whitehall no se ven a la vez: cada lado se enciende solo delante de su fachada
+  'horse-guards': [
+    ...[18, 44, 70].map((x) => ({ at: [x, -4.5, -72] as const, color: 0xffd9a8, intensity: 52, range: 46, decay: 1, out: [0, 0, -1] as const })),
+    ...[30, 58].map((x) => ({ at: [x, -4.5, 0] as const, color: 0xffd9a8, intensity: 40, range: 40, decay: 1, out: [0, 0, 1] as const })),
+  ],
 };
 /** Desde qué distancia se encienden los focos de un monumento. */
 const FLOOD_REACH = 360;
@@ -47,6 +52,8 @@ interface Flood {
   readonly intensity: number;
   readonly range: number;
   readonly decay: number;
+  /** Hacia dónde queda el público: con la cámara detrás de la fachada, el foco no gasta luz. */
+  readonly out?: Vector3;
 }
 
 export class World {
@@ -102,7 +109,7 @@ export class World {
     this.#floods = sector.landmarks.flatMap((mark) => {
       const root = placed(mark);
       root.updateMatrixWorld(true);
-      return (FLOODS[mark.id] ?? []).map((f) => ({ ...f, at: root.localToWorld(new Vector3(...f.at)) }));
+      return (FLOODS[mark.id] ?? []).map(({ out, ...f }) => ({ ...f, at: root.localToWorld(new Vector3(...f.at)), ...(out && { out: new Vector3(...out).transformDirection(root.matrixWorld) }) }));
     });
     for (let i = 0; i < 10; i++) {
       const light = new PointLight(LAMP.color, 0, LAMP.range, LAMP.decay);
@@ -275,7 +282,11 @@ export class World {
 
   /** Reparte la reserva de luces: primero los focos de un monumento cercano, que entran poco a poco, y el resto a las farolas más próximas. */
   #light(eye: Vector3): void {
-    const floods = this.#floods.filter((f) => f.at.distanceTo(eye) < FLOOD_REACH);
+    const strength = (f: Flood): number => {
+      const front = f.out ? (f.out.dot(eye) - f.out.dot(f.at) + 22) / 10 : 1;
+      return Math.max(0, Math.min(1, (FLOOD_REACH - f.at.distanceTo(eye)) / 60, front));
+    };
+    const floods = this.#floods.filter((f) => strength(f) > 0);
     const lamps = [...this.#lamps].sort((a, b) => a.distanceToSquared(eye) - b.distanceToSquared(eye));
     this.#pool.forEach((light, i) => {
       const flood = floods[i];
@@ -284,7 +295,7 @@ export class World {
       light.color.set(look.color);
       light.distance = look.range;
       light.decay = look.decay;
-      light.intensity = !at ? 0 : flood ? look.intensity * Math.min(1, (FLOOD_REACH - at.distanceTo(eye)) / 60) : look.intensity;
+      light.intensity = !at ? 0 : flood ? look.intensity * strength(flood) : look.intensity;
       if (at) light.position.copy(at);
     });
   }

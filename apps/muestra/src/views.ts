@@ -127,5 +127,13 @@ export const VIEWS: readonly View[] = [
   { name: 'Wolseley en Horse Guards Parade', x: 52.8, y: null, z: -103.2, to: [56.6, 7.9, -110.4], fov: 54 },
   { name: 'Roberts en Horse Guards Parade', x: 62, y: null, z: -69.2, to: [67.4, 7.9, -62.6], fov: 54 },
   { name: 'Wolseley y Roberts ante Horse Guards', x: 26, y: null, z: -78, to: [64, 9.5, -88], fov: 74 },
+  { name: 'Lord Kitchener', x: 5.2, y: null, z: 7.2, to: [7.75, 5.6, 15.7], fov: 52 },
+  { name: 'Mortero de Cádiz', x: 68.6, y: null, z: -20.6, to: [72.9, 5.5, -26.7], fov: 52 },
+  { name: 'Cañón turco', x: 38.5, y: null, z: -142.5, to: [44, 5, -147.8], fov: 56 },
+  { name: 'Fuente de la Royal Naval Division', x: -52.5, y: null, z: -138, to: [-54.2, 6.4, -150], fov: 58 },
+  { name: 'Guards Memorial', x: -66.5, y: null, z: -49.5, to: [-82, 7.2, -52.5], fov: 56 },
+  { name: 'Guards Memorial desde el parque', x: -99, y: null, z: -45, to: [-83, 7.2, -52.5], fov: 56 },
+  { name: 'Mountbatten, figura neutra', x: -23.5, y: null, z: 32.5, to: [-20.1, 5.6, 43.2], fov: 52 },
+  { name: 'Horse Guards Parade a vista de pájaro', x: -95, y: 60, z: 10, to: [15, 4, -85], fov: 62 },
   { name: 'La zona entera a vista de pájaro', x: 420, y: 230, z: 600, to: [185, 0, 300], fov: 50 },
 ];

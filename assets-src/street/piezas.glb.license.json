@@ -1,8 +1,8 @@
 {
-  "title": "Árboles, farolas y verjas",
+  "title": "Árboles, farolas, verjas y tapia",
   "author": "Equipo LONDON BUS SIMULATOR",
   "source": "propio",
   "license": "LicenseRef-LBS-Original",
-  "checkedOn": "2026-12-25",
-  "notes": "Modelos propios hechos con pipeline/blender/city/build_pieces.py. La farola de delfines interpreta la de G. Vulliamy (1870)."
+  "checkedOn": "2026-12-26",
+  "notes": "Modelos propios hechos con pipeline/blender/city/build_pieces.py. La farola de delfines interpreta la de G. Vulliamy (1870). La tapia del jardín de Downing Street mide 3 m, media del LiDAR; su aparejo es estimado."
 }

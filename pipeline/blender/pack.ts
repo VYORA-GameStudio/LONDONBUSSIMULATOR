@@ -17,7 +17,7 @@ doc.setLogger(new Logger(Logger.Verbosity.ERROR));
 for (const material of shared ? doc.getRoot().listMaterials() : []) {
   const image = material.getBaseColorTexture()?.getName().replace(/_color.*$/, '');
   if (!image || !shared!.split(',').includes(image)) continue;
-  material.setBaseColorTexture(null).setNormalTexture(null).setMetallicRoughnessTexture(null).setExtras({ mapa: image });
+  material.setBaseColorTexture(null).setNormalTexture(null).setMetallicRoughnessTexture(null).setExtras({ mapa: image === 'ladrillo' ? 'ladrillo_gris' : image });
 }
 for (const material of doc.getRoot().listMaterials()) if (OWNER[material.getName()]) material.setExtras({ mapa: OWNER[material.getName()] });
 await doc.transform(

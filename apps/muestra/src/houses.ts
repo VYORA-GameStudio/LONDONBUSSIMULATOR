@@ -76,7 +76,8 @@ export function buildHouses(sector: SectorData, materials: MeshStandardMaterial[
     const key = [...b.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
     const part = parts[b.pending ? 3 : MIX[(key >>> 3) % MIX.length]!]!;
     const shade = b.pending ? 1 : 0.78 + ((key >>> 8) % 16) / 100;
-    tint.setRGB(shade, shade, shade);
+    if (b.pending) tint.setRGB(0.33, 0.31, 0.27); // hormigón
+    else tint.setRGB(shade, shade, shade);
     const quad = (points: readonly P3[], maps: readonly Uv[]): void => {
       for (const i of [0, 1, 2, 0, 2, 3]) {
         part.position.push(...points[i]!);
@@ -111,8 +112,12 @@ export function buildHouses(sector: SectorData, materials: MeshStandardMaterial[
       });
     };
     if (b.pending) { // los monumentos sin modelar van lisos: su fachada no es corriente
-      strip(0, ground - 1.5, 0, top, STONE);
-      cap(ring, top, LEAD);
+      strip(0.35, ground - 1.5, 0.35, ground + 1.2, STONE);
+      strip(0.35, ground + 1.2, 0, ground + 1.6, STONE);
+      strip(0, ground + 1.6, 0, top - 1.1, STONE);
+      strip(0, top - 1.1, 0.3, top - 0.9, STONE);
+      strip(0.3, top - 0.9, 0.3, top, STONE);
+      cap(inset(ring, -0.3) ?? ring, top, STONE);
       continue;
     }
     // con mansarda si la planta lo permite; la altura medida es la del remate

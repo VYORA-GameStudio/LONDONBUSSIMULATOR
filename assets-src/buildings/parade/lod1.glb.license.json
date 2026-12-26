@@ -1,0 +1,8 @@
+{
+  "title": "Monumentos de Horse Guards Parade",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelos propios hechos por script con pipeline/blender/city/parade.py. Obras sin derechos vigentes: Kitchener (Tweed, m. 1933), mortero de Cádiz y cureña del cañón turco (Royal Carriage Department, s. XIX), fuente de la Royal Naval Division (Lutyens, m. 1944; insignias sustituidas por un ancla propia) y arquitectura del Guards Memorial (Bradshaw, m. 1943). Mountbatten (Belsky, m. 2000) y los bronces del Guards Memorial (Ledward, m. 1960) tienen derechos de autor: solo sitio, tamaño y nombre, con figuras neutras de diseño propio y planchas lisas. Posiciones: Overture/OpenStreetMap (ODbL) y LiDAR de la Environment Agency (OGL v3); posturas, molduras y varias medidas, estimadas (docs/etapa-1/referencias.md)."
+}

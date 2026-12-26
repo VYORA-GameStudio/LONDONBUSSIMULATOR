@@ -89,6 +89,15 @@ def low_wall(length):
     return m
 
 
+def garden_wall(length):
+    """Tapia de ladrillo del jardín de Downing Street: 3 m, altura media del LiDAR; aparejo y albardilla estimados."""
+    m = Mesh()
+    m.box(0, length, -.2, .2, -.3, 2.86, "ladrillo_gris", "tdlr")
+    m.box(0, length, -.24, .24, .0, .42, "ladrillo_gris", "dlr")
+    m.box(0, length, -.27, .27, 2.86, 3.0, STONE, "lr")
+    return m
+
+
 def stone_balustrade(length):
     """Balaustrada de piedra de Queens Gardens, 1,05 m, con un dado en cada tramo (dibujo estimado)."""
     m, far = Mesh(), p.Detail.far

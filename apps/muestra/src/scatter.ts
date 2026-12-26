@@ -10,6 +10,7 @@ const KINDS = {
   verja: { near: 0.3, limit: 170, radius: 2, up: 0.7 },
   banco: { near: 0.3, limit: 200, radius: 1.2, up: 0.5 },
   balaustrada: { near: 0.3, limit: 320, radius: 2, up: 0.5 },
+  tapia: { near: 0.3, limit: 420, radius: 2.5, up: 1.5 },
   murete: { near: 0.3, limit: 260, radius: 2, up: 0.5 },
 } as const;
 type Kind = keyof typeof KINDS;
@@ -110,7 +111,7 @@ function place(sector: SectorData, terrain: Terrain): Item[] {
     if (kind === 'delfin') add('delfin', 'delfin', x, bank(terrain, x, z), z, 0);
   }
   for (const { kind, line } of sector.barriers) {
-    if (kind !== 'verja' && kind !== 'murete' && kind !== 'balaustrada') continue;
+    if (kind !== 'verja' && kind !== 'murete' && kind !== 'tapia' && kind !== 'balaustrada') continue;
     line.slice(1).forEach((b, i) => {
       const a = line[i]!;
       const length = Math.hypot(b[0] - a[0], b[1] - a[1]);

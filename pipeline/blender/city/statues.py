@@ -66,7 +66,7 @@ def arm(c, s, elbow, hand, r=.0, mat=None):
     c.ball(tuple(b + (b - a) * .28 for a, b in zip(elbow, hand)), (.042, .042, .05), .02)
 
 
-def head(m, at, scale, turn=0.0, style="corto", beard=None, mat=BRONZE, crown=None, nod=0.0):
+def head(m, at, scale, turn=0.0, style="corto", beard=None, mat=BRONZE, crown=None, nod=0.0, thin=.5):
     """Cabeza de malla fina, aparte del cuerpo: `at` es el centro del cráneo en el pedestal; mira a -Y girada `turn`."""
     c = Clay((-.19, -.2, -.36), (.19, .2, .27), .0088)
     c.ball((0, .02, .035), (.083, .1, .092), 0)
@@ -124,7 +124,7 @@ def head(m, at, scale, turn=0.0, style="corto", beard=None, mat=BRONZE, crown=No
         crown(c)
     ca, sa = math.cos(nod), math.sin(nod)
     raw = Mesh()
-    c.into(raw, mat, 1.12 * scale, (0, 0, 0), .5)
+    c.into(raw, mat, 1.12 * scale, (0, 0, 0), thin)
     raw.verts = [(x, y * ca - z * sa, z * ca + y * sa) for x, y, z in raw.verts]
     m.add(raw, Matrix.Translation(at) @ Matrix.Rotation(turn, 4, "Z"))
 
