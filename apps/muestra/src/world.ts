@@ -276,7 +276,7 @@ function surroundings({ outline, water }: SectorData): Mesh {
     shape.closePath();
     return shape;
   };
-  const shape = ring(new Shape(), [[-1400, -1300], [1800, -1300], [1800, 1700], [-1400, 1700]]) as Shape;
+  const shape = ring(new Shape(), [[-1900, -1300], [1800, -1300], [1800, 1700], [-1900, 1700]]) as Shape;
   shape.holes.push(ring(new Path(), outline));
   const mesh = new Mesh(new ShapeGeometry(shape).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0x8b8a84, roughness: 1 }));
   mesh.position.y = Math.min(...water.filter((w) => w.kind === 'river').map((w) => w.level)) - 0.25; // el río pasa por encima

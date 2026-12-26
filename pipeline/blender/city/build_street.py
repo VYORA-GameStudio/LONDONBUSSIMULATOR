@@ -4,12 +4,13 @@ Uso: blender -b --factory-startup --python-exit-code 1 -P build_street.py -- <se
 """
 import math
 import os
+import random
 import sys
 
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
-from mathutils.geometry import delaunay_2d_cdt
+from mathutils.geometry import delaunay_2d_cdt, tessellate_polygon
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import props  # noqa: E402
@@ -237,12 +238,38 @@ def lawns(s):
     return m
 
 
+def beds(s):
+    """Arriates de Queens Gardens: contorno real; las flores, en matas sueltas, y su color son estimados."""
+    m, rng = Mesh(), random.Random(12)
+    for q in s.data["beds"]:
+        line = street.resample([(x, street.NORTH - z) for x, z in q["outline"] + q["outline"][:1]], 1.2)[:-1]
+        line = line if street.signed(line) > 0 else line[::-1]
+        low = s.pavement(np.array(line)) + .05
+        inner = street.offset(line, .3, True)
+        for (a, b), (c, d), e, f in zip(zip(line, line[1:] + line[:1]), zip(inner, inner[1:] + inner[:1]), low, np.roll(low, -1)):
+            m.face([(*a, e), (*b, f), (*d, f + .16), (*c, e + .16)], "flor_hoja")
+        for tri in tessellate_polygon([[Vector((*p, 0)) for p in inner]]):
+            pts = [(*inner[i], low[i] + .16) for i in tri]
+            up = (pts[1][0] - pts[0][0]) * (pts[2][1] - pts[0][1]) - (pts[1][1] - pts[0][1]) * (pts[2][0] - pts[0][0]) > 0
+            m.face(pts if up else pts[::-1], "flor_hoja")
+        xs, ys = zip(*inner)
+        grid = np.array([(x + rng.uniform(-.14, .14), y + rng.uniform(-.14, .14)) for x in np.arange(min(xs), max(xs), .4) for y in np.arange(min(ys), max(ys), .4)])
+        grid = grid[street.inside(inner, grid)]
+        for (x, y), z in zip(grid, s.pavement(grid) + .18):
+            r, h, turn = rng.uniform(.17, .24), rng.uniform(.13, .24), rng.uniform(0, 2)
+            foot = [(x + r * math.cos(turn + 1.257 * i), y + r * math.sin(turn + 1.257 * i), z + h * .55) for i in range(5)]
+            m.grid([foot, [(x, y, z + h)] * 5], "flor_hoja" if rng.random() < .15 else "flor_roja", close=True)
+    return m
+
+
 def quays(s):
     """Muros de ribera: paramento de granito hasta el agua y, en el Támesis, pretil corrido."""
     m = Mesh()
     border = [(x, street.NORTH - z) for x, z in s.data["outline"]]
     solids = [[(x, street.NORTH - z) for x, z in q] for q in s.data["solids"]]
     for q in s.data["water"]:
+        if q["kind"] == "basin":  # sus muros van en el Victoria Memorial
+            continue
         for k, source in enumerate([q["outline"], *q.get("holes", [])]):
             line = street.resample([(x, street.NORTH - z) for x, z in source + source[:1]], 5)
             line = line if (street.signed(line[:-1]) > 0) == (k == 0) else line[::-1]  # agua a la izquierda, tierra a la derecha
@@ -290,7 +317,7 @@ def furnish(s, mats, col):
         count[name] += 1
     for b in s.data["barriers"]:
         line = [(x, street.NORTH - z) for x, z in b["line"]]
-        if b["kind"] in ("verja", "murete"):  # se reparten en el navegador: build_pieces.py
+        if b["kind"] in ("verja", "murete", "balaustrada"):  # se reparten en el navegador: build_pieces.py
             continue
         if b["kind"] == "bolardos":
             pairs, fine = along(line, 1.5)
@@ -348,7 +375,7 @@ def main():
     mats = materials(TEXTURES, GROUND + STONES[:1])
     ground = Mesh()
     street.surfaces(s, ground)
-    for name, whole in (("suelo", ground), ("cesped", lawns(s)), ("riberas", quays(s)), ("marcas", markings(s))):
+    for name, whole in (("suelo", ground), ("cesped", lawns(s)), ("arriates", beds(s)), ("riberas", quays(s)), ("marcas", markings(s))):
         for suffix, keep in (("", lambda x, _: x >= PARK), ("_parque", lambda x, _: x < PARK)):
             part = whole.part(keep)
             if not part.faces:

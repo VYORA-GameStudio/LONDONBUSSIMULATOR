@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { Path, SECTOR_FORMAT, Terrain, contains, parseSector } from '#core';
+import { Path, SECTOR_FORMAT, Terrain, contains, parseSector, type Point2 } from '#core';
 
 const raw = JSON.parse(readFileSync(new URL('../../../assets-src/sectors/parliament-street.json', import.meta.url), 'utf8')) as Record<string, unknown>;
 const sector = parseSector(raw);
@@ -145,4 +145,25 @@ test('el Blue Bridge se cruza a pie sobre el agua, sin escalones y sin salirse d
     if (sector.water.some((w) => contains(w.outline, x, z))) wet++;
   }
   assert.ok(wet > 180, 'la mayor parte del recorrido va sobre el lago');
+});
+
+test('el Victoria Memorial se sube por sus dos escalinatas y la verja cierra la explanada del palacio', () => {
+  const [cx, cz] = sector.landmarks.find((l) => l.id === 'victoria-memorial')!.at;
+  const solid = (x: number, z: number): boolean => sector.solids.some((s) => contains(s, x, z));
+  for (const side of [1, -1]) { // hacia The Mall y hacia el palacio
+    let last: number | undefined;
+    for (let r = 32; r > 9; r -= 0.1) {
+      const [x, z] = [cx + side * 0.8198 * r, cz - side * 0.5727 * r];
+      assert.ok(!terrain.onWater(x, z) && !solid(x, z), `cortado a ${r.toFixed(1)} m`);
+      const h = terrain.height(x, z);
+      if (last !== undefined) assert.ok(Math.abs(h - last) < 0.2, `escalón de ${(h - last).toFixed(2)} a ${r.toFixed(1)} m`);
+      last = h;
+    }
+    assert.ok(Math.abs(last! - 7.6) < 0.05, 'la plataforma queda a la cota del LiDAR');
+  }
+  assert.ok(solid(cx, cz), 'el pilón no se atraviesa');
+  assert.equal(sector.water.filter((w) => w.kind === 'basin').length, 2);
+  const [px, pz] = sector.landmarks.find((l) => l.id === 'buckingham-palace')!.at;
+  const forecourt: Point2 = [px - 0.5727 * 54 + 0.8198 * 20, pz - 0.8198 * 54 - 0.5727 * 20];
+  assert.ok(solid(...forecourt), 'no se entra en la explanada');
 });

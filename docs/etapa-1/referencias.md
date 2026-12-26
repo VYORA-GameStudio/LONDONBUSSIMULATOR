@@ -248,3 +248,13 @@ Doce modelos propios (`pipeline/blender/city/statues.py`) de obras cuyos autores
 - **Medido con LiDAR:** situación, corregida 2,2 m respecto a Overture, y rasante: 2,74 m en las orillas y 3,06 m en el centro.
 - **Estimado:** canto sobre las pilas, forma de las pilas y estribos, dibujo de la barandilla y tono exacto del azul. No se ha podido ver ninguna foto con licencia comprobada.
 - **Parque:** de Overture salen orillas, caminos, césped, verjas, árboles y la posición de los bancos. Estimados: el modelo de banco y hacia dónde mira, el pavimento de los caminos, el borde vertical del lago, el tono rojo de The Mall y parte de sus farolas. No se pintan marcas en The Mall porque no hay datos.
+
+## Palacio de Buckingham y Victoria Memorial
+
+- **Documentado, palacio:** frente este de Aston Webb (1913) sobre el de Blore: planta baja almohadillada con entresuelo, dos plantas y ático con pilastras corintias estriadas, balcón corrido, y cuerpos central y extremos con columnas y frontón ([ficha 1239087](https://historicengland.org.uk/listing/the-list/list-entry/1239087)); 108 m de frente y 24 m de alto ([Wikipedia](https://en.wikipedia.org/wiki/Buckingham_Palace)); ritmo de huecos 3-7-3-7-3. Verja, puertas y pilares con faroles, leones y unicornios: [ficha 1239251](https://historicengland.org.uk/listing/the-list/list-entry/1239251).
+- **Medido, palacio:** planta de Overture (107,7 m de frente), alturas de cada cuerpo, frontones y remates con LiDAR, y trazado de la verja con el centro de sus tres puertas.
+- **Documentado, monumento:** obra de Thomas Brock, descubierta en 1911; 25 m de alto; la reina mira a The Mall, la Maternidad al palacio, la Justicia al noroeste y la Verdad al sureste; leones con la Paz, el Progreso, la Agricultura y la Manufactura ([Wikipedia](https://en.wikipedia.org/wiki/Victoria_Memorial,_London)). Brock murió en 1922: la escultura es de dominio público.
+- **Medido, monumento:** estanques y grupos de Overture; plataforma a 7,6 m y rellanos a 6,4 m del LiDAR. Las dos escalinatas no son iguales: la del palacio arranca casi cinco metros más afuera.
+- **Medido, jardines:** calzadas, césped, arriates, balaustradas y pilares de Overture. Al norte faltaban árboles: se han añadido 140 donde el LiDAR ve copas de más de 6 m.
+- **Estimado:** molduras, tamaño de las ventanas, dibujo de rejas y escudos, relieves, alas de Nash y Blore, pórtico, posturas y rasgos de las figuras, número de peldaños, especie de los árboles, flores y su color, y algunas farolas. La bandera es siempre la de la Unión.
+- **Ayuda visual:** miniaturas públicas de Sketchfab, solo para comparar proporciones; no se ha copiado ni guardado ninguna.
