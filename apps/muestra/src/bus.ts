@@ -6,7 +6,7 @@ import nearUrl from '../../../assets-src/buses/player/exterior.glb?url';
 import northFront from '../../../assets-src/buses/player/norte/blind_front.jpg?url';
 import northSide from '../../../assets-src/buses/player/norte/blind_side.jpg?url';
 import type { GuidedBus } from './vehicles.ts';
-import { load } from './world.ts';
+import { load } from './load.ts';
 
 const MOVING = /^(door_(front|middle|rear)_[ab]|(wheel|steer)_[FR][LR])$/;
 const FAR = 55;

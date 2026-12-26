@@ -3,7 +3,7 @@
  * node apps/muestra/smoke-movil.mjs [--movil "Pixel 7"] [--salida carpeta]
  * No mide rendimiento ni sustituye a un teléfono de verdad.
  */
-import { createReadStream, existsSync, mkdirSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, resolve } from 'node:path';
@@ -15,10 +15,12 @@ const model = option('movil', 'Pixel 7');
 mkdirSync(out, { recursive: true });
 const dir = resolve(option('dir', 'apps/muestra/dist-web'));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+let sent = 0;
 const server = createServer((req, res) => {
   const path = join(dir, new URL(req.url, 'http://x').pathname.replace(/\/$/, '/index.html'));
   if (!path.startsWith(dir) || !existsSync(path)) return res.writeHead(404).end();
   res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' });
+  sent += statSync(path).size;
   createReadStream(path).pipe(res);
 }).listen(0);
 const url = `http://localhost:${server.address().port}/`;
@@ -45,6 +47,8 @@ page.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && error
 page.on('response', (r) => r.status() >= 400 && !/favicon/.test(r.url()) && errors.push(`${r.status()} ${r.url()}`));
 await page.goto(`${url}#calidad=high&motor=WebGPU&vista=1`);
 await page.waitForFunction(() => window.muestra?.ready, null, { timeout: 90_000 });
+const entry = sent;
+check(entry < 55e6, `entra con ${(entry / 1e6).toFixed(0)} MB descargados`);
 const state = () => page.evaluate(() => window.muestra.device());
 const flat = page.viewportSize();
 const upright = { width: flat.height, height: flat.width };
@@ -93,6 +97,7 @@ await touch('touchEnd');
 check((await state()).fov < s.fov - 1, 'dos dedos acercan');
 await page.tap('#next');
 check(await until((a) => Math.hypot(window.muestra.device().x - a.x, window.muestra.device().z - a.z) > 3, after), 'cambia de vista');
+check(await page.waitForFunction(() => window.muestra.device().pending === 0, null, { timeout: 90_000 }).then(() => true, () => false), 'llega el detalle de la vista nueva');
 await page.tap('#fly');
 check(await page.locator('#up').isVisible().catch(() => false) || (await until(() => document.body.classList.contains('volando'))), 'vuela y salen subir y bajar');
 s = await state();

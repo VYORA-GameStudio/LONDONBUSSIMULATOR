@@ -209,7 +209,7 @@ async function main(): Promise<void> {
     place(clock, dt);
     if (ui) {
       engine.shadows?.(drawn++ % 2 === 0);
-      ui.sync(follow ? 'Siguiendo al autobús' : VIEWS[current]!.name, follow);
+      ui.sync(world.pending ? 'Cargando detalle…' : follow ? 'Siguiendo al autobús' : VIEWS[current]!.name, follow);
     }
     if (stale) resize();
     engine.render(scene, camera);
@@ -217,10 +217,15 @@ async function main(): Promise<void> {
     if (ui && now - since > 1500) stale = governor.measure((frames * 1000) / (now - since)) || stale;
     if (now - since > (ui ? 1500 : 500)) {
       const { calls, triangles } = engine.counts();
-      $('stats').textContent = `${((frames * 1000) / (now - since)).toFixed(0)} FPS  ${engine.name}\n${calls} llamadas\n${(triangles / 1e6).toFixed(2)} M triángulos`;
+      $('stats').textContent = `${((frames * 1000) / (now - since)).toFixed(0)} FPS  ${engine.name}\n${calls} llamadas\n${(triangles / 1e6).toFixed(2)} M triángulos${world.pending ? '\ncargando detalle…' : ''}`;
       [frames, since] = [0, now];
     }
   };
+  // lo de alrededor llega antes de quitar la espera; el resto, sobre la marcha
+  camera.updateMatrixWorld();
+  await world.settle(camera.position, DETAIL);
+  place(clock, 0.0001);
+  DefaultLoadingManager.onProgress = () => undefined;
   engine.warm(scene, camera); // compila los materiales durante la carga, no al girarse por primera vez
   for (const id of ['top', 'info', 'stats']) $(id).hidden = false;
   $('load').hidden = true;
@@ -228,12 +233,14 @@ async function main(): Promise<void> {
   Object.assign(window, {
     muestra: {
       ready: true,
-      set: (view: number, light: Mood, time = 0, draw = true) => {
+      /** Coloca la vista y espera a tener todo el detalle, para que las capturas salgan siempre iguales. */
+      set: async (view: number, light: Mood, time = 0, draw = true) => {
         if (light !== mood) setMood(light);
         for (let t = clock; t < time; t += 0.05) for (const bus of buses) bus.update(0.05, t);
         clock = Math.max(clock, time);
         goTo(view);
         place(clock, 0.0001);
+        await world.settle(camera.position, DETAIL, true);
         if (draw) engine.render(scene, camera);
         return engine.counts();
       },
@@ -253,7 +260,7 @@ async function main(): Promise<void> {
         const [hit] = new Raycaster(w, new Vector3(0, -1, 0), 0, 3).intersectObjects(world.road);
         return hit ? hit.distance - 0.475 : NaN;
       })),
-      device: () => ({ mobile, quality, scale: governor.scale, playing: ui?.playing ?? true, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: walker.yaw, fov: camera.fov, follow, flying: walker.flying, running: walker.running, free: !world.blocked(camera.position.x, camera.position.z) }),
+      device: () => ({ mobile, quality, scale: governor.scale, playing: ui?.playing ?? true, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: walker.yaw, fov: camera.fov, follow, flying: walker.flying, running: walker.running, pending: world.pending, free: !world.blocked(camera.position.x, camera.position.z) }),
       pixels: (w: number, h: number) => engine.pixels?.(scene, camera, w, h),
       buses: () => buses.map((b) => [b.object.position.x, b.object.position.z, b.speed, b.doors]),
     },

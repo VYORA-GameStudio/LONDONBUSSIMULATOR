@@ -1,6 +1,6 @@
 # Publicar la muestra en Vercel
 
-`vercel.json` ya lo configura todo: instala, compila con `npm run demo:web` y publica `apps/muestra/dist-web` (unos 20 MB). No necesita claves ni variables.
+`vercel.json` ya lo configura todo: instala, compila con `npm run demo:web` y publica `apps/muestra/dist-web` (unos 235 MB, porque cada modelo va también en gzip; al entrar se descargan unos 50). No necesita claves ni variables.
 
 ## Conectarlo, una sola vez
 

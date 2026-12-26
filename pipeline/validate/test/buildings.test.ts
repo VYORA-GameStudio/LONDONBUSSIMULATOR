@@ -28,10 +28,10 @@ test('los edificios llevan coordenadas de textura aunque la imagen viaje en otro
   }
 });
 
-test('cada imagen que falta en un bloque está en otro', () => {
-  const near = blocks.flatMap((b) => read(`${b}/lod0.glb`).materials);
+test('cada piedra tiene su imagen en el archivo común de materiales', () => {
+  const near = read('far/materials.glb').materials;
   const owned = new Set(near.filter((m) => m.pbrMetallicRoughness?.baseColorTexture).map((m) => m.name));
-  for (const m of near.filter((q) => TEXTURED.test(q.name))) assert.ok(owned.has(m.name) || owned.has(m.extras?.mapa ?? ''), `${m.name}: ningún bloque trae su imagen`);
+  for (const m of near.filter((q) => TEXTURED.test(q.name))) assert.ok(owned.has(m.name) || owned.has(m.extras?.mapa ?? ''), `${m.name}: sin imagen`);
 });
 
 test('la compresión conserva cada piedra y la pizarra con su nombre', () => {

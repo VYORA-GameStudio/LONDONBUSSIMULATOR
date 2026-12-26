@@ -48,6 +48,7 @@ if [[ $what == all || $what == tower ]]; then
   "$python" $city/stone.py "$tmp/tex"
   run $city/build_clocktower.py -- "$tmp/tex" "$tmp/tower"
   node pipeline/blender/pack.ts "$tmp/tower/elizabeth_tower.glb" assets-src/landmarks/elizabeth_tower.glb
+  "$python" pipeline/blender/roughness.py assets-src/landmarks/elizabeth_tower.glb
   cp "$tmp/tower/elizabeth_tower.blend" assets-src/landmarks/
 fi
 if [[ $what == all || $what == london_eye ]]; then
@@ -90,7 +91,11 @@ if [[ $what == all || $what == pieces ]]; then
   node pipeline/blender/pack.ts "$tmp/pieces/piezas.glb" assets-src/street/piezas.glb piedra_lisa,ladrillo  # la del ladrillo ya viaja con las casas
   cp "$tmp/pieces/piezas.blend" assets-src/street/
 fi
-# lo que sale de los modelos ya comprimidos: versiones lejanas y alturas que tapan
+# lo que sale de los modelos ya comprimidos: imágenes comunes, versiones lejanas y alturas que tapan
+if [[ $what != facade && $what != pieces && $what != tower && $what != london_eye && $what != monuments ]]; then
+  node pipeline/blender/materials.ts
+  "$python" pipeline/blender/roughness.py assets-src/far/materials.glb assets-src/street/street.glb
+fi
 if [[ $what != facade && $what != street && $what != tower && $what != london_eye && $what != monuments ]]; then
   node pipeline/blender/far.ts
   node pipeline/geo/occluders.ts

@@ -1,8 +1,11 @@
 import { BufferAttribute, BufferGeometry, Group, type InterleavedBufferAttribute, Matrix4, Mesh, type MeshStandardMaterial } from 'three';
+import materialsUrl from '../../../assets-src/far/materials.glb?url';
 import lod2Url from '../../../assets-src/far/lod2.glb?url';
 import lod3Url from '../../../assets-src/far/lod3.glb?url';
 
 export const FAR_URLS = [lod2Url, lod3Url] as const;
+/** Todos los materiales de los edificios, con sus imágenes (`pipeline/blender/materials.ts`). */
+export const MATERIALS_URL = materialsUrl;
 
 /** Copia los vértices pedidos tal como vienen, sin convertirlos ni arrastrar los demás. */
 export function pick(source: BufferGeometry, vertices: ArrayLike<number>, index: Uint32Array): BufferGeometry {

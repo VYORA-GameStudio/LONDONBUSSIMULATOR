@@ -4,8 +4,8 @@ import raw from '../../../assets-src/sectors/occluders.json';
 import { type Batches } from './batches.ts';
 import { pick } from './far.ts';
 
-/** De la más detallada a la más simple. Un hueco es que a esa distancia ya no se dibuja. */
-export type Versions = readonly [Object3D, Object3D | undefined, Object3D | undefined, Object3D | undefined];
+/** De la más detallada a la más simple. `undefined`: a esa distancia no se dibuja; `null`: aún no se ha descargado y se usa la siguiente. */
+export type Versions = [Object3D | null, Object3D | null | undefined, Object3D | undefined, Object3D | undefined];
 
 export interface Source {
   readonly versions: Versions;
@@ -16,18 +16,24 @@ export interface Source {
 
 interface Piece extends Source {
   readonly ground: boolean;
-  /** Versión y sombra dibujadas ahora; −1 es ninguna. */
   level: number;
-  cast: number;
-  hidden: boolean;
+  /** Lo que se dibuja y lo que da sombra ahora. */
+  drawn: Object3D | undefined;
+  casting: Object3D | undefined;
 }
 
 /** Más allá del radio de detalle, a partir de qué distancia se pasa a cada versión lejana, con ese radio en 80 m. */
-const REACH = [80, 150, 500] as const;
+export const REACH = [80, 150, 500] as const;
 /** Distancia mínima entre lo que tapa y lo tapado: por las juntas de una fachada asoma lo que tiene justo detrás. */
 const GAP = { building: 45, ground: 90 } as const;
 /** La sombra sale de la versión media salvo muy cerca, y no llega más lejos que la zona que cubre el sol. */
 const [SHADOW_DETAIL, SHADOW_REACH] = [25, 270];
+
+/** La versión pedida o, si no ha llegado, la siguiente más simple que haya. */
+function available(versions: Versions, level: number): Object3D | undefined {
+  while (versions[level] === null) level++;
+  return versions[level] ?? undefined;
+}
 
 /** Decide qué versión de cada pieza se dibuja y se ahorra lo que tapan otros edificios. */
 export class Levels {
@@ -38,25 +44,24 @@ export class Levels {
   constructor(batches: Batches, horizon: Horizon, pieces: readonly Source[]) {
     this.#batches = batches;
     this.#horizon = horizon;
-    this.#pieces = pieces.map((p) => ({ ground: false, ...p, level: -1, cast: -1, hidden: false }));
-    for (const { versions } of pieces) for (const v of versions) if (v) batches.show(v, false);
+    this.#pieces = pieces.map((p) => ({ ground: false, ...p, level: -1, drawn: undefined, casting: undefined }));
   }
 
   /** Solo hace falta cuando la cámara se ha movido lo bastante para volver a mirar alrededor. */
   update(eye: Vector3, detail: number, covered: boolean): void {
     for (const piece of this.#pieces) {
       const distance = piece.box.distanceToPoint(eye);
-      piece.hidden = covered && this.#horizon.hides(piece.box, piece.ground ? GAP.ground : GAP.building);
+      const hidden = covered && this.#horizon.hides(piece.box, piece.ground ? GAP.ground : GAP.building);
       let level: number = 0;
       // un margen de 6 m evita que una pieza cambie de versión una y otra vez en el límite
       while (level < 3 && distance >= (REACH[level]! * detail) / 80 + (piece.level >= 0 && piece.level <= level ? 6 : 0)) level++;
-      const now = piece.hidden ? -1 : level;
-      const cast = distance > SHADOW_REACH ? -1 : distance < SHADOW_DETAIL ? 0 : 1;
-      if (now === piece.level && cast === piece.cast) continue;
-      const { versions } = piece;
-      const [drawn, casting] = [piece.hidden ? undefined : versions[level], cast === -1 ? undefined : versions[cast]];
-      for (const v of new Set(versions)) if (v) this.#batches.show(v, drawn === v, casting === v);
-      Object.assign(piece, { level: now, cast });
+      const drawn = hidden ? undefined : available(piece.versions, level);
+      const casting = distance > SHADOW_REACH ? undefined : available(piece.versions, distance < SHADOW_DETAIL ? 0 : 1);
+      const before = [piece.drawn, piece.casting];
+      piece.level = hidden ? -1 : level;
+      if (drawn === piece.drawn && casting === piece.casting) continue;
+      for (const v of new Set([...before, drawn, casting])) if (v) this.#batches.show(v, drawn === v, casting === v);
+      Object.assign(piece, { drawn, casting });
     }
   }
 }
