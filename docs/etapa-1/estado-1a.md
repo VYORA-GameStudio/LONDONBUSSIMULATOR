@@ -75,9 +75,11 @@
 | Versión para móvil | Calidad media, pantalla completa en horizontal y controles táctiles. Probada por ti en un iPhone 18 Pro Max el 25-12-2026: gráficos bien, algún pantallazo negro y margen para ir más fluida. Después avisaste de fallos en la pantalla y en la palanca: **corregidos en la prueba emulada, falta que lo confirmes en tu teléfono**. Detalle en [movil.md](movil.md) |
 | Escena aligerada | Lo que tapan otros edificios no se dibuja, lo lejano usa dos versiones más simples y las sombras solo cuentan cerca. El aspecto es el mismo, salvo diferencias de un píxel en lo lejano. Cifras y límites en [movil.md](movil.md). **Aprobado el 26-12-2026** |
 | Carga por cercanía | El detalle de cada edificio se descarga al acercarse y se suelta al alejarse; mientras llega se ve su versión lejana. Se entra con unos 50 MB en vez de 155. Cifras y límites en [movil.md](movil.md). **Aprobado el 26-12-2026** |
-| Menos órdenes de dibujo | Los colores lisos comparten un solo material: de 427 órdenes como máximo a 312. El aspecto es el mismo. Cifras en [movil.md](movil.md). **Pendiente de tu aprobación** |
-| 22-26 Whitehall | Edificio completo en dos niveles, junto a la pantalla de Adam. La fachada sigue una foto; cotas de planta, dibujo de la portada y traseras son estimados. **Pendiente de tu aprobación** |
-| Hotel Great Scotland Yard | Edificio completo en dos niveles, con portada verde, faroles que se encienden de noche y banderas. La fachada sigue una foto; buhardillas y costados son estimados. **Pendiente de tu aprobación** |
+| Menos órdenes de dibujo | Los colores lisos comparten un solo material: de 427 órdenes como máximo a 312. El aspecto es el mismo. Cifras en [movil.md](movil.md). **Aprobado el 26-12-2026** |
+| 22-26 Whitehall | Edificio completo en dos niveles, junto a la pantalla de Adam. La fachada sigue una foto; cotas de planta, dibujo de la portada y traseras son estimados. **Aprobado el 26-12-2026** |
+| Hotel Great Scotland Yard | Edificio completo en dos niveles, con portada verde, faroles que se encienden de noche y banderas. La fachada sigue una foto; buhardillas y costados son estimados. **Aprobado el 26-12-2026** |
+| National Liberal Club | Edificio completo en dos niveles: torre con campanario y aguja, miradores, hastiales, patio y terraza al río. La torre y Whitehall Place siguen una foto; los frentes al río y a Whitehall Court repiten esas piezas y son estimados. **Pendiente de tu aprobación** |
+| Jardines de Whitehall y Victoria Embankment | Calzada, carril bici, paseos, césped, verja, árboles y orilla frente al club, con trazado real. Parte de las farolas y las marcas son estimadas. Whitehall Court, al lado, sigue como casa corriente. **Pendiente de tu aprobación** |
 | Autobús New Routemaster | Exterior propio en dos niveles de detalle, **aprobado por ti el 25-12-2026**. Circula guiado, para en su parada y abre puertas. Interior provisional. Detalle en [autobus.md](autobus.md) |
 
 ## Qué es real y qué no
@@ -102,7 +104,7 @@ En la zona ampliada son reales plantas, orillas, césped, caminos, verjas, ejes 
 
 ## Probado sin GPU
 
-Las 215 vistas se dibujan en WebGL sin errores, con un máximo de 1,73 millones de triángulos y 312 llamadas en calidad media; la prueba falla si una vista pasa de 2 millones o de 500 llamadas. **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (0, 26, 27, 48, 87, 102, 107, 108, 112, 114, 115, 117, 118, 124, 125, 126, 128, 133, 134, 143, 147, 149, 161, 163, 168, 173, 174, 179, 180, 187, 188, 191, 193, 194, 196, 198, 201, 203, 206, 211 y 212), en nublado (102, 108, 130, 148, 171, 179, 187, 191, 196, 204 y 212) y en WebGPU (107, 148, 173, 180, 191, 194, 196, 206 y 212), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
+Las 222 vistas se dibujan en WebGL sin errores, con un máximo de 1,73 millones de triángulos y 312 llamadas en calidad media; la prueba falla si una vista pasa de 2 millones o de 500 llamadas. **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (0, 26, 27, 48, 87, 102, 107, 108, 112, 114, 115, 117, 118, 124, 125, 126, 128, 133, 134, 143, 147, 149, 161, 163, 168, 173, 174, 179, 180, 187, 188, 191, 193, 194, 196, 198, 201, 203, 206, 211, 212, 215 y 219), en nublado (102, 108, 130, 148, 171, 179, 187, 191, 196, 204, 212 y 215) y en WebGPU (107, 148, 173, 180, 191, 194, 196, 206, 212 y 215), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
 
 ## Antes de publicar
 

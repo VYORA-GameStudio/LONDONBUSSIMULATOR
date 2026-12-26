@@ -40,7 +40,7 @@ const QUARTERS: readonly (readonly string[])[] = [
 const DISTRICTS: readonly (readonly string[])[] = [
   [...QUARTERS[0]!, ...QUARTERS[1]!, ...QUARTERS[2]!],
   [...QUARTERS[3]!, ...QUARTERS[4]!, 'statues', 'east'],
-  [...QUARTERS[5]!, 'admiralty_arch', 'whitehall_north', 'hotel_metropole', 'hotel_victoria', 'hotel_scotland_yard'],
+  [...QUARTERS[5]!, 'admiralty_arch', 'whitehall_north', 'hotel_metropole', 'hotel_victoria', 'hotel_scotland_yard', 'liberal_club'],
   ['trafalgar_square', 'nelsons_column', 'national_gallery', 'st_martin', 'canada_house', 'south_africa_house', 'charing_cross'],
   QUARTERS[6]!,
 ];

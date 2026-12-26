@@ -224,4 +224,11 @@ export const VIEWS: readonly View[] = [
   { name: 'Hotel Great Scotland Yard', x: 142.4, y: null, z: -245.2, to: [137, 11.5, -256], fov: 96 },
   { name: 'Great Scotland Yard hacia Northumberland Avenue', x: 122, y: null, z: -239, to: [140, 11, -256], fov: 74 },
   { name: '22-26 Whitehall y Great Scotland Yard desde el aire', x: 128, y: 62, z: -196, to: [92, 12, -262], fov: 58 },
+  { name: 'National Liberal Club desde Whitehall Place', x: 341, y: null, z: -297, to: [314, 23, -261], fov: 82 },
+  { name: 'Miradores del National Liberal Club', x: 292, y: null, z: -274, to: [304, 19, -262], fov: 92 },
+  { name: 'Torre del National Liberal Club', x: 352, y: 38, z: -300, to: [321, 42, -267], fov: 50 },
+  { name: 'Terraza del National Liberal Club, al río', x: 347, y: null, z: -243, to: [319, 19, -249], fov: 88 },
+  { name: 'Jardines de Whitehall y National Liberal Club desde el río', x: 432, y: 44, z: -236, to: [322, 17, -248], fov: 58 },
+  { name: 'Victoria Embankment junto a los jardines', x: 384, y: null, z: -262, to: [362, 5, -170], fov: 66 },
+  { name: 'National Liberal Club a vista de pájaro', x: 262, y: 74, z: -312, to: [306, 26, -250], fov: 54 },
 ];
