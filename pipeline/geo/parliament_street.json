@@ -51,7 +51,13 @@
     { "id": "churchill", "en": [143, 653.8], "giro": 45, "origen": "estimado" },
     { "id": "seacole", "en": [663, 608], "giro": -90, "origen": "estimado" },
     { "id": "wolseley", "en": [56.75, 1110.41], "giro": -166, "origen": "real" },
-    { "id": "roberts", "en": [67.65, 1062.58], "giro": -166, "origen": "real" }
+    { "id": "roberts", "en": [67.65, 1062.58], "giro": -166, "origen": "real" },
+    { "id": "kitchener", "en": [7.75, 985.6], "giro": 180, "origen": "real" },
+    { "id": "cadiz", "en": [73.1, 1026.7], "giro": -172, "origen": "real" },
+    { "id": "turkish", "en": [44, 1148], "giro": -163.6, "origen": "estimado" },
+    { "id": "naval", "en": [-53.9, 1150], "giro": 14, "origen": "real" },
+    { "id": "guards", "en": [-82.4, 1052.5], "giro": 104, "origen": "real" },
+    { "id": "mountbatten", "en": [-20.1, 956.8], "giro": 180, "origen": "real" }
   ],
   "carriles_cortados": [[842, 873], [944, 968], [1022, 1151]],
   "carriles_por_sentido": 3,

@@ -183,9 +183,10 @@ WHOLE = ("43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5",
          "24a8d48c", "973001ee", "7f9bf0c8", "5fab6880",  # y Downing Street 10, 11 y 12, y la plataforma del London Eye
          "38a99856", "80df7839", "adbe5ea0",  # County Hall con su terraza y Old War Office
          PALACE, "d711565b", "0d66f518", "123e5f89", "d1032f3a", "0d3016a5", "23166628", "5db66eb3", "a4e59ecb", "50c8443b", "e3b44eb9", "75783360")  # hospital St Thomas'
-PENDING = {}  # monumentos que tendrán modelo propio: hasta entonces, volumen liso y no la fachada corriente
+PENDING = {"a54c572d": "Admiralty Citadel"}  # monumentos que tendrán modelo propio: hasta entonces, volumen liso y no la fachada corriente
+FOUNTAIN = shapely.Point(-53.9, 1150).buffer(4.4)  # la huella de la Citadel llega hasta la fuente de la Royal Naval Division
 PASSAGE = [(94.4, -93.9), (57.4, -85.2)]  # nave central de Horse Guards, abierta de Whitehall a la explanada
-SKIP = ("London Eye", "31a19235", "Victoria Memorial", "Art and Science", "Naval and Military Power")  # la noria y Duck Island Cottage ya son activos; el Victoria Memorial no es un edificio
+SKIP = ("London Eye", "31a19235", "Victoria Memorial", "Art and Science", "Naval and Military Power", "7f116f1b")  # la noria y Duck Island Cottage ya son activos; el Victoria Memorial y el Guards Memorial no son edificios
 # Duck Island Cottage, en (este, norte): pabellones corregidos con LiDAR y eje y semiancho de la galería sobre el canal
 COTTAGE = [[(-127.09, 890.36), (-125.2, 893.2), (-120.18, 889.74), (-121.99, 887), (-123.3, 885.21), (-125.48, 886.65), (-124.26, 888.49)], [(-117.09, 884.09), (-119.68, 880.17), (-115.47, 877.39), (-112.87, 881.31), (-114.46, 882.35), (-112.97, 884.61), (-114.34, 885.52), (-115.84, 883.27)]]
 DECKS = [([(-121.09, 888.37), (-115.08, 884.4)], 1.36, [2.45])]
@@ -253,6 +254,7 @@ def main():
             height, origin = row.get("height"), "estimado"
         else:
             origin = "real" if state == "fiable" else "estimado"
+        shape = shape.difference(FOUNTAIN)
         for part in getattr(shape, "geoms", [shape]):
             if height and part.area > 25:
                 buildings.append({"id": row["id"], "outline": scene(part.exterior.simplify(0.15).coords[:-1]), "height": round(float(height), 1), "origin": origin})
@@ -354,6 +356,7 @@ def main():
                       {"id": "old-war-office", "asset": "buildings/old_war_office", "at": [100, -100], "toward": [200, -100], "base": 4.35, "origin": "real+estimado"},
                       *({"id": name.replace("_", "-"), "asset": f"buildings/{name}", "at": [600, 600], "toward": [700, 600], "base": 5.0, "origin": "real+estimado"} for name in ("st_thomas", "st_thomas_modern")),
                       {"id": "statues", "asset": "buildings/statues", "at": [0, 0], "toward": [100, 0], "base": 0, "origin": "real+estimado"},
+                      {"id": "parade", "asset": "buildings/parade", "at": [0, 0], "toward": [100, 0], "base": 0, "origin": "real+estimado"},
                       {"id": "duck-island", "asset": "buildings/duck_island", "at": [-121.84, 112.76], "toward": [-38.44, 167.96], "base": 2.35, "origin": "real+estimado"},
                       {"id": "blue-bridge", "asset": "buildings/blue_bridge", "at": scene(BLUE)[0], "toward": scene(BLUE)[1], "base": 0, "origin": "real+estimado"},
                       {"id": "buckingham-palace", "asset": "buildings/buckingham_palace", "at": scene([FRONT])[0], "toward": scene([beside(FRONT, 107.7, 0)])[0], "base": 6.2, "origin": "real+estimado"},

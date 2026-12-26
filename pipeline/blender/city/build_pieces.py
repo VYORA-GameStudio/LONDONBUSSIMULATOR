@@ -10,7 +10,7 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import props  # noqa: E402
 import tree  # noqa: E402
-from materials import STONES, materials  # noqa: E402
+from materials import STONES, TINTS, materials  # noqa: E402
 from mesh import place  # noqa: E402
 from parts import Detail  # noqa: E402
 
@@ -40,7 +40,7 @@ def main():
     global TEXTURES
     TEXTURES, out = sys.argv[sys.argv.index("--") + 1:][:2]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    col, mats = bpy.context.scene.collection, materials(TEXTURES, STONES[:1])
+    col, mats = bpy.context.scene.collection, materials(TEXTURES, (STONES[0], "ladrillo_gris"))
     leaf, at = foliage(mats), 0
 
     def show(name, *meshes):
@@ -67,6 +67,12 @@ def main():
         show(f"verja_{end}", plain(props.park_fence(2.0), f"verja_{end}"))
         show(f"banco_{end}", plain(props.bench(), f"banco_{end}"))
         show(f"murete_{end}", plain(props.low_wall(2.0), f"murete_{end}"))
+        wall = plain(props.garden_wall(2.0), f"tapia_{end}")
+        for q in wall.polygons:
+            if wall.materials[q.material_index].name.startswith("ladrillo"):
+                for i in q.loop_indices:
+                    wall.color_attributes["Oclusion"].data[i].color = (*(v * 1.15 for v in TINTS["ladrillo_gris"]), 1)
+        show(f"tapia_{end}", wall)
         show(f"balaustrada_{end}", plain(props.stone_balustrade(2.0), f"balaustrada_{end}"))
     os.makedirs(out, exist_ok=True)
     bpy.context.preferences.filepaths.save_version = 0

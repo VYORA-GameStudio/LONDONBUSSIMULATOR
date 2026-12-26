@@ -40,8 +40,10 @@
 | Zona hasta el palacio | Autorizada por ti el 25-12-2026: The Mall, Spur Road, el arranque de Constitution Hill y Buckingham Gate, Queens Gardens con sus balaustradas y arriates, y los árboles que ve el LiDAR. Se anda hasta la verja; más allá de la zona, el suelo es un plano liso. **Aprobada por ti el 26-12-2026** |
 | Palacio de Buckingham | Frente a The Mall completo (plantas, columnas, balcón, frontones, bandera) y verja con sus tres puertas, faroles, leones y unicornios. Las alas traseras y el pórtico del patio van simplificados. La explanada se ve, pero no se entra. **Aprobado por ti el 26-12-2026** |
 | Victoria Memorial | Plataforma con sus dos escalinatas, que se suben a pie, dos estanques, pilón y todos los grupos: la reina, Justicia, Verdad, Maternidad, Victoria con Valor y Constancia, cuatro leones de bronce y dos fuentes. Los pilares de las puertas de la plaza, sin figuras. **Aprobado por ti el 26-12-2026** |
-| Wolseley y Roberts, en Horse Guards Parade | Las dos estatuas ecuestres, con pedestal y nombre, en su sitio medido y mirando a la explanada. Roberts, a partir de una foto pequeña; Wolseley, solo de descripciones. **Pendientes de tu aprobación** |
-| Iluminación nocturna del palacio | Focos sobre la fachada y el Victoria Memorial; se encienden poco a poco al acercarse. El tono cálido de la fachada está documentado; el resto es estimado. **Pendiente de tu aprobación** |
+| Wolseley y Roberts, en Horse Guards Parade | Las dos estatuas ecuestres, con pedestal y nombre, en su sitio medido y mirando a la explanada. Roberts, a partir de una foto pequeña; Wolseley, solo de descripciones. **Aprobado por ti el 26-12-2026** |
+| Iluminación nocturna del palacio | Focos sobre la fachada y el Victoria Memorial; se encienden poco a poco al acercarse. El tono cálido de la fachada está documentado; el resto es estimado. **Aprobado por ti el 26-12-2026** |
+| Kitchener y los monumentos de la explanada | Kitchener ante la tapia del n.º 10, mortero de Cádiz, cañón turco, fuente de la Royal Naval Division, Guards Memorial y Mountbatten. Las figuras del Guards Memorial y la de Mountbatten son neutras. **Pendientes de tu aprobación** |
+| Iluminación nocturna de Horse Guards | Las dos fachadas, a Whitehall y a la explanada. Consta que se iluminaban en los años cincuenta; focos, tono y fuerza actuales son estimados. **Pendiente de tu aprobación** |
 | Whitehall entre Haig y Horse Guards | Calle prolongada 70 m, solo para dar frente a esos dos edificios. Bordillos e isletas de Whitehall reales; marcas, farolas y bolardos nuevos, estimados. El cruce con Horse Guards Avenue va en su propia fila |
 | Cruce de Horse Guards Avenue | Tres pasos con semáforo y refugios, tres líneas de detención, vados y tótem del plano, con posición real; 18 báculos de vehículos y peatones y sus fases, estimados. Los autobuses también frenan aquí. **Aprobado por ti el 25-12-2026** |
 | Palacio de Westminster y Westminster Hall | Exterior completo en dos niveles, con Victoria Tower, Central Tower, St Stephen's y los patios, **aprobado por ti el 25-12-2026**. Los frentes al río y al sur, que no se ven desde la calle, van simplificados. Qué es estimado: [referencias.md](referencias.md) |
@@ -72,7 +74,7 @@ En la zona ampliada son reales plantas, orillas, césped, caminos, verjas, ejes 
 
 ## Probado sin GPU
 
-Las 118 vistas se dibujan en WebGL sin errores, con un máximo de 4,36 millones de triángulos y 417 llamadas en calidad alta. **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (0, 102, 107, 108, 112, 114, 115 y 117), en nublado (102 y 108) y en WebGPU (107, de día y de noche), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
+Las 127 vistas se dibujan en WebGL sin errores, con un máximo de 4,39 millones de triángulos y 424 llamadas en calidad alta. **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (0, 26, 27, 48, 87, 102, 107, 108, 112, 114, 115, 117, 118, 124 y 125), en nublado (102 y 108) y en WebGPU (107, de día y de noche), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
 
 ## Antes de publicar
 

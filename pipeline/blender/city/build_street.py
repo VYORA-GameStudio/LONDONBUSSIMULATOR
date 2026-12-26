@@ -317,7 +317,7 @@ def furnish(s, mats, col):
         count[name] += 1
     for b in s.data["barriers"]:
         line = [(x, street.NORTH - z) for x, z in b["line"]]
-        if b["kind"] in ("verja", "murete", "balaustrada"):  # se reparten en el navegador: build_pieces.py
+        if b["kind"] in ("verja", "murete", "tapia", "balaustrada"):  # se reparten en el navegador: build_pieces.py
             continue
         if b["kind"] == "bolardos":
             pairs, fine = along(line, 1.5)
