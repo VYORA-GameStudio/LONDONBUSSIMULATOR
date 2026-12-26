@@ -1,0 +1,8 @@
+{
+  "title": "Admiralty House, Ripley Building y pantalla de Robert Adam",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/ripley.py. Arquitectura de Thomas Ripley (1723-26), Robert Adam (1759-61) y S. P. Cockerell (1786-88), sin derechos vigentes. Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3). Plantas, materiales y número de vanos según las fichas de Historic England; el dibujo de detalles es estimado (docs/etapa-1/referencias.md)."
+}

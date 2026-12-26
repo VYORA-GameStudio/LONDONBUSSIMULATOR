@@ -1,0 +1,8 @@
+{
+  "title": "Admiralty Arch",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/arch.py. Arquitectura de Aston Webb (1906-12), m. 1930, sin derechos vigentes. Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3). El frente a The Mall sigue una foto usada solo como referencia; el de Trafalgar Square, los costados y las cubiertas son estimados. Las figuras de la Navegación y la Artillería son una versión propia y simplificada de las de Thomas Brock (m. 1922) (docs/etapa-1/referencias.md)."
+}

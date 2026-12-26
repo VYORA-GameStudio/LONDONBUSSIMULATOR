@@ -18,7 +18,7 @@ import street  # noqa: E402
 from materials import GROUND, STONES, materials  # noqa: E402
 from mesh import Mesh, place  # noqa: E402
 
-PARK = -170  # al oeste, el suelo va en park.glb
+PARK, UPPER = -170, 1151  # al oeste y al norte, el suelo va en park.glb
 JUNCTION = (1070, 1127)  # interior del cruce de Horse Guards Avenue, entre líneas de detención
 RED = (1, .43, .34)  # el asfalto de The Mall lleva óxido de hierro; tono estimado
 WHITE, YELLOW, LINE = "pintura_blanca", "pintura_amarilla", "pintura_roja"
@@ -376,7 +376,7 @@ def main():
     ground = Mesh()
     street.surfaces(s, ground)
     for name, whole in (("suelo", ground), ("cesped", lawns(s)), ("arriates", beds(s)), ("riberas", quays(s)), ("marcas", markings(s))):
-        for suffix, keep in (("", lambda x, _: x >= PARK), ("_parque", lambda x, _: x < PARK)):
+        for suffix, keep in (("", lambda x, y: x >= PARK and y <= UPPER), ("_parque", lambda x, y: x < PARK or y > UPPER)):
             part = whole.part(keep)
             if not part.faces:
                 continue

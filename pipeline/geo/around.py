@@ -91,7 +91,7 @@ def carriageway(config, layer, area, solid, wet):
         if row["subtype"] != "road" or kind not in WIDTH or shape.geom_type != "LineString":
             continue
         flags = {v for f in row.get("road_flags") or [] for v in f["values"]}
-        if "is_tunnel" in flags or shape.intersection(solid).length > .25 * shape.length or kind == "service" and shape.intersects(palace):
+        if "is_tunnel" in flags and (row["names"] or {}).get("primary") not in REDS or shape.intersection(solid).length > .25 * shape.length or kind == "service" and shape.intersects(palace):
             continue
         for part in lines(shape.intersection(area)):
             half = WIDTH[kind]
