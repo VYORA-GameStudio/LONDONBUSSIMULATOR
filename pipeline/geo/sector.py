@@ -189,6 +189,7 @@ WHOLE = ("43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5",
          "cd5df908", "a90765bf", "97d5c937", "408f5d8f",
          "24a8d48c", "973001ee", "7f9bf0c8", "5fab6880",  # y Downing Street 10, 11 y 12, y la plataforma del London Eye
          "5706f8cd", "1ffa65a7", "30384bd6", "22a4d794", "42c71e34", "ae0b967e", "2a75065b", "06df4ffa",  # National Gallery con el ala Sainsbury, St Martin-in-the-Fields con su cripta, la Columna de Nelson, Canada House con Sun Life y South Africa House
+         "34f9744d",  # Dover House
          "235b1c38", "a54c572d", "595ee7bb",  # Old Admiralty Building, Admiralty Citadel y Admiralty Arch
          "38a99856", "80df7839", "adbe5ea0",  # County Hall con su terraza y Old War Office
          PALACE, "d711565b", "0d66f518", "123e5f89", "d1032f3a", "0d3016a5", "23166628", "5db66eb3", "a4e59ecb", "50c8443b", "e3b44eb9", "75783360")  # hospital St Thomas'
@@ -231,6 +232,8 @@ def archway(at, half, out):
 ARCHWAYS = [archway(x, 2.8, 2.5) for x in (-7.47, 0, 7.47)]
 FOOTWAYS = [archway(x, 1.1, 2.5) for x in (-13.35, 13.35)]
 VENT = [(-121.3, 1191.6), (-119.4, 1184.2), (-115.8, 1185.1), (-117.7, 1192.5)]  # torre exenta de la Citadel: planta de LiDAR, porque la de Overture va desplazada
+# tapia del jardín de Dover House y sus cuatro columnas exentas, que en Overture son un rectángulo macizo
+DOVER = [[(72.88, 1040.99), (77.61, 1009.39), (84.81, 1010.6), (84.69, 1011.49), (78.48, 1010.42), (73.87, 1041.13)], [(124.96, 1028.75), (124.84, 1029.58), (124.01, 1029.46), (124.13, 1028.63)], [(124.59, 1031.37), (124.48, 1032.2), (123.64, 1032.09), (123.76, 1031.26)], [(124.23, 1034.0), (124.11, 1034.83), (123.28, 1034.71), (123.39, 1033.88)], [(123.86, 1036.62), (123.74, 1037.45), (122.91, 1037.34), (123.03, 1036.5)]]
 PASSAGE = [(94.4, -93.9), (57.4, -85.2)]  # nave central de Horse Guards, abierta de Whitehall a la explanada
 SKIP = ("London Eye", "31a19235", "Victoria Memorial", "Art and Science", "Naval and Military Power", "7f116f1b")  # la noria y Duck Island Cottage ya son activos; el Victoria Memorial y el Guards Memorial no son edificios
 # Duck Island Cottage, en (este, norte): pabellones corregidos con LiDAR y eje y semiancho de la galería sobre el canal
@@ -256,7 +259,7 @@ BODIES = [(116.2, 134.7, 188, 198, 13.6), (131.6, 152, 203.9, 222, 17.6), (159.2
 def without_modelled(buildings):
     """Quita los edificios que ya son activos y deja su parte trasera como volumen. Devuelve también sus plantas."""
     plan = {b["id"][:8]: shapely.Polygon(b["outline"]) for b in buildings}
-    done = {code for code, *_ in FRONTS.values()} | {LINK, "e8b13135", *WHOLE, *EAST, *RIPLEY}
+    done = {code for code, *_ in FRONTS.values()} | {LINK, "e8b13135", "ecfaf79d", *WHOLE, *EAST, *RIPLEY}
     solids = []
 
     def add(name, shape, height):
@@ -274,8 +277,9 @@ def without_modelled(buildings):
     solids += [plan[c].difference(shapely.LineString(PASSAGE).buffer(1.6, cap_style="flat")) if plan[c].intersects(shapely.LineString(PASSAGE)) else plan[c] for c in (*EAST, *WHOLE)]
     under = shapely.union_all([shapely.Polygon(scene(g.exterior.coords)) for g in (*ARCHWAYS, *FOOTWAYS)])
     solids = [s.difference(under) if s.intersects(under) else s for s in solids]
-    solids += [shapely.Polygon(scene(q)) for q in (*RIPLEY_PLAN, *COTTAGE, ADMIRALTY.exterior.coords[:-1], VENT, CORE.exterior.simplify(.3).coords[:-1], *(shapely.Point(p).buffer(2.1, 3).exterior.coords[:-1] for p in LIONS.values()), *(g.exterior.coords[:-1] for g in square.obstacles()))]
+    solids += [shapely.Polygon(scene(q)) for q in (*RIPLEY_PLAN, *COTTAGE, ADMIRALTY.exterior.coords[:-1], VENT, CORE.exterior.simplify(.3).coords[:-1], *(shapely.Point(p).buffer(2.1, 3).exterior.coords[:-1] for p in LIONS.values()), DOVER[0], *(g.exterior.coords[:-1] for g in square.obstacles()))]
     out = [[[round(x, 2), round(z, 2)] for x, z in g.exterior.simplify(.1).coords[:-1]] for s in solids for g in getattr(s, "geoms", [s]) if g.area > 5]
+    out += [[[round(x, 2), round(z, 2)] for x, z in scene(q)] for q in DOVER[1:]]
     return keep, out
 
 
@@ -421,6 +425,7 @@ def main():
                       {"id": "st-martin", "asset": "buildings/st_martin", "at": scene([square.ORIGIN])[0], "toward": scene([square.at(90, 0)])[0], "base": 0, "origin": "real+estimado"},
                       {"id": "canada-house", "asset": "buildings/canada_house", "at": scene([square.ORIGIN])[0], "toward": scene([square.at(90, 0)])[0], "base": 0, "origin": "real+estimado"},
                       {"id": "south-africa-house", "asset": "buildings/south_africa_house", "at": scene([square.ORIGIN])[0], "toward": scene([square.at(90, 0)])[0], "base": 0, "origin": "real+estimado"},
+                      {"id": "dover-house", "asset": "buildings/dover_house", "at": [123.4, -10.51], "toward": [117.15, -55.08], "base": 0, "origin": "real+estimado"},
                       {"id": "duck-island", "asset": "buildings/duck_island", "at": [-121.84, 112.76], "toward": [-38.44, 167.96], "base": 2.35, "origin": "real+estimado"},
                       {"id": "blue-bridge", "asset": "buildings/blue_bridge", "at": scene(BLUE)[0], "toward": scene(BLUE)[1], "base": 0, "origin": "real+estimado"},
                       {"id": "buckingham-palace", "asset": "buildings/buckingham_palace", "at": scene([FRONT])[0], "toward": scene([beside(FRONT, 107.7, 0)])[0], "base": 6.2, "origin": "real+estimado"},

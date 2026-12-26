@@ -1,0 +1,8 @@
+{
+  "title": "Dover House",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/dover.py. Arquitectura de James Paine (m. 1789) y Henry Holland (m. 1806), sin derechos vigentes. Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3). Fachadas según dos fotografías de Wikimedia Commons usadas solo como referencia; no se han copiado imágenes (docs/etapa-1/referencias.md)."
+}
