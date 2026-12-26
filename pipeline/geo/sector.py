@@ -23,7 +23,8 @@ FORMAT, CELL = 1, 10
 AREA = (-170, 340, 720, 1151)  # zona con suelo: de St James's Park a la orilla de Lambeth
 FAR = (-360, 190, 790, 1400)  # edificios que se ven más allá
 PARK, WEST, MARGIN = "St. James's Park", -985, 45  # el parque se suma entero al suelo, con sus dos avenidas; se camina hasta WEST, junto al palacio
-GROUND = (-1130, 340, 720, 1201)  # rejilla del terreno
+GROUND = (-1130, 340, 720, 1301)  # rejilla del terreno
+NORTHERN = shapely.Polygon([(-200, 1140), (66, 1140), (66, 1300), (-200, 1300)])  # alrededor de la Citadel y del Old Admiralty, hasta The Mall
 E0, N0, DN = 530_000, 180_000, 179_000
 PHASES = {"lateral": "side", "peatones": "walk", "peatones-lateral": "walk-side", "peatones-todo": "walk-all"}  # fases del cruce de Horse Guards Avenue
 LANE = 3.1  # Whitehall se estrecha a 18,5 m al norte: seis carriles de 3,1 m
@@ -181,10 +182,16 @@ TREASURY = {"at": (132, 309.5), "toward": (138.5, 212.9), "base": 5.05, "origin"
 WHOLE = ("43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5", "358eb2c0", "5ee0a505", "b0aa5388", "c8f9e960", "ec5956c2", "4e1fe087", "10ae7fe0",
          "cd5df908", "a90765bf", "97d5c937", "408f5d8f",
          "24a8d48c", "973001ee", "7f9bf0c8", "5fab6880",  # y Downing Street 10, 11 y 12, y la plataforma del London Eye
+         "235b1c38", "a54c572d",  # Old Admiralty Building y Admiralty Citadel
          "38a99856", "80df7839", "adbe5ea0",  # County Hall con su terraza y Old War Office
          PALACE, "d711565b", "0d66f518", "123e5f89", "d1032f3a", "0d3016a5", "23166628", "5db66eb3", "a4e59ecb", "50c8443b", "e3b44eb9", "75783360")  # hospital St Thomas'
-PENDING = {"a54c572d": "Admiralty Citadel"}  # monumentos que tendrán modelo propio: hasta entonces, volumen liso y no la fachada corriente
+PENDING = {}  # monumentos que tendrán modelo propio: hasta entonces, volumen liso y no la fachada corriente
 FOUNTAIN = shapely.Point(-53.9, 1150).buffer(4.4)  # la huella de la Citadel llega hasta la fuente de la Royal Naval Division
+NAVY = ((-20.4, 1155.5), (.9736, .22827))  # Old Admiralty Building: arranque y dirección de su fachada a la explanada
+# contorno del modelo: el pabellón y el ala del este están en Overture dentro de la huella de Ripley Building
+ADMIRALTY = shapely.Polygon([(NAVY[0][0] + x * NAVY[1][0] - y * NAVY[1][1], NAVY[0][1] + x * NAVY[1][1] + y * NAVY[1][0]) for x, y in (
+    (-30.3, 8), (-23, 3.4), (-13.6, 3.4), (-13.6, 0), (72.5, 0), (72.5, 10.7), (76.5, 10.7), (76.5, 62.5), (69.4, 62.5), (69.4, 95), (-31, 95))])
+VENT = [(-121.3, 1191.6), (-119.4, 1184.2), (-115.8, 1185.1), (-117.7, 1192.5)]  # torre exenta de la Citadel: planta de LiDAR, porque la de Overture va desplazada
 PASSAGE = [(94.4, -93.9), (57.4, -85.2)]  # nave central de Horse Guards, abierta de Whitehall a la explanada
 SKIP = ("London Eye", "31a19235", "Victoria Memorial", "Art and Science", "Naval and Military Power", "7f116f1b")  # la noria y Duck Island Cottage ya son activos; el Victoria Memorial y el Guards Memorial no son edificios
 # Duck Island Cottage, en (este, norte): pabellones corregidos con LiDAR y eje y semiancho de la galería sobre el canal
@@ -226,7 +233,7 @@ def without_modelled(buildings):
         add(f"este-cuerpo-{i}", shapely.box(x0, z0, x1, z1), height)
     add("richmond-resto", plan[EAST[0]].difference(shapely.box(178, 100, 222, 153)).difference(shapely.box(178, 153, 197.5, 183)), 18.5)
     solids += [plan[c].difference(shapely.LineString(PASSAGE).buffer(1.6, cap_style="flat")) if plan[c].intersects(shapely.LineString(PASSAGE)) else plan[c] for c in (*EAST, *WHOLE)]
-    solids += [shapely.Polygon(scene(q)) for q in (*COTTAGE, CORE.exterior.simplify(.3).coords[:-1], *(shapely.Point(p).buffer(2.1, 3).exterior.coords[:-1] for p in LIONS.values()))]
+    solids += [shapely.Polygon(scene(q)) for q in (*COTTAGE, ADMIRALTY.exterior.coords[:-1], VENT, CORE.exterior.simplify(.3).coords[:-1], *(shapely.Point(p).buffer(2.1, 3).exterior.coords[:-1] for p in LIONS.values()))]
     out = [[[round(x, 2), round(z, 2)] for x, z in g.exterior.simplify(.1).coords[:-1]] for s in solids for g in getattr(s, "geoms", [s]) if g.area > 5]
     return keep, out
 
@@ -236,11 +243,11 @@ def main():
     cross = config["cruce"]
     old, core = shapely.box(*config["limites"]), shapely.box(*AREA)
     park = max((g for r, s in layer("land_use", core) if (r["names"] or {}).get("primary") == PARK for g in around.polygons(s)), key=lambda g: g.area)
-    strip = park.buffer(MARGIN).intersection(shapely.box(-795, GROUND[1], AREA[0], GROUND[3] - 1))
+    strip = park.buffer(MARGIN).intersection(shapely.box(-795, GROUND[1], AREA[0], 1200))
     strip = shapely.Polygon(max(around.polygons(strip), key=lambda g: g.area).exterior).simplify(.5)
     palace = max((g for r, s in layer("building", shapely.Point(-930, 690)) if r["id"][:8] == PALACE for g in around.polygons(s)), key=lambda g: g.area)
     rond = shapely.union_all([palace.buffer(14).convex_hull, shapely.Point(MEMORIAL).buffer(132), shapely.Polygon(FORECOURT)]).convex_hull
-    box = shapely.union_all([core, strip, rond, shapely.Polygon([(-862, 548), (-745, 548), (-780, 640), (-860, 640)])])  # todo el suelo modelado
+    box = shapely.union_all([core, strip, rond, NORTHERN, shapely.Polygon([(-862, 548), (-745, 548), (-780, 640), (-860, 640)])])  # todo el suelo modelado
     box = shapely.Polygon(box.exterior)
     heights = {r["id"]: r for r in json.loads((ROOT / "data" / "build" / "heights-westminster.json").read_text())}
     wide = shapely.union_all([shapely.box(*FAR), strip.buffer(170), rond.buffer(130)])
@@ -255,6 +262,8 @@ def main():
         else:
             origin = "real" if state == "fiable" else "estimado"
         shape = shape.difference(FOUNTAIN)
+        if row["id"][:8] == "f06a7b26":
+            shape = shape.difference(ADMIRALTY.buffer(.05))
         for part in getattr(shape, "geoms", [shape]):
             if height and part.area > 25:
                 buildings.append({"id": row["id"], "outline": scene(part.exterior.simplify(0.15).coords[:-1]), "height": round(float(height), 1), "origin": origin})
@@ -357,6 +366,8 @@ def main():
                       *({"id": name.replace("_", "-"), "asset": f"buildings/{name}", "at": [600, 600], "toward": [700, 600], "base": 5.0, "origin": "real+estimado"} for name in ("st_thomas", "st_thomas_modern")),
                       {"id": "statues", "asset": "buildings/statues", "at": [0, 0], "toward": [100, 0], "base": 0, "origin": "real+estimado"},
                       {"id": "parade", "asset": "buildings/parade", "at": [0, 0], "toward": [100, 0], "base": 0, "origin": "real+estimado"},
+                      {"id": "admiralty", "asset": "buildings/admiralty", "at": scene([NAVY[0]])[0], "toward": scene([(NAVY[0][0] + 90 * NAVY[1][0], NAVY[0][1] + 90 * NAVY[1][1])])[0], "base": 3.6, "origin": "real+estimado"},
+                      {"id": "citadel", "asset": "buildings/citadel", "at": scene([(-100, 1140)])[0], "toward": scene([(0, 1140)])[0], "base": 4, "origin": "real+estimado"},
                       {"id": "duck-island", "asset": "buildings/duck_island", "at": [-121.84, 112.76], "toward": [-38.44, 167.96], "base": 2.35, "origin": "real+estimado"},
                       {"id": "blue-bridge", "asset": "buildings/blue_bridge", "at": scene(BLUE)[0], "toward": scene(BLUE)[1], "base": 0, "origin": "real+estimado"},
                       {"id": "buckingham-palace", "asset": "buildings/buckingham_palace", "at": scene([FRONT])[0], "toward": scene([beside(FRONT, 107.7, 0)])[0], "base": 6.2, "origin": "real+estimado"},

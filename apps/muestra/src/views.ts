@@ -135,5 +135,12 @@ export const VIEWS: readonly View[] = [
   { name: 'Guards Memorial desde el parque', x: -99, y: null, z: -45, to: [-83, 7.2, -52.5], fov: 56 },
   { name: 'Mountbatten, figura neutra', x: -23.5, y: null, z: 32.5, to: [-20.1, 5.6, 43.2], fov: 52 },
   { name: 'Horse Guards Parade a vista de pájaro', x: -95, y: 60, z: 10, to: [15, 4, -85], fov: 62 },
+  { name: 'Old Admiralty Building', x: 22, y: null, z: -106, to: [9, 15, -163], fov: 78 },
+  { name: 'Portada del Old Admiralty', x: 20.2, y: null, z: -147, to: [9.3, 10.5, -161.4], fov: 66 },
+  { name: 'Cúpula oeste del Old Admiralty', x: -44, y: null, z: -118, to: [-27, 19, -157], fov: 62 },
+  { name: 'Admiralty Citadel y Old Admiralty', x: -72, y: null, z: -100, to: [-60, 11, -150], fov: 78 },
+  { name: 'Admiralty Citadel desde el parque', x: -134, y: null, z: -140, to: [-98, 9, -178], fov: 74 },
+  { name: 'Old Admiralty desde The Mall', x: -78, y: null, z: -276, to: [-40, 17, -243], fov: 76 },
+  { name: 'Old Admiralty a vista de pájaro', x: 62, y: 78, z: -72, to: [-14, 8, -192], fov: 58 },
   { name: 'La zona entera a vista de pájaro', x: 420, y: 230, z: 600, to: [185, 0, 300], fov: 50 },
 ];
