@@ -1,0 +1,8 @@
+{
+  "title": "St Martin-in-the-Fields",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/stmartin.py. Arquitectura de James Gibbs (m. 1754), sin derechos vigentes. Planta de Overture/OpenStreetMap (ODbL), alturas de LiDAR de la Environment Agency (OGL v3) y altura documentada de la aguja. Fachadas según fotografías usadas solo como referencia; las armas reales del frontón son una masa sin rasgos (docs/etapa-1/referencias.md)."
+}

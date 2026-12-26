@@ -1,0 +1,8 @@
+{
+  "title": "Trafalgar Square",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/trafalgar.py y trafalgar_statues.py. Plaza de Charles Barry (1840-45) y fuentes de Edwin Lutyens (m. 1944), sin derechos vigentes. Planta, farolas, bancos y bolardos de Overture/OpenStreetMap (ODbL) y cotas de LiDAR de la Environment Agency (OGL v3). Estatuas en versión propia de obras de autores muertos hace más de 70 años. Se omiten los bronces de las fuentes (Wheeler, McMillan) y la obra del cuarto pedestal; los bustos de almirantes son neutros (docs/etapa-1/referencias.md)."
+}

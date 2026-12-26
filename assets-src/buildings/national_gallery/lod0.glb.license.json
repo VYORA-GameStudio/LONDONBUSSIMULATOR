@@ -1,0 +1,8 @@
+{
+  "title": "National Gallery",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/gallery.py. Arquitectura de William Wilkins (m. 1839), sin derechos vigentes. Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3). Fachada según fotografías usadas solo como referencia. El ala Sainsbury (1991) es un volumen propio y simplificado que no reproduce su fachada (docs/etapa-1/referencias.md)."
+}

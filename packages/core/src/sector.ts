@@ -54,7 +54,9 @@ export interface SectorData {
   /** Calzada de asfalto rojo. */
   readonly red: readonly Area[];
   readonly gravel: readonly Area[];
-  readonly water: readonly (Area & { readonly kind: 'river' | 'lake' | 'basin'; /** Altura de la lámina. */ readonly level: number; readonly origin: Origin })[];
+  /** Recintos cuyo pavimento va en su propio modelo. */
+  readonly courts?: readonly Area[];
+  readonly water: readonly (Area & { readonly kind: 'river' | 'lake' | 'basin'; /** Altura de la lámina. */ readonly level: number; /** Agua limpia sobre azulejo. */ readonly clear?: boolean; readonly origin: Origin })[];
   /** Eje del tablero sobre el río, de orilla a orilla. */
   readonly bridge: readonly [Point2, Point2];
   /** Pasos peatonales sobre el lago: alturas repartidas por igual a lo largo del eje. */
