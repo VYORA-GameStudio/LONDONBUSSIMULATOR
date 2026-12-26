@@ -86,7 +86,7 @@ Si se cambia un edificio hay que regenerar los materiales comunes, las versiones
 
 | | Con la carga por cercanía | Ahora |
 |---|---|---|
-| Máximo en las vistas | 427 | @V@ |
-| Máximo en 240 puntos al azar | 488 | @R@ |
+| Máximo en las vistas | 427 | 312 |
+| Máximo en 240 puntos al azar | 488 | 376 |
 
 Cada edificio usaba un material por color liso: plomo, hierro, marcos, cristales. Ahora todos comparten uno que lee el color y el brillo de una paleta, sin sombreadores propios. En las 210 vistas anteriores cambian como mucho 25 píxeles de cada 230.400. El límite sigue en 500. Menos órdenes alivian al procesador del teléfono, pero **el efecto en la fluidez está sin medir**.

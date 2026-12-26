@@ -13,7 +13,6 @@ from mathutils import Matrix
 import kit as k
 import parts as p
 from canada import deck, rail, span
-from charing import slope
 from mesh import Mesh
 from metropole import prism, well
 from parts import STONE, WALL, shift
@@ -127,8 +126,6 @@ def rear(m, a, b, z0, z1, mat=RED, pitch=3.3, blind=(), start=None):
 
 def roof():
     m, rng = Mesh(), random.Random(26)
-    front = [(0, 6.9), (0, .4), (LENGTH, .4), (LENGTH, 6.9)]
-    slope(m, front[1:3], [(.1, CORN + .1), (1.7, FLAT)])
     # el testero lleva faldón de teja entre dos limas de piedra; el del norte, contra el pub, igual
     for x, s in ((0, 1), (LENGTH, -1)):
         q = [(x, .5, CORN + .1), (x + s * 1.6, 2.1, FLAT), (x + s * 1.6, 6.9, FLAT), (x, 6.9, CORN + .1)]

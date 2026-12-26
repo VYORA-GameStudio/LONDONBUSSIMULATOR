@@ -204,7 +204,7 @@ export const VIEWS: readonly View[] = [
   { name: 'La zona entera a vista de pájaro', x: 420, y: 230, z: 600, to: [185, 0, 300], fov: 50 },
   { name: 'Banco Drummonds desde Charing Cross', x: 58, y: null, z: -358, to: [43, 15.5, -330], fov: 76 },
   { name: 'Trafalgar Theatre', x: 72, y: null, z: -302, to: [55, 11.5, -294.8], fov: 74 },
-  { name: 'The Old Shades y Whitehall House', x: 62.5, y: null, z: -262, to: [87, 16.5, -269.5], fov: 82 },
+  { name: 'The Old Shades y Whitehall House', x: 69, y: null, z: -262, to: [87, 16.5, -269.5], fov: 90 },
   { name: '55 Whitehall', x: 91.5, y: null, z: -205, to: [111, 15.5, -212], fov: 84 },
   { name: '3-8 Whitehall Place', x: 168, y: null, z: -211, to: [137, 16, -212], fov: 76 },
   { name: '36 Whitehall, antigua Paymaster General’s Office', x: 119, y: null, z: -164, to: [96.5, 10.5, -156.4], fov: 66 },
