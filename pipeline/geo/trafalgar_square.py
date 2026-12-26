@@ -35,6 +35,7 @@ DECKS = [
 BASINS = [(-25, 34.4), (25.5, 34.7)]
 WATER = 9.72
 # pedestales: centro y semiejes de lo que no se atraviesa
+RAILS = [[(-71.5, 14.2), (-69.4, 14.2), (-69.4, 68.4), (-71.8, 68.4)]]  # verja de los patios de Canada House
 BLOCKS = [((-40.85, 59.1), (1.45, 2.4)), ((40.75, 59.35), (1.45, 2.65)), ((-40.4, 10.8), (1.35, 1.35)), ((40.1, 11.3), (1.35, 1.35)), ((6.4, -50.3), (1.6, 2.1)), ((-52.3, 97.6), (1, 1)), ((50.6, 97.4), (1, 1))]
 # contorno del suelo modelado alrededor: hasta donde llegan las bocacalles
 REACH = Polygon([(-60, -110), (-122, -45), (-133, 5), (-133, 98), (-96, 98), (-96, 150), (72, 150), (74, 182), (130, 182), (124, 112), (166, 104), (178, 60), (160, -10), (128, -100), (60, -110)])
@@ -58,7 +59,7 @@ def walls():
 def obstacles():
     """Lo que no se atraviesa, ya en (este, norte)."""
     blocks = [box(x - a, y - b, x + a, y + b) for (x, y), (a, b) in BLOCKS]
-    return [place(g) for g in (*getattr(walls(), "geoms", [walls()]), *blocks, *(basin(c, .45) for c in BASINS))]
+    return [place(g) for g in (*(Polygon(q) for q in RAILS), *getattr(walls(), "geoms", [walls()]), *blocks, *(basin(c, .45) for c in BASINS))]
 
 
 def decks():
