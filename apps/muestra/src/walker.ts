@@ -5,6 +5,9 @@ const EYE = 1.65;
 /** Hasta dónde se puede volar: fuera de la zona no hay nada que ver y costaría volver. */
 const CEILING = 420;
 
+/** `true` si el punto está dentro de un edificio, en el agua o a otra altura que `feet`, lo que se pisa ahora. */
+export type Blocked = (x: number, z: number, feet?: number) => boolean;
+
 /** Punto libre más cercano, en anillos de metro y medio. Si no hay ninguno, el mismo punto. */
 export function nearestFree(x: number, z: number, blocked: (x: number, z: number) => boolean, reach = 240): [number, number] {
   if (!blocked(x, z)) return [x, z];
@@ -38,11 +41,13 @@ export class Walker {
   readonly #step = new Vector3();
   /** Velocidad suavizada: derecha y adelante, en metros por segundo. */
   readonly #pace = new Vector3();
+  /** Altura del suelo que se pisa. */
+  #feet = 0;
   readonly #bounds: readonly [number, number, number, number];
   /** Devuelve `true` si el punto está dentro de un edificio. */
-  readonly #blocked: (x: number, z: number) => boolean;
+  readonly #blocked: Blocked;
 
-  constructor(camera: PerspectiveCamera, canvas: HTMLCanvasElement, terrain: Terrain, blocked: (x: number, z: number) => boolean, bounds: readonly [number, number, number, number]) {
+  constructor(camera: PerspectiveCamera, canvas: HTMLCanvasElement, terrain: Terrain, blocked: Blocked, bounds: readonly [number, number, number, number]) {
     this.#bounds = bounds;
     this.#camera = camera;
     this.#terrain = terrain;
@@ -98,7 +103,8 @@ export class Walker {
 
   place(x: number, y: number | null, z: number, yaw: number, pitch: number, fov: number): void {
     this.flying = y !== null;
-    this.#camera.position.set(x, y ?? this.#terrain.height(x, z) + EYE, z);
+    this.#feet = y === null ? this.#terrain.height(x, z) : y - EYE;
+    this.#camera.position.set(x, this.#feet + EYE, z);
     this.#camera.fov = fov;
     this.#camera.updateProjectionMatrix();
     [this.yaw, this.pitch] = [yaw, pitch];
@@ -109,8 +115,11 @@ export class Walker {
   land(): void {
     this.flying = false;
     const p = this.#camera.position;
+    const from = p.y - EYE; // se baja a lo que haya debajo: una pasarela o la calle
+    const below = (x: number, z: number): number => this.#terrain.height(x, z, from);
     const [x0, z0, x1, z1] = this.#bounds;
-    [p.x, p.z] = nearestFree(MathUtils.clamp(p.x, x0 + 2, x1 - 2), MathUtils.clamp(p.z, z0 + 2, z1 - 2), this.#blocked);
+    [p.x, p.z] = nearestFree(MathUtils.clamp(p.x, x0 + 2, x1 - 2), MathUtils.clamp(p.z, z0 + 2, z1 - 2), (x, z) => this.#blocked(x, z, below(x, z)));
+    this.#feet = below(p.x, p.z);
   }
 
   update(dt: number): void {
@@ -125,11 +134,13 @@ export class Walker {
     if (this.#pace.lengthSq() > 0) {
       this.#step.copy(this.#pace).multiplyScalar(dt).applyAxisAngle(this.#camera.up, this.yaw);
       const [x, z] = [p.x + this.#step.x, p.z + this.#step.z];
-      if (this.flying || !this.#blocked(x, z)) p.set(x, p.y, z);
-      else if (!this.#blocked(x, p.z)) p.x = x;
-      else if (!this.#blocked(p.x, z)) p.z = z;
+      if (this.flying || !this.#blocked(x, z, this.#feet)) p.set(x, p.y, z);
+      else if (!this.#blocked(x, p.z, this.#feet)) p.x = x;
+      else if (!this.#blocked(p.x, z, this.#feet)) p.z = z;
     }
-    const ground = this.#terrain.height(p.x, p.z) + (this.flying ? 0.4 : EYE);
+    // en vuelo se puede pasar por debajo de una pasarela; a pie cuenta el suelo que se pisa
+    this.#feet = this.#terrain.height(p.x, p.z, this.flying ? p.y - 0.4 : this.#feet);
+    const ground = this.#feet + (this.flying ? 0.4 : EYE);
     if (this.flying) p.y = Math.max(ground, p.y + (on('KeyE') - on('KeyQ') + this.rise) * speed * dt);
     if (this.flying) {
       const [x0, z0, x1, z1] = this.#bounds;

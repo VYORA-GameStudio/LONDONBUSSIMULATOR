@@ -1,4 +1,5 @@
 """Pruebas sin red: servidor simulado para los fallos de descarga, y reglas de fechas y alturas."""
+import ast
 import contextlib
 import datetime
 import email.message
@@ -20,6 +21,7 @@ import building_heights
 import common
 import fetch_lidar
 import fetch_tfl
+import hungerford
 
 
 def http_error(code):
@@ -148,6 +150,18 @@ class Sector(unittest.TestCase):
             if 2 * area / border < .6:
                 length += border / 2
         self.assertGreater(length, 550)
+
+    def test_pasarelas_como_el_modelo(self):
+        """El suelo pisable de las pasarelas y sus escaleras usa los mismos números que el modelo de Blender."""
+        source = (pathlib.Path(__file__).resolve().parents[2] / "blender" / "city" / "hungerford.py").read_text()
+        values = {t.id: n.value for n in ast.parse(source).body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)}
+        self.assertEqual(list(ast.literal_eval(values["STAIRS"]).values()), hungerford.STAIRS)
+        self.assertEqual(ast.literal_eval(values["FLIGHTS"]), hungerford.FLIGHTS)
+        for n in ast.parse(source).body:
+            if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Tuple) and isinstance(n.value, ast.Tuple):
+                values.update(zip([q.id for q in n.targets[0].elts], n.value.elts))
+        for name in ("DECK", "UP", "DOWN", "HALF"):
+            self.assertEqual(ast.literal_eval(values[name]), getattr(hungerford, name))
 
 
 if __name__ == "__main__":

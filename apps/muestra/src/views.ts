@@ -237,4 +237,13 @@ export const VIEWS: readonly View[] = [
   { name: 'Whitehall Court desde Horse Guards Avenue', x: 318, y: null, z: -84, to: [286, 24, -126], fov: 82 },
   { name: 'Pabellones de Whitehall Court', x: 352, y: 56, z: -118, to: [300, 47, -168], fov: 42 },
   { name: 'Whitehall Court a vista de pájaro', x: 202, y: 92, z: -92, to: [286, 36, -180], fov: 52 },
+  { name: 'Puente de Hungerford desde Victoria Embankment', x: 411, y: null, z: -262, to: [452, 17, -318], fov: 82 },
+  { name: 'Bajo el puente, en Victoria Embankment', x: 402, y: null, z: -292, to: [436, 9, -350], fov: 78 },
+  { name: 'Pasarela Golden Jubilee, aguas arriba', x: 520, y: 15.3, z: -247, to: [600, 17, -209.5], fov: 74 },
+  { name: 'Pasarela Golden Jubilee, aguas abajo', x: 560, y: 15.3, z: -283, to: [480, 17, -320], fov: 74 },
+  { name: 'Hungerford desde Waterloo Bridge', x: 703.3, y: 16.4, z: -638.4, to: [557, 16, -229], fov: 13.2 },
+  { name: 'Hungerford desde Waterloo Bridge, lado sur', x: 806, y: 16.6, z: -465.1, to: [604, 20, -135], fov: 21 },
+  { name: 'Hungerford desde Westminster Bridge', x: 573.2, y: 10.7, z: 326.9, to: [452, 22, -330], fov: 16.4 },
+  { name: 'Pilar de Brunel y mástiles gemelos', x: 672, y: 24, z: -300, to: [634, 17, -240], fov: 56 },
+  { name: 'Puente de Hungerford a vista de pájaro', x: 372, y: 92, z: -196, to: [505, 10, -290], fov: 56 },
 ];

@@ -201,13 +201,8 @@ def zig(paint, axis, y, mat):
 def lawns(s):
     """Césped real de Overture: tepe sobre la acera con encintado de granito; los caminos interiores son huecos."""
     m = Mesh()
-    for q in s.data["greens"]:
-        rings, borders = [], []
-        for k, source in enumerate([q["outline"], *q.get("holes", [])]):
-            line = street.resample([(x, street.NORTH - z) for x, z in source + source[:1]], 1.5 if len(source) < 40 else 3)[:-1]
-            line = line if (street.signed(line) > 0) == (k == 0) else line[::-1]  # el césped queda siempre a la izquierda
-            rings.append(line)
-            borders.append(street.offset(line, .16, True))
+    for rings in street.turf(s):
+        borders = [street.offset(line, .16, True) for line in rings]
         shape = (borders[0], borders[1:])
         xs, ys = zip(*rings[0])
         step = 2.2 if len(rings[0]) < 120 else 5

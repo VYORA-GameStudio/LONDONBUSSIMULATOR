@@ -168,3 +168,44 @@ test('el Victoria Memorial se sube por sus dos escalinatas y la verja cierra la 
   const forecourt: Point2 = [px - 0.5727 * 54 + 0.8198 * 20, pz - 0.8198 * 54 - 0.5727 * 20];
   assert.ok(solid(...forecourt), 'no se entra en la explanada');
 });
+
+test('las pasarelas Golden Jubilee se cruzan de orilla a orilla con sus escaleras, y por debajo se sigue andando por la calle', () => {
+  const long = sector.decks.filter(({ axis: [a, b], levels }) => levels.length === 1 && Math.hypot(b[0] - a[0], b[1] - a[1]) > 200);
+  const stairs = sector.decks.filter(({ levels }) => levels[0]! < 6 && levels.at(-1) === long[0]!.levels[0]);
+  assert.deepEqual([long.length, stairs.length], [2, 4]);
+  const solid = (x: number, z: number): boolean => sector.solids.some((s) => contains(s, x, z)) || sector.buildings.some((b) => contains(b.outline, x, z));
+  for (const { axis: [a, b], levels: [level] } of long) {
+    const ends = stairs.filter(({ axis: [, top] }) => Math.min(Math.hypot(top[0] - a[0], top[1] - a[1]), Math.hypot(top[0] - b[0], top[1] - b[1])) < 9);
+    assert.equal(ends.length, 2, 'una escalera en cada orilla');
+    const [from, to] = [...ends].sort((p, q) => p.axis[0][0] - q.axis[0][0]).map((d) => d.axis);
+    // de la acera a la otra orilla, siguiendo el eje
+    const route = [from![0], from![1], nearest(a, b, from![1]), nearest(a, b, to![1]), to![1], to![0]];
+    let feet = terrain.height(from![0][0], from![0][1], 6);
+    let wet = 0;
+    for (let i = 0; i < route.length - 1; i++) for (let t = 0; t < 1; t += 0.002) {
+      const [x, z] = [route[i]![0] + (route[i + 1]![0] - route[i]![0]) * t, route[i]![1] + (route[i + 1]![1] - route[i]![1]) * t];
+      const h = terrain.height(x, z, feet);
+      assert.ok(Math.abs(h - feet) < 0.45, `escalón de ${(h - feet).toFixed(2)} en (${x.toFixed(1)}, ${z.toFixed(1)})`);
+      assert.ok(!terrain.onWater(x, z, h) && contains(sector.outline, x, z), `cortado en (${x.toFixed(1)}, ${z.toFixed(1)})`);
+      feet = h;
+      if (h === level && sector.water.some((w) => contains(w.outline, x, z))) wet++;
+    }
+    assert.ok(wet > 200, 'casi todo el recorrido va sobre el río');
+    // al pie, la acera enlaza con el primer peldaño
+    for (const [foot, top] of [from!, to!]) {
+      const run = Math.hypot(foot[0] - top[0], foot[1] - top[1]);
+      const [x, z] = [foot[0] + ((foot[0] - top[0]) / run) * 0.8, foot[1] + ((foot[1] - top[1]) / run) * 0.8];
+      assert.ok(Math.abs(terrain.height(x, z) - terrain.height(...foot)) < 0.45 && !solid(x, z), `pie de escalera en (${x.toFixed(1)}, ${z.toFixed(1)}): ${terrain.height(x, z)} y ${terrain.height(...foot)}`);
+    }
+    // bajo la pasarela, en el Embankment, se pisa la calle; y desde el agua no se sube
+    const [ux, uz] = [(b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]), (b[1] - a[1]) / Math.hypot(b[0] - a[0], b[1] - a[1])];
+    const [x, z] = [a[0] + ux * 14, a[1] + uz * 14];
+    assert.ok(terrain.height(x, z, 4.8) < 6 && terrain.height(x, z) === level && !terrain.low(x, z, 4.8) && terrain.aloft(x, z, level!));
+    assert.ok(terrain.onWater(a[0] + ux * 120, a[1] + uz * 120, 4.8));
+  }
+});
+
+function nearest([ax, az]: Point2, [bx, bz]: Point2, [x, z]: Point2): Point2 {
+  const t = ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2);
+  return [ax + (bx - ax) * t, az + (bz - az) * t];
+}

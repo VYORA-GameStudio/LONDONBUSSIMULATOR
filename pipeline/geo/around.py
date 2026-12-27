@@ -240,15 +240,15 @@ def fences(layer, area, road, solid, wet):
     return out
 
 
-def dolphins(pools, solid):
-    """Farolas de delfines sobre el pretil del Támesis, cada 20 m (ritmo estimado)."""
+def dolphins(pools, solid, former):
+    """Farolas de delfines sobre el pretil del Támesis, cada 20 m (ritmo estimado); primero, las del tramo `former`."""
     out = []
     keep = solid.buffer(4).union(landing())
-    for kind, g in pools:
+    for kind, g in (*former, *pools):
         if kind == "river":
             for d in np.arange(0, g.exterior.length, 20):
                 p = g.exterior.interpolate(d)
-                if not keep.contains(p):
+                if not keep.contains(p) and all(np.hypot(p.x - x, p.y - y) > 14 for x, y in out):
                     out.append((p.x, p.y))
     return out
 
