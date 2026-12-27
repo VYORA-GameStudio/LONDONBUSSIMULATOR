@@ -246,4 +246,13 @@ export const VIEWS: readonly View[] = [
   { name: 'Hungerford desde Westminster Bridge', x: 573.2, y: 10.7, z: 326.9, to: [452, 22, -330], fov: 16.4 },
   { name: 'Pilar de Brunel y mástiles gemelos', x: 672, y: 24, z: -300, to: [634, 17, -240], fov: 56 },
   { name: 'Puente de Hungerford a vista de pájaro', x: 372, y: 92, z: -196, to: [505, 10, -290], fov: 56 },
+  { name: 'Estación de Charing Cross desde el Strand', x: 163, y: null, z: -506, to: [207, 24, -489], fov: 80 },
+  { name: 'Eleanor Cross', x: 187, y: null, z: -514, to: [198.5, 24.5, -498], fov: 74 },
+  { name: 'Charing Cross Hotel y Villiers Street', x: 222, y: null, z: -529, to: [238, 21, -491], fov: 80 },
+  { name: 'Villiers Street hacia el río', x: 262, y: null, z: -496, to: [345, 14, -424], fov: 70 },
+  { name: 'Proa de Embankment Place', x: 398, y: null, z: -372, to: [358, 22, -390], fov: 76 },
+  { name: 'Embankment Place desde la pasarela', x: 505.7, y: 13.7, z: -307.8, to: [322, 32, -368], fov: 34 },
+  { name: 'Embankment Place desde Westminster Bridge', x: 573.2, y: 10.7, z: 326.9, to: [327, 32, -362], fov: 9 },
+  { name: 'Estación de Charing Cross a vista de pájaro, río', x: 446, y: 82, z: -292, to: [290, 30, -415], fov: 46 },
+  { name: 'Estación de Charing Cross a vista de pájaro, Strand', x: 148, y: 78, z: -560, to: [255, 25, -440], fov: 52 },
 ];

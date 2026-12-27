@@ -1,0 +1,8 @@
+{
+  "title": "Embankment Place y viaducto de Charing Cross",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-27",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/embankment_place.py. Edificio de Terry Farrell y Ove Arup & Partners (1990), modelado a partir de LiDAR de la Environment Agency (OGL v3), Overture/OpenStreetMap (ODbL) y la consulta de fotografías del London View Management Framework. No se ha copiado ninguna imagen ni plano (docs/etapa-1/referencias.md)."
+}

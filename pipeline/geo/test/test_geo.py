@@ -18,6 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import building_heights
+import charing_cross
 import common
 import fetch_lidar
 import fetch_tfl
@@ -162,6 +163,14 @@ class Sector(unittest.TestCase):
                 values.update(zip([q.id for q in n.targets[0].elts], n.value.elts))
         for name in ("DECK", "UP", "DOWN", "HALF"):
             self.assertEqual(ast.literal_eval(values[name]), getattr(hungerford, name))
+
+    def test_estacion_como_el_modelo(self):
+        """El ancho del hotel es el mismo en los datos y en Blender, y la cruz queda delante de él."""
+        source = (pathlib.Path(__file__).resolve().parents[2] / "blender" / "city" / "station_hotel.py").read_text()
+        names = next(n for n in ast.parse(source).body if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Tuple) and n.targets[0].elts[0].id == "WIDTH")
+        self.assertEqual(ast.literal_eval(names.value)[0], charing_cross.WIDTH)
+        u, v = charing_cross.CROSS
+        self.assertTrue(0 < u < charing_cross.WIDTH and v < 0)
 
 
 if __name__ == "__main__":

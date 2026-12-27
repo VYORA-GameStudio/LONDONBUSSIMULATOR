@@ -14,6 +14,7 @@ from rasterio.features import geometry_mask
 from rasterio.transform import from_origin
 
 import around
+import charing_cross
 import hungerford
 import trafalgar_square as square
 from building_heights import raster
@@ -30,7 +31,7 @@ PARK, WEST, MARGIN = "St. James's Park", -985, 45  # el parque se suma entero al
 GROUND = (-1130, 340, EAST_EDGE, 1641)  # rejilla del terreno
 NORTHERN = shapely.Polygon([(-200, 1140), (150, 1140), (132, 1200), (112, 1262), (98, 1300), (80, 1320), (80, 1370), (-95, 1370), (-95, 1300), (-200, 1300)]).union(square.place(square.REACH)).union(shapely.Polygon([(100, 1340), (160, 1312), (262, 1290), (262, 1402), (190, 1452), (120, 1478), (100, 1420)])).union(shapely.Polygon([(98, 1190), (210, 1190), (282, 1225), (282, 1262), (262, 1300), (160, 1312), (98, 1342)])).union(shapely.Polygon([(255, 1212), (302, 1232), (338, 1256), (352, 1298), (346, 1334), (262, 1362), (255, 1300)]))  # The Mall con Admiralty Arch, Whitehall hasta el Ripley Building, Northumberland Avenue y Whitehall Place con Great Scotland Yard, hasta rodear el Corinthia
 NORTHERN = NORTHERN.union(shapely.Polygon([(276, 1140), (470, 1140), (478, 1285), (350, 1300), (330, 1285), (276, 1240)]))  # Whitehall Gardens y Victoria Embankment, frente al National Liberal Club
-NORTHERN = NORTHERN.union(hungerford.REACH)
+NORTHERN = NORTHERN.union(hungerford.REACH).union(charing_cross.REACH)
 E0, N0, DN = 530_000, 180_000, 179_000
 PHASES = {"lateral": "side", "peatones": "walk", "peatones-lateral": "walk-side", "peatones-todo": "walk-all"}  # fases del cruce de Horse Guards Avenue
 LANE = 3.1  # Whitehall se estrecha a 18,5 m al norte: seis carriles de 3,1 m
@@ -90,6 +91,7 @@ def ground(box, wet):
     deck = around.bridge_deck(9)
     fill(z, wet, corner, np.nan)
     fill(z, square.place(square.COURT.buffer(2)), corner, np.nan)  # el recinto hundido no debe rebajar las calles de alrededor
+    fill(z, charing_cross.footprint(), corner, np.nan)  # bajo la estación el modelo de terreno no es calle
     fill(z, shapely.Point(MEMORIAL).buffer(28.5), corner, 5.7)  # la plataforma del monumento no debe levantar la calzada de alrededor
     centre = [np.nanmedian(surface[int(corner[1] - y) - 3:int(corner[1] - y) + 4, int(x - corner[0])]) for x, y in ((x, 664.5 - (x - 341) / 50) for x in range(290, x1))]
     centre = np.convolve(np.pad(centre, 10, "edge"), np.ones(21) / 21, "valid")  # sin farolas ni autobuses
@@ -198,6 +200,7 @@ WHOLE = ("39703200", "6524eaae", "91155e67", "ec63d77c", "f128b9c9", "43b76f03",
          "e45d0a8d", "7edf2897", "7a7a8447", "ce82e1a4", "9a313f4a", "f09a4cb3",  # banco Drummonds con su vecino, Trafalgar Theatre, The Old Shades, Whitehall House y 55 Whitehall
          "f3f72ea9", "7bf98297", "c4175666",  # 36 Whitehall, RUSI y Gwydyr House
          "ed18b3d3", "a22d0b37",  # antiguos Hotel Victoria y Hotel Metropole (Corinthia)
+         charing_cross.CODE,
          "235b1c38", "a54c572d", "595ee7bb",  # Old Admiralty Building, Admiralty Citadel y Admiralty Arch
          "38a99856", "80df7839", "adbe5ea0",  # County Hall con su terraza y Old War Office
          PALACE, "d711565b", "0d66f518", "123e5f89", "d1032f3a", "0d3016a5", "23166628", "5db66eb3", "a4e59ecb", "50c8443b", "e3b44eb9", "75783360")  # hospital St Thomas'
@@ -288,7 +291,7 @@ def without_modelled(buildings):
     solids += [plan[c].difference(shapely.LineString(PASSAGE).buffer(1.6, cap_style="flat")) if plan[c].intersects(shapely.LineString(PASSAGE)) else plan[c] for c in (*EAST, *WHOLE)]
     under = shapely.union_all([shapely.Polygon(scene(g.exterior.coords)) for g in (*ARCHWAYS, *FOOTWAYS)])
     solids = [s.difference(under) if s.intersects(under) else s for s in solids]
-    solids += [shapely.Polygon(scene(q)) for q in (*RIPLEY_PLAN, *COTTAGE, ADMIRALTY.exterior.coords[:-1], VENT, CORE.exterior.simplify(.3).coords[:-1], *(shapely.Point(p).buffer(2.1, 3).exterior.coords[:-1] for p in LIONS.values()), DOVER[0], *(g.exterior.coords[:-1] for g in (*square.obstacles(), *hungerford.solids())))]
+    solids += [shapely.Polygon(scene(q)) for q in (*RIPLEY_PLAN, *COTTAGE, ADMIRALTY.exterior.coords[:-1], VENT, CORE.exterior.simplify(.3).coords[:-1], *(shapely.Point(p).buffer(2.1, 3).exterior.coords[:-1] for p in LIONS.values()), DOVER[0], *(g.exterior.coords[:-1] for g in (*square.obstacles(), *hungerford.solids(), *charing_cross.solids())))]
     out = [[[round(x, 2), round(z, 2)] for x, z in g.exterior.simplify(.1).coords[:-1]] for s in solids for g in getattr(s, "geoms", [s]) if g.area > 5]
     out += [[[round(x, 2), round(z, 2)] for x, z in scene(q)] for q in DOVER[1:]]
     return keep, out
@@ -344,7 +347,7 @@ def main():
     road, splits = around.rework(road, tracks, solid)
     road = shapely.union_all([road, *ARCHWAYS, MOUTH]).difference(shapely.union_all(FOOTWAYS))
     road = shapely.union_all([road, road.buffer(1).buffer(-1).intersection(MOUTH.buffer(4))])  # solo aquí: cerrar toda la calzada borraría los separadores del carril bici
-    paint = around.strokes(road, tracks, splits, layer, shapely.union_all([core, square.place(square.REACH), hungerford.REACH])) + square.strokes(road, layer)
+    paint = around.strokes(road, tracks, splits, layer, shapely.union_all([core, square.place(square.REACH), hungerford.REACH, charing_cross.REACH])) + square.strokes(road, layer)
     paint += [("eje", shapely.LineString([arch(s * 3.73, -4), arch(s * 3.6, -34)])) for s in (-1, 1)]  # separan los carriles que entran en cada arco
     paint.append(("paso", shapely.LineString(hungerford.WALK)))
     props, court = [], square.place(square.COURT)
@@ -450,6 +453,9 @@ def main():
                       {"id": "liberal-club", "asset": "buildings/liberal_club", "at": [300, -245], "toward": [400, -245], "base": 0, "origin": "real+estimado"},
                       {"id": "whitehall-court", "asset": "buildings/whitehall_court", "at": [280, -170], "toward": [380, -170], "base": 0, "origin": "real+estimado"},
                       {"id": "hungerford", "asset": "buildings/hungerford", "at": scene([hungerford.ORIGIN])[0], "toward": scene([hungerford.at(100, 0)])[0], "base": 0, "origin": "real+estimado"},
+                      {"id": "embankment-place", "asset": "buildings/embankment_place", "at": scene([charing_cross.at(69.8, 0)])[0], "toward": scene([charing_cross.at(0, 0)])[0], "base": 0, "origin": "real+estimado"},
+                      {"id": "station-hotel", "asset": "buildings/station_hotel", "at": scene([charing_cross.at(69.8, 0)])[0], "toward": scene([charing_cross.at(0, 0)])[0], "base": 0, "origin": "real+estimado"},
+                      {"id": "eleanor-cross", "asset": "buildings/eleanor_cross", "at": scene([charing_cross.at(*charing_cross.CROSS)])[0], "toward": scene([charing_cross.at(0, -18.7)])[0], "base": 0, "origin": "real+estimado"},
                       {"id": "duck-island", "asset": "buildings/duck_island", "at": [-121.84, 112.76], "toward": [-38.44, 167.96], "base": 2.35, "origin": "real+estimado"},
                       {"id": "blue-bridge", "asset": "buildings/blue_bridge", "at": scene(BLUE)[0], "toward": scene(BLUE)[1], "base": 0, "origin": "real+estimado"},
                       {"id": "buckingham-palace", "asset": "buildings/buckingham_palace", "at": scene([FRONT])[0], "toward": scene([beside(FRONT, 107.7, 0)])[0], "base": 6.2, "origin": "real+estimado"},
