@@ -5,7 +5,8 @@ en una torre poligonal de campanario gótico con aguja cónica; ventanas tripart
 De una descripción de 1890: torre de 180 pies en el ángulo noreste, con la entrada debajo.
 De una fotografía (Geograph 4771434, por Commons): cotas de cada planta, dibujo de la torre, orden de miradores y paños en Whitehall Place y silueta de los hastiales, a 26,9 píxeles por metro en la torre.
 Del LiDAR de 1 m: azotea a 39, bordes a 35-37, patio cubierto a 24,5 y terraza a 9.
-Estimado: frentes al río y a Whitehall Court, que repiten las piezas de Whitehall Place, porche de la torre, muro de la terraza y todo lo que tapa el árbol de la foto.
+De la fotografía 21B.1 del London View Management Framework: hastiales y ejes del frente al río y cotas del campanario.
+Estimado: plantas bajas al río y frente a Whitehall Court, que repiten las piezas de Whitehall Place, porche de la torre, muro de la terraza y todo lo que tapa el árbol de la foto.
 """
 import math
 import random
@@ -31,7 +32,7 @@ EAST = (L(313.9, 1220), L(323.9, 1264))
 ROWS = {
     "n": (NORTH, (("G", .4, 6.2), ("P", 6.6, 4.75), ("P", 11.35, 4.75), ("G", 16.1, 6.2), ("P", 22.3, 4.7), ("P", 27.0, 4.7))),
     "w": (WEST, (("P", 0, 5.0), ("P", 5.0, 5.0), ("G", 10.0, 6.2), ("P", 16.2, 6.65))),
-    "e": (EAST, (("P", 0, 4.5), ("G", 4.5, 6.2), ("P", 10.7, 4.7), ("P", 15.4, 4.7), ("G", 20.1, 6.2), ("P", 26.3, 4.7), ("P", 31.0, 4.7), ("G", 35.7, 6.2))),
+    "e": (EAST, (("P", 0, 3.8), ("T", 3.8, 6.2), ("P", 10.0, 4.5), ("P", 14.5, 4.5), ("T", 19.0, 6.2), ("P", 25.2, 5.25), ("P", 30.45, 5.25), ("G", 35.7, 6.2))),
 }
 BAY = [(.35, 0), (1.5, -1.55), (4.7, -1.55), (5.85, 0)]
 
@@ -81,7 +82,31 @@ def panel(w, rng):
     return m
 
 
-def pavilion(w, rng):
+def peaked(m, w, c):
+    """Hastial triangular del frente al río: arco ciego, ventana doble, faldones cóncavos y edículo."""
+    slope = [(c - .85 - (c - .95) * (1 - t) ** 1.25, TOP + 3.9 * t) for t in (i / 7 for i in range(8))]
+    half = [(.1, TOP - .1), *slope, (c - .85, 41.0), (c - .6, 41.0), (c - .55, 41.6), (c, 41.9)]
+    m.polygon([*half, *[(w - x, z) for x, z in half[-2::-1]]], 0, .5, STONE, True)
+    for s in (-1, 1):
+        x = c + s * .42
+        m.box(x - .24, x + .24, -.03, 0, 37.9, 39.3, p.GLASS, "b")
+        m.box(x - .34, x + .34, -.1, 0, 37.75, 37.9, STONE, "b")
+        m.box(x - .34, x + .34, -.08, 0, 39.3, 39.45, STONE, "b")
+        p.urn(m, c + s * (c - .25), .25, TOP, 1.3)
+    line = [(c - 1.9 * math.cos(math.pi * i / 10), TOP + .1 + 1.25 * math.sin(math.pi * i / 10)) for i in range(11)]
+    for (ax, az), (bx, bz) in zip(line, line[1:]):
+        m.face([(ax, -.14, az), (bx, -.14, bz), (bx, -.14, bz + .24), (ax, -.14, az + .24)], STONE)
+        m.face([(ax, -.14, az + .24), (bx, -.14, bz + .24), (bx, 0, bz + .24), (ax, 0, az + .24)], STONE)
+        m.face([(bx, -.14, bz), (ax, -.14, az), (ax, 0, az), (bx, 0, bz)], STONE)
+    k.string(m, [(0, 0), (w, 0)], TOP - .05, .14, .2)
+    k.string(m, [(c - .85, 0), (c + .85, 0)], 39.95, .12, .18)
+    m.lathe([(.3, 41.75), (.3, 41.9), (.16, 42.0), (.24, 42.3), (.02, 42.6)], (c, .25), STONE, 8)
+    for a, b in (((.4, 36.3), (c, 40.8)), ((c, 40.8), (w - .4, 36.3))):
+        m.face([(a[0], .5, a[1]), (b[0], .5, b[1]), (b[0], 7.5, b[1]), (a[0], 7.5, a[1])], SLATE)
+    m.face([(w - .4, 7.5, 36.3), (.4, 7.5, 36.3), (c, 7.5, 40.8)], SLATE)
+
+
+def pavilion(w, rng, plain=False):
     """Cuerpo de hastial con mirador ochavado de tres plantas y galería encima."""
     m, c = Mesh(), w / 2
     # muro del fondo, visible solo desde la galería hacia arriba
@@ -112,6 +137,9 @@ def pavilion(w, rng):
     k.wall(m, 0, w, CORN, TOP, 0, [cross(m, c, 2.5, 33.3, 35.0, rng, lights=3, frame=.14), *(cross(m, c + s * 2.35, .75, 33.4, 34.9, rng, lights=1, frame=.1) for s in (-1, 1))], WALL, .32, STONE, 1.6)
     for x in (.18, 1.35, w - 1.35, w - .18):
         k.shaft(m, x, 0, CORN + 1, TOP - .1, .3, .12)
+    if plain:
+        peaked(m, w, c)
+        return m
     p.pediment(m, c, 35.35, 2.9, -.05, .3, True)
     # hastial con hombros curvos y edículo
     arcs = [(.45 + 1.25 * math.sin(q), 37.0 + 1.5 * (1 - math.cos(q))) for q in (math.pi * i / 12 for i in range(7))]
@@ -227,6 +255,16 @@ def tower():
     deck(porch, path, 14.15)
     deck(porch, path, 13.0, mat=STONE)
     m.add(porch, Matrix.Rotation(math.radians(125), 4, "Z"))
+    # cotas del cuerpo alto, según la fotografía 21B.1 del London View Management Framework
+    marks = ((36.9, 36.9), (40.4, 39.7), (46.3, 44.7), (48.8, 47.2), (53.7, 53.7), (99, 99))
+
+    def level(z):
+        for (a, u), (b, v) in zip(marks, marks[1:]):
+            if a <= z <= b:
+                return u + (z - a) * (v - u) / (b - a)
+        return z
+
+    m.verts = [(x, y, level(z)) for x, y, z in m.verts]
     return m
 
 
@@ -319,8 +357,8 @@ def terrace():
 
 def build(define, put):
     rng, made = random.Random(1884), {}
-    make = {"P": lambda: panel(P, random.Random(5)), "G": lambda: pavilion(G, random.Random(6))}
-    size = {"P": P, "G": G}
+    make = {"P": lambda: panel(P, random.Random(5)), "G": lambda: pavilion(G, random.Random(6)), "T": lambda: pavilion(G, random.Random(6), True)}
+    size = {"P": P, "G": G, "T": G}
     trim = Mesh()
     for (a, b), row in ROWS.values():
         at, _ = span(a, b)

@@ -4,6 +4,7 @@ import datetime
 import email.message
 import io
 import json
+import math
 import pathlib
 import sys
 import tempfile
@@ -134,6 +135,19 @@ class Heights(unittest.TestCase):
         self.assertEqual(building_heights.classify(np.r_[np.full(80, 12.0), np.full(20, 65.0)])[0], "dudoso")  # grúa o torre
         self.assertEqual(building_heights.classify(np.zeros(100))[0], "sin_dato")
         self.assertEqual(building_heights.classify(np.full(100, np.nan))[0], "sin_dato")
+
+
+class Sector(unittest.TestCase):
+    def test_separadores_del_carril_bici(self):
+        """Puente de Westminster y Embankment: medio metro de ancho que un suavizado de la calzada puede borrar."""
+        path = pathlib.Path(__file__).resolve().parents[3] / "assets-src" / "sectors" / "parliament-street.json"
+        length = 0
+        for block in json.loads(path.read_text())["blocks"]:
+            sides = list(zip(block["outline"], block["outline"][1:] + block["outline"][:1]))
+            area, border = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in sides)) / 2, sum(math.dist(a, b) for a, b in sides)
+            if 2 * area / border < .6:
+                length += border / 2
+        self.assertGreater(length, 550)
 
 
 if __name__ == "__main__":

@@ -369,7 +369,16 @@ Fichas de Historic England, leídas en extracto; fotografías de Wikipedia, solo
 - **Documentado:** Alfred Waterhouse, 1884-87; piedra de Portland y pizarra, cinco y seis plantas, hastiales y mansarda, frente quebrado a Whitehall Place, ventanas tripartitas, galerías en las plantas altas, miradores ochavados de tres plantas, torre poligonal de campanario con aguja cónica y terraza a los jardines ([ficha 1066072](https://historicengland.org.uk/listing/the-list/list-entry/1066072), en extracto). Torre de 180 pies en el ángulo noreste, con la entrada debajo ([Victorian Web](https://www.victorianweb.org/art/architecture/clubs/10.html), en extracto).
 - **De una fotografía** ([Geograph, por Commons](https://commons.wikimedia.org/wiki/File:National_Liberal_Club,_Whitehall_Place_(geograph_4771434).jpg), solo como referencia): cotas de planta, dibujo de la torre y orden de miradores y paños en Whitehall Place. La escala sale de los 180 pies y da un hastial a 42 m sobre el nivel del mar; el LiDAR da 42-43.
 - **Medido:** azotea a 39 m, bordes a 35-37, patio cubierto a 24,5 y terraza a 9. El LiDAR no recoge la torre: en su sitio hay un hueco.
-- **Estimado:** frentes al río y a Whitehall Court, chaflán, porche de la torre, muro de la terraza, chimeneas y número de caras de la torre, que se ha tomado de doce.
+- **De la foto 21B.1 del London View Management Framework** (véase Whitehall Court): hastiales triangulares y ejes del frente al río, y cotas del campanario, que estaba 1,5 m alto.
+- **Estimado:** plantas bajas al río y frente a Whitehall Court, chaflán, porche de la torre, muro de la terraza, chimeneas y número de caras de la torre, que se ha tomado de doce.
+
+## Whitehall Court
+
+- **Documentado:** Thomas Archer y A. Green, 1884; piedra de Portland y pizarra, ocho y nueve plantas sobre sótano y una o dos de áticos, detalles de los castillos del Loira, dos pabellones principales a los jardines y cuatro a la calle, el mayor con cuerpos laterales de cúpula, tres puertas con marquesina de hierro y vidrio y bosque de chimeneas ([ficha 1266894](https://historicengland.org.uk/listing/the-list/list-entry/1266894), en extracto).
+- **Medido sobre una fotografía:** la 21B.1 del [London View Management Framework](https://www.london.gov.uk/media/75917/download), de la Alcaldía de Londres, solo como referencia. Publica posición, altura y rumbo de la cámara (530630.5, 180044.5; 7 m; 293,6°). Al ajustarla a la planta sale un rumbo de 293,8°, y las azoteas coinciden con el LiDAR. De ahí salen anchos, cotas, ventanas y remates del frente al río: cornisa a 36,9 m, pabellones mayores a 41, linternas a 62 y espigas a 68.
+- **Medido con LiDAR:** azoteas y áticos, patio, terrazas a 10 m y sitio de los pabellones del lado de la calle, que coinciden con los tejados que asoman en la foto.
+- **Estimado:** frentes a la calle y a Horse Guards Avenue, plantas que tapan los árboles, sitio y dibujo de las puertas y marquesinas, chimeneas interiores y muros de las terrazas.
+- **Calle:** Whitehall Court desemboca en Horse Guards Avenue según su eje y sus dos bordillos de Overture; el ancho del empalme es estimado.
 
 ## Distancias
 
