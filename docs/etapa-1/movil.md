@@ -114,3 +114,7 @@ Los dos archivos lejanos se descargan siempre. Pesaban 10,0 y 2,9 MB y ahora 5,3
 - Los materiales de color liso no llevan coordenadas de textura.
 
 En doce vistas comparadas antes y después cambia como mucho el 0,3 % de los puntos de la imagen. Falta medir en un teléfono real si se nota al cargar.
+
+## Con el menú y el interior del autobús (27-12-2026)
+
+El menú aparece tras descargar 1,9 MB. «Jugar» descarga unos 40 MB más, con la barra a la vista. A bordo, la vista más cargada llega a 380 órdenes y 1,86 millones de triángulos en calidad media, dentro de los topes de 500 y 2 millones. **Falta probarlo en tu teléfono.**
