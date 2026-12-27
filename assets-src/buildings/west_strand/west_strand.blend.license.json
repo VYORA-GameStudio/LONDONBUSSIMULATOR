@@ -1,0 +1,8 @@
+{
+  "title": "Bloque de John Nash en el Strand (Coutts)",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-27",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/west_strand.py. Arquitectura de John Nash y William Herbert (1830-32), sin derechos vigentes; el centro acristalado de Frederick Gibberd (1974-78) se representa como edificio visible desde la calle, sin rótulos ni marcas. Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3); consultadas las fotografías y la planta del documento de LOM de 2022 presentado a Westminster. No se ha copiado ninguna imagen ni plano (docs/etapa-1/referencias.md)."
+}

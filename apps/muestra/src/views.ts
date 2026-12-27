@@ -261,4 +261,9 @@ export const VIEWS: readonly View[] = [
   { name: 'Estación de Embankment desde el río', x: 441.1, y: null, z: -368.4, to: [416.6, 8.5, -367.9], fov: 58 },
   { name: 'Estación de Embankment desde Villiers Street', x: 383.4, y: null, z: -393.7, to: [396.7, 8, -377.4], fov: 62 },
   { name: 'Playhouse y Embankment a vista de pájaro', x: 408, y: 50, z: -272, to: [364, 8, -362], fov: 62 },
+  { name: 'Torreones de Nash en el Strand', x: 169, y: null, z: -507, to: [177, 21.5, -531], fov: 80 },
+  { name: 'Coutts desde la estación de Charing Cross', x: 214, y: null, z: -532, to: [208, 20, -555], fov: 78 },
+  { name: 'Adelaide Street', x: 151, y: null, z: -585, to: [163, 20.5, -570], fov: 86 },
+  { name: 'William IV Street', x: 236, y: null, z: -614.5, to: [214, 20, -610], fov: 84 },
+  { name: 'Bloque de Nash a vista de pájaro', x: 120, y: 78, z: -480, to: [205, 20, -562], fov: 52 },
 ];

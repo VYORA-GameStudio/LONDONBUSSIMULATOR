@@ -67,9 +67,9 @@ def cut(points, x, keep):
     return clean if len(clean) > 2 else None
 
 
-def bend(flat, start):
+def bend(flat, start, on=on, step=None):
     """Dobla una pieza recta sobre la planta; las caras largas se trocean para seguir la curva."""
-    m, step = Mesh(), 1.5 if p.Detail.far else .75
+    m, step = Mesh(), step or (1.5 if p.Detail.far else .75)
     index = {}
 
     def vertex(q, tag):

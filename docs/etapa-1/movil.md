@@ -102,3 +102,13 @@ Los tres modelos nuevos suman 2,9 MB, pero solo se descargan al acercarse; `lod2
 ## Con el Playhouse y la estación de Embankment (27-12-2026)
 
 Los dos modelos suman 2,4 MB y se descargan al acercarse. `lod2.glb` queda en 9,97 millones de bytes (9,5 MB de 1.024 × 1.024), cerca de su tope de 10: la próxima ampliación tendrá que aligerarlo o repartirlo.
+
+## Versión lejana más ligera (27-12-2026)
+
+Los dos archivos lejanos se descargan siempre. Pesaban 10,0 y 2,9 MB y ahora 5,3 y 1,6, ya con el bloque de Nash dentro. En la web viajan comprimidos: antes de añadirlo, de 4,3 a 2,5 MB y de 1,2 a 0,7. Los cambios:
+
+- Las formas se guardan en metros sobre una cuadrícula de 3 cm (6 cm en la del horizonte). Así se reconocen como iguales piezas que antes solo se diferenciaban en la escala: de 449.525 triángulos distintos a 339.605.
+- El tono de cada vértice es un número de una paleta, y no tres.
+- Los materiales de color liso no llevan coordenadas de textura.
+
+En doce vistas comparadas antes y después cambia como mucho el 0,3 % de los puntos de la imagen. Falta medir en un teléfono real si se nota al cargar.
