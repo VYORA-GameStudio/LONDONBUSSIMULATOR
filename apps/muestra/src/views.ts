@@ -231,4 +231,10 @@ export const VIEWS: readonly View[] = [
   { name: 'Jardines de Whitehall y National Liberal Club desde el río', x: 432, y: 44, z: -236, to: [322, 17, -248], fov: 58 },
   { name: 'Victoria Embankment junto a los jardines', x: 384, y: null, z: -262, to: [362, 5, -170], fov: 66 },
   { name: 'National Liberal Club a vista de pájaro', x: 262, y: 74, z: -312, to: [306, 26, -250], fov: 54 },
+  { name: 'Whitehall Court desde Jubilee Gardens', x: 630.5, y: 7, z: -44.5, to: [304, 30, -178], fov: 21 },
+  { name: 'Whitehall Court desde los jardines', x: 352, y: null, z: -142, to: [300, 30, -166], fov: 80 },
+  { name: 'Calle Whitehall Court', x: 246, y: null, z: -132, to: [268, 17, -200], fov: 78 },
+  { name: 'Whitehall Court desde Horse Guards Avenue', x: 318, y: null, z: -84, to: [286, 24, -126], fov: 82 },
+  { name: 'Pabellones de Whitehall Court', x: 352, y: 56, z: -118, to: [300, 47, -168], fov: 42 },
+  { name: 'Whitehall Court a vista de pájaro', x: 202, y: 92, z: -92, to: [286, 36, -180], fov: 52 },
 ];

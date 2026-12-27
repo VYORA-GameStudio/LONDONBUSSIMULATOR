@@ -1,0 +1,8 @@
+{
+  "title": "Whitehall Court",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-27",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/whitehall_court.py. Arquitectura de Thomas Archer y A. Green (1884), sin derechos vigentes. Compuesto a partir de la ficha 1266894 de Historic England y tras consultar una fotografía del London View Management Framework. No se ha copiado ninguna imagen. Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3) (docs/etapa-1/referencias.md)."
+}
