@@ -1,14 +1,16 @@
-# Autobús del jugador: exterior
+# Autobús del jugador
 
-New Routemaster modelado por script. Fases A a C de [`02-autobus.md`](../preproduction/02-autobus.md); **exterior aprobado por el usuario el 25-12-2026**. El interior es provisional (colección `interior_provisional`).
+New Routemaster modelado por script. Fases A a C de [`02-autobus.md`](../preproduction/02-autobus.md); **exterior aprobado por el usuario el 25-12-2026**. El interior detallado (fases D y E) es del 27-12-2026 y está **pendiente de tu aprobación**.
 
 - Fuente editable: `assets-src/buses/player/new_routemaster.blend`.
 - Para el juego: `assets-src/buses/player/exterior.glb` y `assets-src/buses/lod1/exterior.glb`.
 - Reconstruir todo: `blender -b --factory-startup -P pipeline/blender/bus/build.py`. **Sobrescribe el `.blend`**: los cambios a mano deben guardarse con otro nombre o llevarse al script.
+- Solo el interior: `pipeline/blender/bus/build_interior.sh <blender>`, que escribe `interior.blend` e `interior.glb`.
 
 | | Triángulos | Máximo | MB | Máximo |
 |---|---|---|---|---|
 | Exterior | 74.305 | 80.000 | 3,53 | 8 |
+| Interior y puesto de conducción | 99.454 | 100.000 | 1,12 | 8 |
 | LOD1 | 24.130 | 25.000 | 1,19 | 3 |
 
 ## Cotas
@@ -74,10 +76,27 @@ En las fotos se ve que la puerta central se abre por fuera y que la delantera qu
 - Sin logotipos, publicidad, operador ni pegatinas de aviso, a propósito. El destino es el terminal de cada sentido según las paradas de TfL, «Grosvenor Road» o «Royal Free Hospital»; el texto exacto del rótulo real no está comprobado, y la matrícula, «LBS 024», ficticia. El rótulo usa Inter (SIL OFL), no la letra de TfL.
 - El freno y la posición comparten piloto en el real; aquí `light_brake` es solo la tercera luz y para frenar hay que subir también `light_tail`.
 - Las cámaras exteriores y las tapas de servicio están simplificadas. No se ha modelado la variante con la puerta trasera cerrada de fábrica.
-- Interior, asientos, escaleras y puesto de conducción: volumen creíble, sin medir. Se rehacen en las fases D y E.
+- El interior sencillo que va dentro de `exterior.glb` se ve solo desde más de 16 m.
 - Probado en Three.js con WebGL por software. Falta verlo en el PC del usuario y con WebGPU.
 
 - El posible registro del diseño exterior sigue sin comprobar (ver `02-autobus.md`). Es una decisión del usuario antes de publicar.
+
+## Interior
+
+Se carga aparte, cuando estás a menos de 32 m de un autobús, y lo comparten los dos.
+
+| Parte | Según las fotos | Estimado |
+|---|---|---|
+| Asientos | 62 plazas por parejas, respaldo gris, baranda oscura con codo dorado y barra que sube al techo en filas alternas | Reparto exacto del piso bajo y medidas |
+| Revestimientos | Paneles granates bajo las ventanas, techo crema con ranuras, junquillo granate, focos redondos y rejillas | Altura de las juntas y número de focos |
+| Escaleras | Peldaños ranurados marrones con canto blanco y amarillo, pasamanos dorados, antepecho granate | Son rectas: en el real, los primeros peldaños giran |
+| Lectores y pulsadores | Cápsula granate con pantalla y disco amarillo; pulsador rojo en la barra | Sitio exacto |
+| Puesto de conducción | — | **Todo.** Commons limitó las consultas y no he podido ver ninguna foto de la cabina: volante, relojes, pantallas, teclas, butaca y mampara son una composición verosímil, no una copia |
+
+- **La tela es un dibujo propio** (abanicos rojos y grises). La del autobús real tiene derechos de autor, así que se parecen en el color, no en el dibujo.
+- Las pantallas y los relojes son dibujos fijos, sin marcas. Se moverán cuando se pueda conducir.
+- La luz del día que entra por los cristales se calcula en Blender y se guarda en los vértices.
+- Las pantallas de próxima parada dicen solo «24».
 
 ## Fotografías usadas
 
@@ -98,3 +117,20 @@ Solo como guía visual y para medir. Ninguna foto ni recorte está en el reposit
 | [Boris bus comparison](https://commons.wikimedia.org/wiki/File:Boris_bus_comparison.jpg) | Andrew Davidson at en.wikipedia | CC BY-SA 3.0 | consulta |
 | [Boris bus front](https://commons.wikimedia.org/wiki/File:Boris_bus_front.jpg) | Andrew Davidson at en.wikipedia | CC BY-SA 3.0 | medida |
 | [Boris bus rear](https://commons.wikimedia.org/wiki/File:Boris_bus_rear.jpg) | Andrew Davidson at en.wikipedia | CC BY-SA 3.0 | medida |
+| [Arriva London bus LT1 (LT61 AHT) 2011 New Bus for London, Sutton, 7 January 2012 detail (01)](https://commons.wikimedia.org/wiki/File:Arriva_London_bus_LT1_%28LT61_AHT%29_2011_New_Bus_for_London,_Sutton,_7_January_2012_detail_%2801%29.jpg) | Charlotte Gilhooly | CC BY-SA 2.0 | interior |
+| [Arriva London bus LT1 (LT61 AHT) 2011 New Bus for London, Sutton, 7 January 2012 detail (03)](https://commons.wikimedia.org/wiki/File:Arriva_London_bus_LT1_%28LT61_AHT%29_2011_New_Bus_for_London,_Sutton,_7_January_2012_detail_%2803%29.jpg) | Charlotte Gilhooly | CC BY-SA 2.0 | interior |
+| [Arriva London bus LT1 (LT61 AHT) 2011 New Bus for London, Sutton, 7 January 2012 detail (05)](https://commons.wikimedia.org/wiki/File:Arriva_London_bus_LT1_%28LT61_AHT%29_2011_New_Bus_for_London,_Sutton,_7_January_2012_detail_%2805%29.jpg) | Charlotte Gilhooly | CC BY-SA 2.0 | interior |
+| [Arriva London bus LT1 (LT61 AHT) 2011 New Bus for London, Sutton, 7 January 2012 detail (06)](https://commons.wikimedia.org/wiki/File:Arriva_London_bus_LT1_%28LT61_AHT%29_2011_New_Bus_for_London,_Sutton,_7_January_2012_detail_%2806%29.jpg) | Charlotte Gilhooly | CC BY-SA 2.0 | interior |
+| [Arriva London bus LT1 (LT61 AHT) 2011 New Bus for London, Sutton, 7 January 2012 detail (09)](https://commons.wikimedia.org/wiki/File:Arriva_London_bus_LT1_%28LT61_AHT%29_2011_New_Bus_for_London,_Sutton,_7_January_2012_detail_%2809%29.jpg) | Charlotte Gilhooly | CC BY-SA 2.0 | interior |
+| [Arriva London LT class bus, route 38, 16 April 2013 (1)](https://commons.wikimedia.org/wiki/File:Arriva_London_LT_class_bus,_route_38,_16_April_2013_%281%29.jpg) | bob walker | CC BY-SA 2.0 | interior |
+| [Arriva London LT class bus, route 38, 16 April 2013 (2)](https://commons.wikimedia.org/wiki/File:Arriva_London_LT_class_bus,_route_38,_16_April_2013_%282%29.jpg) | bob walker | CC BY-SA 2.0 | interior |
+| [Arriva London LT class bus, route 38, 16 April 2013 (3)](https://commons.wikimedia.org/wiki/File:Arriva_London_LT_class_bus,_route_38,_16_April_2013_%283%29.jpg) | bob walker | CC BY-SA 2.0 | interior |
+| [Arriva London LT class bus, route 38, 16 April 2013 (4)](https://commons.wikimedia.org/wiki/File:Arriva_London_LT_class_bus,_route_38,_16_April_2013_%284%29.jpg) | bob walker | CC BY-SA 2.0 | interior |
+| [Arriva London LT class bus, route 38, 16 April 2013 (5)](https://commons.wikimedia.org/wiki/File:Arriva_London_LT_class_bus,_route_38,_16_April_2013_%285%29.jpg) | bob walker | CC BY-SA 2.0 | interior |
+| [Arriva London LT class bus, route 38, 16 April 2013 (6)](https://commons.wikimedia.org/wiki/File:Arriva_London_LT_class_bus,_route_38,_16_April_2013_%286%29.jpg) | bob walker | CC BY-SA 2.0 | interior |
+| [Arriva London bus LT2 (LT61 BHT), route 38, 3 February 2013 (03)](https://commons.wikimedia.org/wiki/File:Arriva_London_bus_LT2_%28LT61_BHT%29,_route_38,_3_February_2013_%2803%29.jpg) | David Anstiss | CC BY-SA 2.0 | interior |
+| [Arriva London bus LT2 (LT61 BHT), route 38, 3 February 2013 (04)](https://commons.wikimedia.org/wiki/File:Arriva_London_bus_LT2_%28LT61_BHT%29,_route_38,_3_February_2013_%2804%29.jpg) | David Anstiss | CC BY-SA 2.0 | interior |
+| [Arriva London bus LT2 (LT61 BHT), route 38, 3 February 2013 (05)](https://commons.wikimedia.org/wiki/File:Arriva_London_bus_LT2_%28LT61_BHT%29,_route_38,_3_February_2013_%2805%29.jpg) | David Anstiss | CC BY-SA 2.0 | interior |
+| [Arriva London LT7 LT12 GHT interior](https://commons.wikimedia.org/wiki/File:Arriva_London_LT7_LT12_GHT_interior.jpg) | Matty | CC BY 2.0 | interior |
+| [Arriva London LT7 LT12 GHT interior 2](https://commons.wikimedia.org/wiki/File:Arriva_London_LT7_LT12_GHT_interior_2.jpg) | Matty | CC BY 2.0 | interior |
+| [Metroline LT class bus interior, route 24, 22 June 2013 (2)](https://commons.wikimedia.org/wiki/File:Metroline_LT_class_bus_interior,_route_24,_22_June_2013_%282%29.jpg) | Tom Page | CC BY-SA 2.0 | interior |

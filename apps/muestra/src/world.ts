@@ -374,13 +374,17 @@ export class World {
   }
 
   /** Espera a que llegue lo cercano; con `ahead`, también lo que se pide por adelantado. Si no hay conexión, no se queda esperando. */
-  async settle(eye: Vector3, detailRadius: number, ahead = false): Promise<void> {
+  async settle(eye: Vector3, detailRadius: number, ahead = false, report?: (part: number) => void): Promise<void> {
+    let most = 0;
     do {
       const gone = this.#stream.look(eye, detailRadius, ahead);
       this.#stream.build(Infinity);
       this.#levels.update(eye, detailRadius, this.#covered);
       this.#batches.remove(gone);
-      if (!this.#stream.missing(ahead) || this.#stream.failing) return;
+      const missing = this.#stream.missing(ahead);
+      most = Math.max(most, missing);
+      report?.(most ? 1 - missing / most : 1);
+      if (!missing || this.#stream.failing) return;
       await new Promise((done) => setTimeout(done, 30));
     } while (true);
   }

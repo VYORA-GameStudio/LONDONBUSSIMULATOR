@@ -29,6 +29,8 @@ export class Walker {
   /** Palanca táctil: derecha y adelante, de −1 a 1. */
   stick: readonly [number, number] = [0, 0];
   running = false;
+  /** Cuánto gira al arrastrar, según los ajustes. */
+  sensitivity = 1;
   /** Sube (1) o baja (−1) en vuelo. */
   rise = 0;
   onrelease: () => void = () => undefined;
@@ -65,7 +67,7 @@ export class Walker {
       [last[0], last[1]] = [e.clientX, e.clientY];
       if (this.#fingers.size > 1) return this.zoom((spread - this.#spread()) * 6);
       // con el dedo se mira hacia donde se arrastra, como en los juegos de móvil; con el ratón se agarra la escena
-      const k = (camera.fov / 60) * (e.pointerType === 'touch' ? -0.0052 : 0.0032);
+      const k = (camera.fov / 60) * (e.pointerType === 'touch' ? -0.0052 : 0.0032) * this.sensitivity;
       if (this.steer) return this.steer(dx * k, dy * k);
       this.yaw += dx * k;
       this.pitch = MathUtils.clamp(this.pitch + dy * k, -1.5, 1.5);

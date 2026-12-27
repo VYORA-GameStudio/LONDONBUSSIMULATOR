@@ -3,6 +3,7 @@ import type { BufferGeometry, Object3D, Texture } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import farUrl from '../../../assets-src/buses/lod1/exterior.glb?url';
 import nearUrl from '../../../assets-src/buses/player/exterior.glb?url';
+import cabinUrl from '../../../assets-src/buses/player/interior.glb?url';
 import northFront from '../../../assets-src/buses/player/norte/blind_front.jpg?url';
 import northSide from '../../../assets-src/buses/player/norte/blind_side.jpg?url';
 import type { GuidedBus } from './vehicles.ts';
@@ -10,6 +11,10 @@ import { load } from './load.ts';
 
 const MOVING = /^(door_(front|middle|rear)_[ab]|(wheel|steer)_[FR][LR])$/;
 const FAR = 55;
+/** Desde fuera, el interior detallado se ve hasta aquí; más lejos basta el sencillo. */
+const FURNISHED = 16;
+/** Lo que sustituye el interior detallado. */
+const PLAIN = /^(interior|light_saloon)$/;
 const LIGHTS: Record<string, number> = {
   light_head: 0xfff4e0, light_drl: 0xeaf4ff, light_ind_L: 0xff5c05, light_ind_R: 0xff5c05, light_side: 0xff5c05, light_tail: 0xff0805,
   light_brake: 0xff0805, light_fog: 0xff0805, light_reverse: 0xfff6e8, light_saloon: 0xffe2b4,
@@ -47,10 +52,14 @@ export class BusModel {
   readonly #materials = new Map<string, MeshStandardMaterial[]>();
   readonly #beam = new SpotLight(0xfff0d8, 420, 48, 0.62, 0.7, 1.6);
   #night = false;
+  readonly #plain: Object3D[];
+  #cabin: Group | null = null;
+  static #source: Promise<Group> | null = null;
 
   private constructor(near: Group, far: Group, blinds: Record<string, Texture> | null) {
     this.#near = this.#assemble(near, blinds);
     this.#far = this.#assemble(far, blinds);
+    this.#plain = this.#near.children.filter((o) => PLAIN.test(o.name));
     this.#beam.position.set(0, 0.8, -8.75);
     this.#beam.target.position.set(0, 0, -24);
     this.root.add(groundShade(), this.#near, this.#far, this.#beam, this.#beam.target);
@@ -136,8 +145,34 @@ export class BusModel {
     this.#glow('light_saloon', on ? 3.2 : 0.7);
     this.#glow('light_side', on ? 1.2 : 0);
     this.#glow('interior', on ? 0.42 : 0.03);
+    this.#glow('bus_foco', on ? 3.4 : 1.6);
+    this.#glow('bus_pantalla', on ? 1.1 : 0.9);
+    for (const name of ['bus_liso', 'bus_tela', 'bus_suelo']) this.#glow(name, on ? 0.34 : 0.05); // los focos del salón
+    this.#glow('bus_dorado', on ? 0.12 : 0.02);
     for (const name of ['blind_front', 'blind_side', 'blind_rear']) this.#glow(name, on ? 1.4 : 1);
     for (const name of ['light_fog', 'light_reverse', 'light_ind_L', 'light_ind_R']) this.#glow(name, 0);
+  }
+
+  /** Trae el interior detallado, que comparten los dos autobuses. */
+  async furnish(): Promise<void> {
+    if (this.#cabin) return;
+    const source = await (BusModel.#source ??= load(cabinUrl));
+    if (this.#cabin) return;
+    const cabin = source.clone();
+    cabin.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      const m = (o.material = (o.material as MeshStandardMaterial).clone()) as MeshStandardMaterial;
+      this.#materials.set(m.name, [m]);
+      o.receiveShadow = true;
+      o.castShadow = /^bus_(liso|tela)$/.test(m.name);
+      m.envMapIntensity = 0.7; // dentro no se refleja el cielo entero
+      if (m.map) m.map.anisotropy = 8;
+      if (/^bus_(liso|tela|suelo|dorado)$/.test(m.name)) Object.assign(m, { emissive: new Color(0xffe2ba), emissiveMap: m.map });
+      if (m.transparent) Object.assign(m, { depthWrite: false }) && (o.renderOrder = 1);
+    });
+    cabin.visible = false;
+    this.#near.add((this.#cabin = cabin));
+    this.night(this.#night);
   }
 
   /** Centro de cada rueda en el mundo, para comprobar que apoya. */
@@ -147,9 +182,14 @@ export class BusModel {
   }
 
   /** Lleva al modelo el estado del autobús y elige versión según la distancia a la cámara. */
-  apply(bus: GuidedBus, distance: number): void {
+  apply(bus: GuidedBus, distance: number, inside = false): void {
     this.#near.visible = distance < FAR;
     this.#far.visible = !this.#near.visible;
+    if (distance < FURNISHED * 2) void this.furnish();
+    const furnished = !!this.#cabin && (inside || distance < FURNISHED);
+    if (this.#cabin) this.#cabin.visible = furnished;
+    for (const o of this.#plain) o.visible = !furnished;
+    for (const m of this.#materials.get('glass') ?? []) m.opacity = inside ? 0.1 : 0.5; // desde dentro el tinte apenas se nota
     const each = (name: string, edit: (o: Object3D) => void): void => this.#parts.get(name)?.forEach(edit);
     for (const axle of ['F', 'R']) for (const side of ['L', 'R']) each(`wheel_${axle}${side}`, (o) => (o.rotation.x = -bus.spin));
     for (const side of ['L', 'R']) each(`steer_F${side}`, (o) => (o.rotation.y = bus.steer));

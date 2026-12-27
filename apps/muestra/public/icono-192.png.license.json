@@ -3,6 +3,6 @@
   "author": "Equipo LONDON BUS SIMULATOR",
   "source": "propio",
   "license": "LicenseRef-LBS-Original",
-  "checkedOn": "2026-12-25",
-  "notes": "Autobús rojo genérico dibujado por script, sin logotipos."
+  "checkedOn": "2026-12-27",
+  "notes": "Dibujo propio: autobús rojo de dos pisos ante una esfera de reloj. Sin logotipos ni marcas. Los PNG salen de icono.svg."
 }
