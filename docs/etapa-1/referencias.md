@@ -400,6 +400,15 @@ Fichas de Historic England, leídas en extracto; fotografías de Wikipedia, solo
 - **Figuras:** reinas y ángeles son volúmenes neutros. No hay rótulos ni marcas. No se entra en el vestíbulo ni en los andenes.
 - **Suelo:** calzadas, bordillos y vuelta de la explanada de Overture; rasante del LiDAR, sin la parte de debajo de la estación, donde el modelo de terreno no representa la calle.
 
+## Playhouse Theatre y estación de Embankment
+
+- **Playhouse, documentado:** F. H. Fowler, 1881-82, con el interior de Blow y Billerey de 1906-07; piedra pintada, dos plantas, once ventanas y extremo curvo, según la descripción oficial de protección (1356962). El ático de oficinas y Aria House se añadieron en los años ochenta, con proyecto de Graham Berry. Todo ello en la [memoria de patrimonio de Mark Price, mayo de 2021](https://docs.planning.org.uk/20210518/115/QSZK4JRP27O00/57hw2m09f4zfeih4.pdf), presentada al Ayuntamiento de Westminster.
+- **Playhouse, medido:** planta de Overture; alturas de cuerpos y marquesina de LiDAR; órdenes, huecos y molduras sobre la foto de 1908 de esa memoria (Theatres Trust), a unos 51 píxeles por metro. La marquesina de la foto y la del LiDAR coinciden, entre los metros 32 y 40 de fachada.
+- **Playhouse, estimado:** dibujo del ático y de Aria House, faldones, trasera, color y luz nocturna. No se pone el nombre del teatro.
+- **Estación, documentado:** edificio de 1914 de Harry Wharton Ford, neogeorgiano y simétrico, de ladrillo con piedra, con dos entradas: Victoria Embankment y Villiers Street ([Wikipedia](https://en.wikipedia.org/wiki/Embankment_tube_station) y [descripción de una foto en Flickr](https://www.flickr.com/photos/thesixthland/54989937104/); la foto no se pudo ver).
+- **Estación, medido:** planta de Overture; cubierta a unos 10 m sobre el nivel del mar, linterna a 13,6 y extensión de los cuerpos, de LiDAR.
+- **Estación, estimado:** todo el dibujo de las fachadas, las marquesinas, los colores y la luz. Sin logotipos ni rótulos de TfL. La subestación y el local contiguos siguen como casas corrientes.
+
 ## Distancias
 
 La escena está en metros y conserva la cuadrícula británica (EPSG:27700), sin reducir distancias. Comprobación con coordenadas geodésicas (WGS84) de los mismos puntos:

@@ -200,7 +200,7 @@ WHOLE = ("39703200", "6524eaae", "91155e67", "ec63d77c", "f128b9c9", "43b76f03",
          "e45d0a8d", "7edf2897", "7a7a8447", "ce82e1a4", "9a313f4a", "f09a4cb3",  # banco Drummonds con su vecino, Trafalgar Theatre, The Old Shades, Whitehall House y 55 Whitehall
          "f3f72ea9", "7bf98297", "c4175666",  # 36 Whitehall, RUSI y Gwydyr House
          "ed18b3d3", "a22d0b37",  # antiguos Hotel Victoria y Hotel Metropole (Corinthia)
-         charing_cross.CODE,
+         charing_cross.CODE, charing_cross.PLAYHOUSE, charing_cross.ARIA, charing_cross.UNDERGROUND,
          "235b1c38", "a54c572d", "595ee7bb",  # Old Admiralty Building, Admiralty Citadel y Admiralty Arch
          "38a99856", "80df7839", "adbe5ea0",  # County Hall con su terraza y Old War Office
          PALACE, "d711565b", "0d66f518", "123e5f89", "d1032f3a", "0d3016a5", "23166628", "5db66eb3", "a4e59ecb", "50c8443b", "e3b44eb9", "75783360")  # hospital St Thomas'
@@ -455,6 +455,7 @@ def main():
                       {"id": "hungerford", "asset": "buildings/hungerford", "at": scene([hungerford.ORIGIN])[0], "toward": scene([hungerford.at(100, 0)])[0], "base": 0, "origin": "real+estimado"},
                       {"id": "embankment-place", "asset": "buildings/embankment_place", "at": scene([charing_cross.at(69.8, 0)])[0], "toward": scene([charing_cross.at(0, 0)])[0], "base": 0, "origin": "real+estimado"},
                       {"id": "station-hotel", "asset": "buildings/station_hotel", "at": scene([charing_cross.at(69.8, 0)])[0], "toward": scene([charing_cross.at(0, 0)])[0], "base": 0, "origin": "real+estimado"},
+                      *({"id": name, "asset": f"buildings/{name.replace('-', '_')}", "at": scene([at])[0], "toward": scene([to])[0], "base": 0, "origin": "real+estimado"} for name, (at, to) in charing_cross.NEIGHBOURS.items()),
                       {"id": "eleanor-cross", "asset": "buildings/eleanor_cross", "at": scene([charing_cross.at(*charing_cross.CROSS)])[0], "toward": scene([charing_cross.at(0, -18.7)])[0], "base": 0, "origin": "real+estimado"},
                       {"id": "duck-island", "asset": "buildings/duck_island", "at": [-121.84, 112.76], "toward": [-38.44, 167.96], "base": 2.35, "origin": "real+estimado"},
                       {"id": "blue-bridge", "asset": "buildings/blue_bridge", "at": scene(BLUE)[0], "toward": scene(BLUE)[1], "base": 0, "origin": "real+estimado"},

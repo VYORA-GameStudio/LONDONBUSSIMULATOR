@@ -1,0 +1,8 @@
+{
+  "title": "Playhouse Theatre y Aria House",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-27",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/playhouse.py. Arquitectura de F. H. Fowler (1881-82), sin derechos vigentes, con el ático de 1987 estimado. Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3); consultadas la foto de 1908 y la descripción de la memoria de patrimonio de 2021 presentada a Westminster. No se ha copiado ninguna imagen ni plano (docs/etapa-1/referencias.md)."
+}
