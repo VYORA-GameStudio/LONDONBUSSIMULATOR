@@ -8,7 +8,8 @@ const root = new URL('../../../assets-src/', import.meta.url);
 interface Json {
   scenes: { extras: { source: string; pieces: [string, number[], number[]][]; boxes?: Record<string, number[]> } }[];
   nodes: { name: string; mesh?: number }[];
-  materials: { name: string }[];
+  meshes: { primitives: { attributes: Record<string, number> }[] }[];
+  materials: { name: string; extras?: { mapa?: string }; pbrMetallicRoughness?: { baseColorTexture?: unknown }; normalTexture?: unknown }[];
   images?: unknown[];
 }
 const read = (path: string): Json => {
@@ -29,6 +30,15 @@ test('cada pieza de cada edificio tiene sus dos versiones lejanas', () => {
     const names = new Set(read(`far/${level}.glb`).scenes[0]!.extras.pieces.map(([name]) => name));
     for (const block of blocks()) for (const { name, mesh } of read(`${block}/lod1.glb`).nodes) if (mesh !== undefined) assert.ok(names.has(`${block.replace('buildings/', '')}/${name}`), `${level}: ${name}`);
     for (const tree of [0, 1, 2]) assert.ok([...names].some((n) => n.startsWith(`piezas/arbol${tree}_lejos`)), `${level}: árbol ${tree}`);
+  }
+});
+
+test('las hojas y los materiales con imagen conservan su textura de lejos', () => {
+  const plain = new Set(read('far/materials.glb').materials.filter((m) => !m.extras?.mapa && !m.pbrMetallicRoughness?.baseColorTexture && !m.normalTexture).map((m) => m.name));
+  for (const level of ['lod2', 'lod3']) {
+    const { nodes, meshes } = read(`far/${level}.glb`);
+    assert.ok(nodes.some((n) => n.name === 'follaje'), level);
+    for (const { name, mesh } of nodes) assert.equal(meshes[mesh!]!.primitives[0]!.attributes['TEXCOORD_0'] === undefined, plain.has(name), `${level}: ${name}`);
   }
 });
 

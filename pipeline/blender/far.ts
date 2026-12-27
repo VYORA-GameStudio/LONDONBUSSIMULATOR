@@ -4,13 +4,15 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { type Accessor, Document, Logger, type Node, NodeIO, type Primitive } from '@gltf-transform/core';
-import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
-import { dequantize, quantize } from '@gltf-transform/functions';
+import { type Accessor, Document, Logger, type Mesh, type Node, NodeIO, type Primitive } from '@gltf-transform/core';
+import { ALL_EXTENSIONS, EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
+import { dequantize } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 
 const ASSETS = fileURLToPath(new URL('../../assets-src/', import.meta.url));
-const LEVELS = [{ name: 'lod2', error: 0.15 }, { name: 'lod3', error: 0.6 }] as const;
+const LEVELS = [{ name: 'lod2', error: 0.15, grid: 32 }, { name: 'lod3', error: 0.6, grid: 16 }] as const;
+/** Partes en que se divide una repetición de la textura. */
+const UV = 64;
 /** Piezas finas y largas que se reconocen de lejos y desaparecerían con la tolerancia general: mástiles, tirantes y celosía del puente, y aros y forjados del gran arco. */
 const FINE: Readonly<Record<string, Readonly<Record<string, readonly [number, number]>>>> = {
   'buildings/hungerford': { blanco: [0.02, 0.02], verde_puente: [0.1, 0.12] },
@@ -56,10 +58,14 @@ function thin(source: Primitive): { index: Uint32Array; position: Float32Array }
 
 /** Lo que lleva cada material: todas las formas seguidas, y cuántos vértices e índices mide cada una. */
 interface Stock {
+  /** Cuadrícula de la posición: partes de un metro. */
+  grid: number;
   position: number[];
   normal: number[];
-  uv: number[];
-  color: number[];
+  uv: number[] | undefined;
+  /** Tono de cada vértice, por su número en `tones`. */
+  tone: number[];
+  tones: Map<string, number>;
   index: number[];
   /** [vértices, índices]… */
   shapes: number[];
@@ -70,8 +76,8 @@ interface Stock {
 const snap = (value: number, steps: number): number => Math.round(value * steps) / steps;
 
 /**
- * Guarda una forma en sus propios ejes y devuelve su número. Redondea lo que de lejos no se distingue (1,5 cm en planta
- * y en la textura, 1/24 en la orientación, 1/16 en el tono) y junta los vértices que quedan iguales.
+ * Guarda una forma en metros, en sus propios ejes, y devuelve su número. Redondea lo que de lejos no se distingue (3 cm a
+ * 150 m y 6 cm a 500 m, 1/64 en la textura, 1/24 en la orientación, 1/16 en el tono) y junta los vértices que quedan iguales.
  */
 function store(stock: Stock, source: Primitive, scale: number, raw: Uint32Array, position = source.getAttribute('POSITION')!.getArray()!): number | undefined {
   const [normal, uv, color] = ['NORMAL', 'TEXCOORD_0', 'COLOR_0'].map((q) => source.getAttribute(q));
@@ -84,12 +90,17 @@ function store(stock: Stock, source: Primitive, scale: number, raw: Uint32Array,
     const own = normal!.getElement(v, [0, 0, 0]);
     return leaves || own[0]! * face[0]! + own[1]! * face[1]! + own[2]! * face[2]! > 0.8 ? own : face;
   };
+  /** La textura se repite: basta con la parte que queda tras quitar las vueltas enteras. */
+  const turns = [Infinity, Infinity];
+  if (stock.uv) for (const v of raw) uv!.getElement(v, [0, 0]).forEach((q, k) => (turns[k] = Math.min(turns[k]!, Math.floor(q + 1e-3))));
   const vertex = (v: number, face: readonly number[]): number => {
+    const tone = color ? color.getElement(v, [1, 1, 1, 1]).slice(0, 3).map((q) => Math.round(snap(q, 16) * 255)).join() : '';
+    if (!stock.tones.has(tone)) stock.tones.set(tone, stock.tones.size);
     const all = [
-      ...[0, 1, 2].map((k) => snap(at(v, k), 64 * scale)),
-      ...facing(v, face).map((q) => snap(q, 24)),
-      ...(uv?.getElement(v, [0, 0]) ?? [0, 0]).map((q) => snap(q, 64)),
-      ...(color?.getElement(v, [1, 1, 1, 1]) ?? [1, 1, 1]).slice(0, 3).map((q) => snap(q, 16)),
+      ...[0, 1, 2].map((k) => Math.round(at(v, k) * scale * stock.grid)),
+      ...facing(v, face).map((q) => Math.round(snap(q, 24) * 127)),
+      stock.tones.get(tone)!,
+      ...(stock.uv ? uv!.getElement(v, [0, 0]).map((q, k) => Math.round((q - turns[k]!) * UV)) : []),
     ];
     const key = all.join();
     if (!known.has(key)) known.set(key, vertices.push(all) - 1);
@@ -103,7 +114,8 @@ function store(stock: Stock, source: Primitive, scale: number, raw: Uint32Array,
     const length = Math.hypot(...cross) || 1;
     const face = cross.map((k) => k / length);
     const [a, b, c] = [vertex(p, face), vertex(q, face), vertex(r, face)];
-    if (a !== b && b !== c && a !== c) index.push(a, b, c);
+    const same = (m: number, n: number): boolean => [0, 1, 2].every((k) => vertices[m]![k] === vertices[n]![k]);
+    if (!same(a, b) && !same(b, c) && !same(a, c)) index.push(a, b, c);
   }
   if (!index.length) return undefined;
   const content = createHash('sha256').update(JSON.stringify([vertices, index])).digest('base64');
@@ -117,8 +129,8 @@ function store(stock: Stock, source: Primitive, scale: number, raw: Uint32Array,
     const all = vertices[v]!;
     stock.position.push(...all.slice(0, 3));
     stock.normal.push(...all.slice(3, 6));
-    stock.uv.push(...all.slice(6, 8));
-    stock.color.push(...all.slice(8));
+    stock.tone.push(all[6]!);
+    stock.uv?.push(...all.slice(7));
   }
   for (const v of sorted) stock.index.push(v);
   stock.known.set(content, stock.shapes.length / 2);
@@ -149,27 +161,39 @@ async function boxes(io: NodeIO): Promise<Map<string, number[]>> {
   return out;
 }
 
+/** Enteros de 16 bits, sin que ninguno se salga en silencio. */
+function small(values: readonly number[]): Int16Array {
+  if (values.some((q) => Math.abs(q) > 32767)) throw new Error('una forma no cabe en 16 bits');
+  return Int16Array.from(values);
+}
+
 async function build(level: (typeof LEVELS)[number]): Promise<void> {
   await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
   const open = async (path: string): Promise<Node[]> => (await (await io.read(ASSETS + path)).setLogger(new Logger(Logger.Verbosity.ERROR)).transform(dequantize())).getRoot().listNodes().filter((n) => n.getMesh());
   const stocks = new Map<string, Stock>();
+  /** Materiales de color liso: no necesitan coordenadas de textura. Las hojas y el tronco traen su imagen en otro archivo. */
+  const bare = new Set((await io.read(`${ASSETS}far/materials.glb`)).getRoot().listMaterials().filter((m) => !m.getBaseColorTexture() && !m.getNormalTexture() && !m.getExtras()['mapa']).map((m) => m.getName()));
   /** Cada pieza: nombre, matriz y [lote, forma]… Si no queda nada por encima de la tolerancia, va sin formas. */
   const pieces: [string, number[], number[]][] = [];
+  const unit = new Map<Mesh, number>();
   const add = (block: string, node: Node, cut: (p: Primitive, scale: number) => readonly [Uint32Array, Float32Array?]): void => {
     const m = block === 'piezas' ? node.getMatrix() : node.getWorldMatrix(); // las piezas sueltas están separadas entre sí en su archivo
     const scale = Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10]));
+    // los modelos vienen encogidos a una caja de lado 1, cada uno con su escala: aquí van en metros, y así se reconocen las formas repetidas
+    const metres = unit.get(node.getMesh()!) ?? scale;
+    unit.set(node.getMesh()!, metres);
     const parts: number[] = [];
     for (const p of node.getMesh()!.listPrimitives()) {
-      const name = `${p.getMaterial()!.getName()}|${p.getAttribute('COLOR_0') ? 'color' : ''}`;
+      const name = p.getMaterial()!.getName();
       const [index, position] = cut(p, scale);
-      const stock = stocks.get(name) ?? { position: [], normal: [], uv: [], color: [], index: [], shapes: [], known: new Map() };
-      const shape = store(stock, p, scale, index, position);
+      const stock = stocks.get(name) ?? { grid: level.grid, position: [], normal: [], uv: bare.has(name) || !p.getAttribute('TEXCOORD_0') ? undefined : [], tone: [], tones: new Map(), index: [], shapes: [], known: new Map() };
+      const shape = store(stock, p, metres, index, position);
       if (shape === undefined) continue;
       stocks.set(name, stock);
       parts.push([...stocks.keys()].indexOf(name), shape);
     }
-    pieces.push([`${block}/${node.getName()}`, m.map((q) => snap(q, 1e5)), parts]);
+    pieces.push([`${block}/${node.getName()}`, m.map((q, i) => (i < 12 ? snap(q / metres, 1e5) : snap(q, 1e3))).filter((_, i) => i % 4 < 3), parts]);
   };
   for (const asset of blocks()) {
     for (const node of await open(`${asset}/lod1.glb`)) add(asset.replace('buildings/', ''), node, (p, scale) => [simplify(p, scale, FINE[asset]?.[p.getMaterial()!.getName()]?.[LEVELS.indexOf(level)] ?? level.error)]);
@@ -185,16 +209,19 @@ async function build(level: (typeof LEVELS)[number]): Promise<void> {
   const buffer = doc.createBuffer();
   const near = level.name === 'lod2' ? Object.fromEntries(await boxes(io)) : undefined;
   const scene = doc.createScene('lejos').setExtras({ source: fingerprint(), pieces, ...(near && { boxes: near }) });
-  for (const [key, stock] of stocks) {
-    const [name, tinted] = key.split('|') as [string, string];
-    const accessor = (type: 'VEC2' | 'VEC3', values: number[]): Accessor => doc.createAccessor().setBuffer(buffer).setType(type).setArray(Float32Array.from(values));
-    const material = doc.getRoot().listMaterials().find((m) => m.getName() === name) ?? doc.createMaterial(name);
-    const primitive = doc.createPrimitive().setMaterial(material).setAttribute('POSITION', accessor('VEC3', stock.position)).setAttribute('NORMAL', accessor('VEC3', stock.normal)).setAttribute('TEXCOORD_0', accessor('VEC2', stock.uv));
-    if (tinted) primitive.setAttribute('COLOR_0', accessor('VEC3', stock.color));
+  doc.createExtension(KHRMeshQuantization).setRequired(true);
+  for (const [name, stock] of stocks) {
+    const accessor = (type: 'SCALAR' | 'VEC2' | 'VEC3', values: Int16Array | Int8Array | Uint8Array): Accessor => doc.createAccessor().setBuffer(buffer).setType(type).setArray(values);
+    if (stock.tones.size > 256) throw new Error(`demasiados tonos en ${name}`);
+    const primitive = doc.createPrimitive().setMaterial(doc.createMaterial(name))
+      .setAttribute('POSITION', accessor('VEC3', small(stock.position)))
+      .setAttribute('NORMAL', accessor('VEC3', Int8Array.from(stock.normal)).setNormalized(true))
+      .setAttribute('_TONO', accessor('SCALAR', Uint8Array.from(stock.tone)));
+    if (stock.uv) primitive.setAttribute('TEXCOORD_0', accessor('VEC2', small(stock.uv)));
     primitive.setIndices(doc.createAccessor().setBuffer(buffer).setType('SCALAR').setArray(Uint32Array.from(stock.index)));
-    scene.addChild(doc.createNode(key).setMesh(doc.createMesh(key).addPrimitive(primitive)).setExtras({ shapes: stock.shapes }));
+    const tones = [...stock.tones.keys()].flatMap((q) => (q ? q.split(',').map(Number) : [255, 255, 255]));
+    scene.addChild(doc.createNode(name).setScale([1 / level.grid, 1 / level.grid, 1 / level.grid]).setMesh(doc.createMesh(name).addPrimitive(primitive)).setExtras({ shapes: stock.shapes, tones }));
   }
-  await doc.transform(quantize({ quantizePosition: 16, quantizeNormal: 8, quantizeColor: 8, pattern: /^(POSITION|NORMAL|COLOR)/ }));
   doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
   const bytes = await io.writeBinary(doc);
   mkdirSync(`${ASSETS}far`, { recursive: true });

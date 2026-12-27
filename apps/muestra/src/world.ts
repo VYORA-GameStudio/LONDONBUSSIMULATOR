@@ -8,7 +8,7 @@ import monumentsUrl from '../../../assets-src/landmarks/monuments.glb?url';
 import eyeUrl from '../../../assets-src/landmarks/london_eye.glb?url';
 import towerUrl from '../../../assets-src/landmarks/elizabeth_tower.glb?url';
 import { Batches } from './batches.ts';
-import { FAR_URLS, MATERIALS_URL, farPieces } from './far.ts';
+import { FAR_URLS, MATERIALS_URL, farPieces, restore } from './far.ts';
 import { buildHouses, loadHouses, outsideLevel } from './houses.ts';
 import { load } from './load.ts';
 import { Levels, type Source, createHorizon, single, tiles } from './levels.ts';
@@ -137,6 +137,7 @@ export class World {
     street.traverse((o) => o instanceof Mesh && paving.set(materialName(o), o.material));
     park.traverse((o) => o instanceof Mesh && (o.material = paving.get(materialName(o)) ?? o.material));
     const near = far[0]!.userData['boxes'] as Record<string, readonly number[]>;
+    far.forEach(restore);
     this.#shareTextures(library, monuments, pieces, street, ...far);
     this.#plain = new Plain(this.#known.values());
     for (const root of [monuments, ...far]) root.traverse((o) => o instanceof Mesh && this.#plain.adopt(o));
