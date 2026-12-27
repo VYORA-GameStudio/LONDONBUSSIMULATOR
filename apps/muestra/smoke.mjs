@@ -10,6 +10,9 @@ import { pathToFileURL } from 'node:url';
 import { QUALITY } from '#config';
 import { VIEWS } from './test/views.ts';
 
+/** La vista 0 es la salida del juego, junto al Big Ben. */
+const START = { x: 326, y: null, z: 321, to: [271.7, 28, 359.2], fov: 62 };
+
 const option = (name, fallback) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : fallback);
 const { chromium } = createRequire(import.meta.url)('playwright');
 const width = Number(option('ancho', '1280'));
@@ -28,7 +31,7 @@ if (!(await page.evaluate(() => window.muestra?.ready))) throw new Error(await p
 if (process.argv.includes('--sin-volumenes')) await page.evaluate(() => window.muestra.volumes(false));
 for (const view of option('vistas', '1').split(',').map(Number)) {
   const engine = await page.evaluate(() => window.muestra.device().engine);
-  let counts = await page.evaluate(([v, l, t, draw]) => window.muestra.set(v, l, t, draw), [VIEWS[view - 1], light, Number(option('tiempo', '0')), engine !== 'WebGPU']);
+  let counts = await page.evaluate(([v, l, t, draw]) => window.muestra.set(v, l, t, draw), [VIEWS[view - 1] ?? START, light, Number(option('tiempo', '0')), engine !== 'WebGPU']);
   const path = join(out, `${engine === 'WebGPU' ? 'webgpu-' : ''}${light}-${view}.png`);
   if (engine === 'WebGPU') {
     // Chromium sin GPU no presenta WebGPU en pantalla: se leen los píxeles de un destino propio
