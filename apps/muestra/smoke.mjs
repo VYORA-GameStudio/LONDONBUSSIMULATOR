@@ -11,7 +11,7 @@ import { QUALITY } from '#config';
 import { VIEWS } from './test/views.ts';
 
 /** La vista 0 es la salida del juego, junto al Big Ben. */
-const START = { x: 374, y: null, z: 345.4, to: [300, 30, 349], fov: 62 };
+const START = { x: 374, y: null, z: 344.8, to: [300, 30, 346], fov: 62 };
 
 const option = (name, fallback) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : fallback);
 const { chromium } = createRequire(import.meta.url)('playwright');

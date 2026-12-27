@@ -206,7 +206,7 @@ export async function createGame(options: GameOptions, host: HTMLElement, ui: Ga
     // fuera de la ruta, los metros son en línea recta
     const distance = !trip || !stop ? 0 : trip.onRoute ? trip.distance : Math.hypot(stop.at[0] - bus.body.pose.x, stop.at[1] - bus.body.pose.z);
     return {
-      mph: Math.abs(bus.speed) * MPH, gear: input.reverse ? 'R' : input.parked ? 'N' : 'D', doors: bus.open, parked: input.parked, left: bus.left, right: bus.right,
+      mph: Math.abs(bus.speed) * MPH, gear: input.reverse ? 'R' : bus.open ? 'N' : 'D', doors: bus.open, parked: input.parked, left: bus.left, right: bus.right,
       power: input.throttle > 0.03 ? input.throttle : Math.max(-1, Math.min(0, (bus.body.force * Math.sign(bus.speed)) / 4)), wheel: input.wheel,
       line: service?.line ?? null, to: service?.to.split(' / ')[0] ?? '', next: stop?.name ?? '', distance,
     };

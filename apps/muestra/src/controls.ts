@@ -62,6 +62,7 @@ export class DriverInput {
     this.throttle = pedal(this.throttle, Math.max(on('KeyW', 'ArrowUp'), pad?.throttle ?? 0, this.touchThrottle), 2.4);
     this.brake = pedal(this.brake, Math.max(on('Space'), on('KeyS', 'ArrowDown') * 0.55, pad?.brake ?? 0, this.touchBrake), 2.2);
     if (this.throttle > 0.05 && this.brake < 0.05) this.parked = false; // se suelta solo al acelerar
+    else if (speed === 0 && this.brake > 0.05) this.parked = true; // y se queda retenido al pararse, también en cuesta
     return { steer: this.wheel, throttle: this.throttle, brake: this.brake, reverse: this.reverse, parked: this.parked };
   }
 }
