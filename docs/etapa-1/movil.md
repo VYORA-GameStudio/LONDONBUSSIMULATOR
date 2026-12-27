@@ -98,3 +98,7 @@ La versión lejana de los edificios (`lod2.glb`), que se descarga siempre, pasa 
 ## Con la estación de Charing Cross (27-12-2026)
 
 Los tres modelos nuevos suman 2,9 MB, pero solo se descargan al acercarse; `lod2.glb`, que se descarga siempre, pasa de 9,2 a 9,4 MB. El máximo en las vistas no cambia: 312 órdenes y 1,74 millones de triángulos.
+
+## Con el Playhouse y la estación de Embankment (27-12-2026)
+
+Los dos modelos suman 2,4 MB y se descargan al acercarse. `lod2.glb` queda en 9,97 millones de bytes (9,5 MB de 1.024 × 1.024), cerca de su tope de 10: la próxima ampliación tendrá que aligerarlo o repartirlo.

@@ -43,7 +43,7 @@ const DISTRICTS: readonly (readonly string[])[] = [
   [...QUARTERS[5]!, 'admiralty_arch', 'whitehall_north', 'hotel_metropole', 'hotel_victoria', 'hotel_scotland_yard', 'liberal_club', 'whitehall_court'],
   ['trafalgar_square', 'nelsons_column', 'national_gallery', 'st_martin', 'canada_house', 'south_africa_house', 'charing_cross'],
   QUARTERS[6]!,
-  ['embankment_place', 'station_hotel', 'eleanor_cross', 'hungerford'],
+  ['embankment_place', 'station_hotel', 'eleanor_cross', 'embankment_station', 'playhouse', 'hungerford'],
 ];
 
 
@@ -75,6 +75,8 @@ const FLOODS: Readonly<Record<string, readonly { readonly at: readonly [number, 
   ],
   // estación: frente del hotel al Strand y gran arco al río; sitio, tono e intensidad, estimados
   'station-hotel': [12, 35, 58].map((x) => ({ at: [x, 13.6, 12] as const, color: 0xffd9a8, intensity: 24, range: 42, decay: 1, reach: 170, out: [0, 0, 1] as const })),
+  playhouse: [[8, -6], [24, -6], [38, -4]].map(([x, z]) => ({ at: [x!, 6.6, -z!] as const, color: 0xffd9a8, intensity: 26, range: 34, decay: 1, reach: 170 })),
+  'embankment-station': [{ at: [16.2, 7.4, 1.6], color: 0xfff0dc, intensity: 14, range: 16, decay: 1.2, reach: 130 }, { at: [16.6, 7.4, -27.6], color: 0xfff0dc, intensity: 14, range: 16, decay: 1.2, reach: 130 }], // bajo las marquesinas
   'eleanor-cross': [{ at: [3, 13.4, 6], color: 0xffe2bb, intensity: 22, range: 26, decay: 1, reach: 170 }],
   'embankment-place': [28, 57.6].map((x) => ({ at: [x, 31, -173] as const, color: 0xfff0dc, intensity: 130, range: 44, decay: 1, reach: 460, out: [0, 0, -1] as const })),
   // junto al tablero, en cada mástil de las pasarelas: alumbran el paso y los tirantes; sitio, tono e intensidad, estimados

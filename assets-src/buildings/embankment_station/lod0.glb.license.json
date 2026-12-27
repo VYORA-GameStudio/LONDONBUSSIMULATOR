@@ -1,0 +1,8 @@
+{
+  "title": "Estación de metro de Embankment",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-27",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/embankment_station.py. Edificio de Harry Wharton Ford (1914). Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3); fachadas estimadas a partir de descripciones escritas, sin rótulos ni marcas. No se ha copiado ninguna imagen ni plano (docs/etapa-1/referencias.md)."
+}

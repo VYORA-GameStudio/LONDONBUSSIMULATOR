@@ -255,4 +255,10 @@ export const VIEWS: readonly View[] = [
   { name: 'Embankment Place desde Westminster Bridge', x: 573.2, y: 10.7, z: 326.9, to: [327, 32, -362], fov: 9 },
   { name: 'Estación de Charing Cross a vista de pájaro, río', x: 446, y: 82, z: -292, to: [290, 30, -415], fov: 46 },
   { name: 'Estación de Charing Cross a vista de pájaro, Strand', x: 148, y: 78, z: -560, to: [255, 25, -440], fov: 52 },
+  { name: 'Playhouse Theatre desde Northumberland Avenue', x: 317.3, y: null, z: -304.3, to: [321.9, 15, -335.3], fov: 66 },
+  { name: 'Entrada del Playhouse Theatre', x: 332.1, y: null, z: -311.5, to: [328.2, 11.5, -328.9], fov: 74 },
+  { name: 'Playhouse Theatre y Craven Street', x: 293.5, y: null, z: -333.5, to: [306, 16, -346], fov: 84 },
+  { name: 'Estación de Embankment desde el río', x: 441.1, y: null, z: -368.4, to: [416.6, 8.5, -367.9], fov: 58 },
+  { name: 'Estación de Embankment desde Villiers Street', x: 383.4, y: null, z: -393.7, to: [396.7, 8, -377.4], fov: 62 },
+  { name: 'Playhouse y Embankment a vista de pájaro', x: 408, y: 50, z: -272, to: [364, 8, -362], fov: 62 },
 ];
