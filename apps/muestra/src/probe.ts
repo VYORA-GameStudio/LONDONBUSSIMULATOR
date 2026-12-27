@@ -90,6 +90,8 @@ export function probe(game: Inside): void {
       },
       place: (x: number, z: number, heading: number) => (bus.place(x, z, heading), settle()),
       serve: (line: string, way: string) => (shift.login('1234'), shift.start(SERVICES.find((s) => s.line === line && s.way === way)!), settle()),
+      /** Lleva a quien va a pie a un sitio. */
+      stand: (x: number, z: number) => walker.place(x, null, z, walker.yaw, 0, camera.fov),
       doors: () => bus.toggleDoors(),
       volumes: (on: boolean) => (world.volumes.visible = on),
       /** Separación en metros entre cada rueda y el asfalto dibujado. */

@@ -12,7 +12,7 @@ export type Place = 'calle' | 'conductor' | 'fuera' | 'arriba' | 'abajo';
 export type Offer = 'subir' | 'salir' | 'pantalla' | null;
 
 /** Junto al Big Ben, en Bridge Street: el autobús en el bordillo sur, mirando al oeste. */
-export const START = { bus: [339, 341.95, Math.PI / 2], x: 352, z: 346, to: [331, 345.5], pitch: 0.3, fov: 62 } as const;
+export const START = { bus: [360, 340.3, Math.PI / 2], x: 374, z: 345.4, to: [300, 349], pitch: 0.3, fov: 62 } as const;
 /** Donde se sienta el conductor, en los ejes del autobús: la butaca del puesto. */
 const SEAT = new Vector3(0.62, 0.985, -7.235);
 /** Cámaras de los pasajeros. */
@@ -125,7 +125,7 @@ export class Player {
     if (this.place === 'calle') {
       const { eyes } = this.walker;
       const [right, ahead] = this.#beside(eyes.x, eyes.z);
-      return !this.walker.flying && right < 0 && right > -BUS.half - 2.4 && ahead > 5.6 && ahead < BUS.front + 1.2 ? 'subir' : null;
+      return !this.walker.flying && right < 0 && right > -BUS.half - 3.4 && ahead > 5.6 && ahead < BUS.front + 1.2 ? 'subir' : null;
     }
     if (this.place !== 'conductor') return null;
     if (this.gaze[0] > DOOR.from && this.gaze[0] < DOOR.to) return 'salir';

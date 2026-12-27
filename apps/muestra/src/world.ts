@@ -16,7 +16,7 @@ import { Plain } from './plain.ts';
 import { type Casts, Scatter } from './scatter.ts';
 import type { Mood } from './sky.ts';
 import { Stream } from './stream.ts';
-import { lightAt } from './vehicles.ts';
+import { lightAt } from './signals.ts';
 import { Jets } from './jets.ts';
 import { Water } from './water.ts';
 

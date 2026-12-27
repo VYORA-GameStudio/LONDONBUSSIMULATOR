@@ -5,7 +5,6 @@ import { capture } from './walker.ts';
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 /** Giro del volante táctil que lleva las ruedas a tope. */
 const FULL = (135 * Math.PI) / 180;
-const VIEWS: Readonly<Record<Place, string>> = { calle: 'Vista', conductor: 'Puesto', fuera: 'Fuera', arriba: 'Arriba', abajo: 'Abajo' };
 
 /** Curva del volante táctil: fino en el centro, entero en los extremos. */
 export const wheelCurve = (angle: number): number => Math.sign(angle) * Math.min(1, Math.abs(angle) / FULL) ** 1.35;
@@ -130,7 +129,6 @@ export class Hud {
     this.#place = place;
     document.body.classList.toggle('al-volante', place !== 'calle');
     document.body.classList.toggle('en-puesto', place === 'conductor');
-    this.#write('cam-texto', VIEWS[place]);
   }
 
   offer(offer: Offer, moving: boolean): void {
@@ -143,7 +141,7 @@ export class Hud {
     if (this.#place === 'calle') return;
     this.#write('velocidad', String(Math.round(d.mph)));
     this.#write('marcha-letra', d.gear);
-    this.#write('puertas-texto', d.doors ? 'Cerrar' : 'Abrir');
+    this.#flag('marcha', d.gear === 'R', 'data-atras');
     this.#flag('puertas', d.doors);
     this.#flag('izquierda', d.left);
     this.#flag('derecha', d.right);
