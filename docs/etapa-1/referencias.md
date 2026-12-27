@@ -389,6 +389,17 @@ Fichas de Historic England, leídas en extracto; fotografías de Wikipedia, solo
 - **Estimado:** iluminación nocturna, sitio de los mástiles en A del Embankment (±5 m), collares y puntales, dibujo del testero de los pilares, apoyos bajo la calle, frente del viaducto de la estación, viaducto de Lambeth, escaleras (arranque del norte según Overture) y soportes de los extremos. No están los ascensores, la catenaria ni los trenes: esta línea va por tercer carril, que tampoco está dibujado.
 - **Alrededor:** Embankment, orillas y árboles de Overture; bordes pintados, sumideros y parte de las farolas, estimados.
 
+## Estación de Charing Cross
+
+- **Documentado:** hotel de Edward Middleton Barry, abierto en 1865, con las dos plantas altas rehechas tras la guerra ([Wikipedia](https://en.wikipedia.org/wiki/Charing_Cross_railway_station) y [Historic England, 1236708](https://historicengland.org.uk/listing/the-list/list-entry/1236708), esta en extracto). Embankment Place, de Terry Farrell y Ove Arup & Partners (1990), colgado de arcos sobre la vía ([Twentieth Century Society](https://c20society.org.uk/?p=46165) y [New Steel Construction](https://newsteelconstruction.com/wp/embankment-place-london-wc2), en extracto). Cruz de Barry y del escultor Thomas Earp, con ocho figuras de la reina Leonor ([Wikipedia](https://en.wikipedia.org/wiki/Queen_Eleanor_Memorial_Cross) y [Historic England, 1236707](https://historicengland.org.uk/listing/the-list/list-entry/1236707), esta en extracto).
+- **Paso sobre Villiers Street:** une el hotel con el anexo que abrió en 1878 al otro lado de la calle ([Wikipedia](https://en.wikipedia.org/wiki/Charing_Cross_railway_station)). Planta de Overture y cumbrera de LiDAR, a 22,9 m; material y ventanas, estimados.
+- **Medido con LiDAR:** ejes, radios y cumbreras de las dos bóvedas (61,3 y 52,3 m sobre el nivel del mar), torres, terrazas, edificio de Villiers Street, cubierta de andenes, cuerpos del hotel (41 y 45 m), terraza de 19,4 m y sitio de la cruz.
+- **Medido sobre una fotografía:** frente al río de Embankment Place, con la vista 18B.2 del [London View Management Framework](https://www.london.gov.uk/media/14464/download), solo como referencia y con la posición publicada de la cámara. La vista 243 se dibuja desde ese punto.
+- **Consultado en miniaturas de Wikimedia Commons:** ritmo, plantas y color del hotel en una foto de los años sesenta, y dibujo de la cruz.
+- **Estimado:** fachada del hotel a Villiers Street, planta baja actual, pórtico del lado de Villiers Street (la planta es de Overture; el dibujo, copiado del otro), traseras, costados y bajos de Embankment Place, altura de la cruz (21,3 m, los «70 pies» habituales, sin contrastar), iluminación nocturna y color exacto de los materiales.
+- **Figuras:** reinas y ángeles son volúmenes neutros. No hay rótulos ni marcas. No se entra en el vestíbulo ni en los andenes.
+- **Suelo:** calzadas, bordillos y vuelta de la explanada de Overture; rasante del LiDAR, sin la parte de debajo de la estación, donde el modelo de terreno no representa la calle.
+
 ## Distancias
 
 La escena está en metros y conserva la cuadrícula británica (EPSG:27700), sin reducir distancias. Comprobación con coordenadas geodésicas (WGS84) de los mismos puntos:
