@@ -1,0 +1,8 @@
+{
+  "title": "National Liberal Club",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-26",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/liberal.py. Arquitectura de Alfred Waterhouse (1884-87), sin derechos vigentes. Compuesto a partir de la ficha 1066072 de Historic England y tras consultar una fotografía. No se ha copiado ninguna imagen. Planta de Overture/OpenStreetMap (ODbL) y alturas de LiDAR de la Environment Agency (OGL v3) (docs/etapa-1/referencias.md)."
+}

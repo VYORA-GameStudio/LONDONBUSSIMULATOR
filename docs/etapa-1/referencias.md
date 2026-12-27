@@ -364,6 +364,13 @@ Fichas de Historic England, leídas en extracto; fotografías de Wikipedia, solo
 - **De dos fotografías, solo como referencia:** la frontal de Galliard Homes da el ritmo de cuatro metros, los huecos de cada planta, la portada, el rótulo y los faroles; [otra de Geograph](https://commons.wikimedia.org/wiki/File:Great_Scotland_Yard_SW1_-_geograph.org.uk_-_1623573.jpg), los cuerpos extremos a franjas y la gran cornisa.
 - **Medido, hotel:** antepecho a 24-25 m, cubierta a 28-30 y patio. **Estimado:** las dos últimas plantas de ventanas, el ancho de los cuerpos extremos, buhardillas, costados y trasera.
 
+## National Liberal Club
+
+- **Documentado:** Alfred Waterhouse, 1884-87; piedra de Portland y pizarra, cinco y seis plantas, hastiales y mansarda, frente quebrado a Whitehall Place, ventanas tripartitas, galerías en las plantas altas, miradores ochavados de tres plantas, torre poligonal de campanario con aguja cónica y terraza a los jardines ([ficha 1066072](https://historicengland.org.uk/listing/the-list/list-entry/1066072), en extracto). Torre de 180 pies en el ángulo noreste, con la entrada debajo ([Victorian Web](https://www.victorianweb.org/art/architecture/clubs/10.html), en extracto).
+- **De una fotografía** ([Geograph, por Commons](https://commons.wikimedia.org/wiki/File:National_Liberal_Club,_Whitehall_Place_(geograph_4771434).jpg), solo como referencia): cotas de planta, dibujo de la torre y orden de miradores y paños en Whitehall Place. La escala sale de los 180 pies y da un hastial a 42 m sobre el nivel del mar; el LiDAR da 42-43.
+- **Medido:** azotea a 39 m, bordes a 35-37, patio cubierto a 24,5 y terraza a 9. El LiDAR no recoge la torre: en su sitio hay un hueco.
+- **Estimado:** frentes al río y a Whitehall Court, chaflán, porche de la torre, muro de la terraza, chimeneas y número de caras de la torre, que se ha tomado de doce.
+
 ## Distancias
 
 La escena está en metros y conserva la cuadrícula británica (EPSG:27700), sin reducir distancias. Comprobación con coordenadas geodésicas (WGS84) de los mismos puntos:

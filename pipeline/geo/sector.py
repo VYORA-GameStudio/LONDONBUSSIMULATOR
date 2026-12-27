@@ -27,6 +27,7 @@ NORTH = (-240, 1380, 330, 1660)  # y los de alrededor de Trafalgar Square
 PARK, WEST, MARGIN = "St. James's Park", -985, 45  # el parque se suma entero al suelo, con sus dos avenidas; se camina hasta WEST, junto al palacio
 GROUND = (-1130, 340, 720, 1641)  # rejilla del terreno
 NORTHERN = shapely.Polygon([(-200, 1140), (150, 1140), (132, 1200), (112, 1262), (98, 1300), (80, 1320), (80, 1370), (-95, 1370), (-95, 1300), (-200, 1300)]).union(square.place(square.REACH)).union(shapely.Polygon([(100, 1340), (160, 1312), (262, 1290), (262, 1402), (190, 1452), (120, 1478), (100, 1420)])).union(shapely.Polygon([(98, 1190), (210, 1190), (282, 1225), (282, 1262), (262, 1300), (160, 1312), (98, 1342)])).union(shapely.Polygon([(255, 1212), (302, 1232), (338, 1256), (352, 1298), (346, 1334), (262, 1362), (255, 1300)]))  # The Mall con Admiralty Arch, Whitehall hasta el Ripley Building, Northumberland Avenue y Whitehall Place con Great Scotland Yard, hasta rodear el Corinthia
+NORTHERN = NORTHERN.union(shapely.Polygon([(276, 1140), (470, 1140), (478, 1285), (350, 1300), (330, 1285), (276, 1240)]))  # Whitehall Gardens y Victoria Embankment, frente al National Liberal Club
 E0, N0, DN = 530_000, 180_000, 179_000
 PHASES = {"lateral": "side", "peatones": "walk", "peatones-lateral": "walk-side", "peatones-todo": "walk-all"}  # fases del cruce de Horse Guards Avenue
 LANE = 3.1  # Whitehall se estrecha a 18,5 m al norte: seis carriles de 3,1 m
@@ -185,7 +186,7 @@ LINK = "228aa57f"  # arco de King Charles Street, dentro del activo foreign-offi
 FOREIGN = {"at": (143.55, 192.5), "toward": (138.55, 94), "base": 4.42, "origin": "real+estimado"}
 TREASURY = {"at": (132, 309.5), "toward": (138.5, 212.9), "base": 5.05, "origin": "real+estimado"}
 # Government Offices Great George Street, Foreign Office, Ministerio de Defensa, Banqueting House, Horse Guards, el Palacio de Westminster con Westminster Hall, la Abadía con su sala capitular y la Weston Tower, y St Margaret's, enteros
-WHOLE = ("91155e67", "ec63d77c", "f128b9c9", "43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5", "358eb2c0", "5ee0a505", "b0aa5388", "c8f9e960", "ec5956c2", "4e1fe087", "10ae7fe0",
+WHOLE = ("6524eaae", "91155e67", "ec63d77c", "f128b9c9", "43b76f03", "48128811", "d95f1a7c", "2d22e8da", "1efcdd91", "4c97bee5", "358eb2c0", "5ee0a505", "b0aa5388", "c8f9e960", "ec5956c2", "4e1fe087", "10ae7fe0",
          "cd5df908", "a90765bf", "97d5c937", "408f5d8f",
          "24a8d48c", "973001ee", "7f9bf0c8", "5fab6880",  # y Downing Street 10, 11 y 12, y la plataforma del London Eye
          "5706f8cd", "1ffa65a7", "30384bd6", "22a4d794", "42c71e34", "ae0b967e", "2a75065b", "06df4ffa",  # National Gallery con el ala Sainsbury, St Martin-in-the-Fields con su cripta, la Columna de Nelson, Canada House con Sun Life y South Africa House
@@ -437,6 +438,7 @@ def main():
                       {"id": "hotel-victoria", "asset": "buildings/hotel_victoria", "at": [160, -330], "toward": [260, -330], "base": 0, "origin": "real+estimado"},
                       {"id": "whitehall-22", "asset": "buildings/whitehall_22", "at": [60, -255], "toward": [160, -255], "base": 0, "origin": "real+estimado"},
                       {"id": "hotel-scotland-yard", "asset": "buildings/hotel_scotland_yard", "at": [135, -265], "toward": [235, -265], "base": 0, "origin": "real+estimado"},
+                      {"id": "liberal-club", "asset": "buildings/liberal_club", "at": [300, -245], "toward": [400, -245], "base": 0, "origin": "real+estimado"},
                       {"id": "duck-island", "asset": "buildings/duck_island", "at": [-121.84, 112.76], "toward": [-38.44, 167.96], "base": 2.35, "origin": "real+estimado"},
                       {"id": "blue-bridge", "asset": "buildings/blue_bridge", "at": scene(BLUE)[0], "toward": scene(BLUE)[1], "base": 0, "origin": "real+estimado"},
                       {"id": "buckingham-palace", "asset": "buildings/buckingham_palace", "at": scene([FRONT])[0], "toward": scene([beside(FRONT, 107.7, 0)])[0], "base": 6.2, "origin": "real+estimado"},
