@@ -73,6 +73,8 @@ const FLOODS: Readonly<Record<string, readonly { readonly at: readonly [number, 
     { at: [76, 9, -99] as const, color: 0xffe2bb, intensity: 55, range: 66, decay: 1, reach: 190, out: [-1, 0, 0.6] as const },
     { at: [70.5, 10.8, -3] as const, color: 0xffe2bb, intensity: 34, range: 46, decay: 1, reach: 150, out: [-0.7, 0, 0.7] as const }, // esquina de South Africa House
   ],
+  // junto al tablero, en cada mástil de las pasarelas: alumbran el paso y los tirantes; sitio, tono e intensidad, estimados
+  hungerford: [-7.8, 42.3].flatMap((z) => [-22, 14, 51.6, 77, 102.4, 127, 152.6, 178, 204.9, 231, 258.2, 279].map((x) => ({ at: [x, 16.5, z] as const, color: 0xfff0dc, intensity: 15, range: 34, decay: 1.1, reach: 75 }))),
   'dover-house': [{ at: [22.24, 8.9, 1.4], color: 0xffd9a8, intensity: 9, range: 16, decay: 1.2, reach: 110 }], // bajo el pórtico
 };
 /** Desde qué distancia se encienden los focos de un monumento. */

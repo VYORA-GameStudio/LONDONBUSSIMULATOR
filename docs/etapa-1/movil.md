@@ -93,4 +93,4 @@ Cada edificio usaba un material por color liso: plomo, hierro, marcos, cristales
 
 ## Con el puente de Hungerford (27-12-2026)
 
-La versión lejana de los edificios (`lod2.glb`), que se descarga siempre, pasa de 8,9 a 9,2 MB; su tope sube de 9 a 10. Los mástiles, los tirantes y la celosía conservan de lejos más detalle que el resto, porque con la tolerancia general desaparecían. Órdenes y triángulos: RELLENAR.
+La versión lejana de los edificios (`lod2.glb`), que se descarga siempre, pasa de 8,9 a 9,2 MB; su tope sube de 9 a 10. Los mástiles, los tirantes y la celosía conservan de lejos más detalle que el resto, porque con la tolerancia general desaparecían. Los máximos no cambian: 312 órdenes en las vistas y 379 en 240 puntos al azar, con 1,74 millones de triángulos.
