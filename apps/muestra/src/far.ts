@@ -19,6 +19,23 @@ export function pick(source: BufferGeometry, vertices: ArrayLike<number>, index:
   return out.setIndex(new BufferAttribute(index, 1));
 }
 
+/** Partes en que `pipeline/blender/far.ts` divide una repetición de la textura. */
+const UV = 64;
+
+/** Devuelve a cada lote del archivo el tono y la textura como los espera el motor. */
+export function restore(root: Group): void {
+  root.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    const geometry = o.geometry as BufferGeometry;
+    const { _tono: tone, uv } = geometry.attributes as Record<string, BufferAttribute>;
+    const { tones } = o.userData as { tones: number[] };
+    const color = new Uint8Array(tone!.count * 3);
+    for (let i = 0; i < tone!.count; i++) for (let k = 0; k < 3; k++) color[i * 3 + k] = tones[tone!.getX(i) * 3 + k]!;
+    geometry.deleteAttribute('_tono').setAttribute('color', new BufferAttribute(color, 3, true));
+    if (uv) geometry.setAttribute('uv', new BufferAttribute(Float32Array.from({ length: uv.count * 2 }, (_, i) => (i % 2 ? uv.getY(i >> 1) : uv.getX(i >> 1)) / UV), 2));
+  });
+}
+
 /** Piezas de un nivel lejano por su nombre, `bloque/pieza`. El archivo guarda cada forma una vez (`pipeline/blender/far.ts`). */
 export function farPieces(root: Group): Map<string, Group> {
   const { pieces } = root.userData as { pieces: [string, number[], number[]][] };
@@ -35,9 +52,9 @@ export function farPieces(root: Group): Map<string, Group> {
       shape: (i: number) => (shapes[i] ??= pick(mesh.geometry, Uint32Array.from({ length: sizes[i * 2]! }, (_, n) => starts[i]![0] + n), Uint32Array.from(all.slice(starts[i]![1], starts[i]![1] + sizes[i * 2 + 1]!)))),
     };
   });
-  return new Map(pieces.map(([name, matrix, parts]) => {
+  return new Map(pieces.map(([name, m, parts]) => {
     const group = new Group();
-    new Matrix4().fromArray(matrix).decompose(group.position, group.quaternion, group.scale);
+    new Matrix4().set(m[0]!, m[3]!, m[6]!, m[9]!, m[1]!, m[4]!, m[7]!, m[10]!, m[2]!, m[5]!, m[8]!, m[11]!, 0, 0, 0, 1).decompose(group.position, group.quaternion, group.scale);
     for (let i = 0; i < parts.length; i += 2) {
       const { mesh, shape } = lots[parts[i]!]!;
       const part = new Mesh(shape(parts[i + 1]!), mesh.material);

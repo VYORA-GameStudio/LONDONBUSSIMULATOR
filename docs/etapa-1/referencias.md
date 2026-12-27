@@ -409,6 +409,13 @@ Fichas de Historic England, leídas en extracto; fotografías de Wikipedia, solo
 - **Estación, medido:** planta de Overture; cubierta a unos 10 m sobre el nivel del mar, linterna a 13,6 y extensión de los cuerpos, de LiDAR.
 - **Estación, estimado:** todo el dibujo de las fachadas, las marquesinas, los colores y la luz. Sin logotipos ni rótulos de TfL. La subestación y el local contiguos siguen como casas corrientes.
 
+## Bloque de John Nash en el Strand (Coutts)
+
+- **Documentado:** West Strand Improvements, trazados por Nash y levantados por William Herbert en 1830-32; protegido con el grado II* (ficha 1237040). Coutts está en el 440 desde 1904; Frederick Gibberd rehízo el centro entre 1974 y 1978 con una entrada acristalada retranqueada ([Wikipedia](https://en.wikipedia.org/wiki/Coutts), [Buildington](https://www.buildington.co.uk/buildings/3954/london-wc2/430-449-strand/430-449-strand)).
+- **Consultado:** el [documento de diseño de LOM, marzo de 2022](https://docs.planning.org.uk/20220501/115/RAWBD5RPMF100/m2c62luaswu3n7fp.pdf), con fotografías de las tres calles, un alzado de 1979 y la planta baja, y las [láminas 36](https://www.british-history.ac.uk/survey-london/vol20/pt3/plate-36) y [37](https://www.british-history.ac.uk/survey-london/vol20/pt3/plate-37) del Survey of London (volumen 20, 1940). Ninguna imagen está en el repositorio.
+- **Medido:** planta de Overture; centro y radio de los torreones ajustados a esa planta; cornisas y cubiertas de LiDAR, que suben de 28,6 m en el Strand a 30 al norte de Adelaide Street. Las cotas de cada planta salen del alzado de 1979 a 25,5 píxeles por metro, valor que coincide en horizontal (pilares de la planta) y en vertical (LiDAR).
+- **Estimado:** el centro de William IV Street, copiado del de Adelaide Street porque la ficha dice que comparten diseño; el reparto y el contenido de las tiendas; el despiece del vidrio de la entrada y del patio; colores y luz. Las salidas del metro aparecen como persianas, sin logotipos ni rótulos.
+
 ## Distancias
 
 La escena está en metros y conserva la cuadrícula británica (EPSG:27700), sin reducir distancias. Comprobación con coordenadas geodésicas (WGS84) de los mismos puntos:
