@@ -3,7 +3,7 @@
 Marco de la estación: X de Villiers Street (0) a Hungerford Lane (69,8); Y del Strand (0) al río; Z en metros ODN.
 Medido en el LiDAR: fondo de las alas, terraza (19,4), cornisa alta (41) y pabellones (45). De una fotografía de los años sesenta
 consultada: ritmo de trece vanos entre pabellones, orden de plantas, bandas de ladrillo y piedra, y pórtico con mirador.
-Estimado: fachadas a Villiers Street y a Hungerford Lane, planta baja actual y el pórtico de Villiers Street, tomado del otro.
+Paso cubierto al anexo de 1878, al otro lado de Villiers Street. Estimado: fachadas a Villiers Street y a Hungerford Lane, planta baja actual y el pórtico de Villiers Street, tomado del otro.
 """
 import math
 import random
@@ -222,6 +222,34 @@ def bulk():
     return m
 
 
+def bridge():
+    """Paso cubierto de 1878 al anexo, sobre Villiers Street. Sitio, ancho y cumbrera del LiDAR; el dibujo es estimado."""
+    m = Mesh()
+    a, b, y0, y1, z0, eave, top = -10.5, .1, 12.9, 16.1, 18.6, 21.5, 22.9
+    green, n = "verde_puente", 6
+    m.face([(a, y1, z0), (b, y1, z0), (b, y0, z0), (a, y0, z0)], green)
+    bend = [(y0 - .15 + (y1 - y0 + .3) * i / 8, eave + (top - eave) * math.sin(math.pi * i / 8)) for i in range(9)]
+    for (p0, h0), (p1, h1) in zip(bend, bend[1:]):
+        m.face([(a, p0, h0), (b, p0, h0), (b, p1, h1), (a, p1, h1)], LEAD)
+    for side in (0, 1):
+        q = Matrix.Translation((a, y0, 0)) if side == 0 else Matrix.Translation((b, y1, 0)) @ Matrix.Rotation(math.pi, 4, "Z")
+        w, wall = b - a, Mesh()
+        d = w / n
+        openings = [(d * i + .2, d * (i + 1) - .2, z0 + 1.15, eave - .35) for i in range(n)]
+        wall.wall(0, w, z0, eave, 0, openings, green)
+        for o in openings:
+            wall.reveal(o, 0, .1, green)
+            wall.face([(o[0], .1, o[2]), (o[1], .1, o[2]), (o[1], .1, o[3]), (o[0], .1, o[3])], SHOP)
+            if not p.Detail.far:
+                c = (o[0] + o[1]) / 2
+                wall.box(c - .03, c + .03, .02, .1, o[2], o[3], green, "btd")
+                wall.box(o[0] - .02, o[1] + .02, -.04, 0, z0 + .3, z0 + .95, green, "b")
+        wall.box(0, w, -.12, 0, z0, z0 + .16, green, "b")
+        wall.box(0, w, -.15, 0, eave - .14, eave, green, "b")
+        m.add(wall, q)
+    return m
+
+
 def build(define, put):
     # el frente se lee desde el Strand de Villiers Street (izquierda) a Hungerford Lane
     base = shift(0, FRONT)
@@ -249,3 +277,4 @@ def build(define, put):
     for i in range(2):
         put("vano_lateral", west @ shift(PAV + BAY * k * i) @ Matrix.Diagonal((k, 1, 1, 1)))
     define("trasdos", bulk(), shift())
+    define("puente", bridge(), shift())
