@@ -339,7 +339,8 @@ def main():
     road = shapely.union_all([road, fore.buffer(-.4).difference(solid.buffer(1.2))])
     tracks = around.cycleways(layer, box)
     road, splits = around.rework(road, tracks, solid)
-    road = shapely.union_all([road, *ARCHWAYS, MOUTH]).buffer(1).buffer(-1).difference(shapely.union_all(FOOTWAYS))
+    road = shapely.union_all([road, *ARCHWAYS, MOUTH]).difference(shapely.union_all(FOOTWAYS))
+    road = shapely.union_all([road, road.buffer(1).buffer(-1).intersection(MOUTH.buffer(4))])  # solo aquí: cerrar toda la calzada borraría los separadores del carril bici
     paint = around.strokes(road, tracks, splits, layer, core.union(square.place(square.REACH))) + square.strokes(road, layer)
     paint += [("eje", shapely.LineString([arch(s * 3.73, -4), arch(s * 3.6, -34)])) for s in (-1, 1)]  # separan los carriles que entran en cada arco
     props, court = [], square.place(square.COURT)
