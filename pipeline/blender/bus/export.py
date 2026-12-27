@@ -12,6 +12,8 @@ from materials import BODY_MAPS, EMISSION
 TITLES = {
     "new_routemaster.blend": "Autobús del jugador, fuente editable de Blender",
     "exterior.glb": "Autobús del jugador, exterior",
+    "interior.blend": "Interior del autobús del jugador, fuente editable de Blender",
+    "interior.glb": "Autobús del jugador, interior y puesto de conducción",
     "blind_front.jpg": "Rótulo frontal de la 24 hacia el norte",
     "blind_side.jpg": "Rótulo lateral de la 24 hacia el norte",
 }
@@ -132,8 +134,8 @@ def card(path):
     name = os.path.basename(path)
     title = TITLES[name] + (" (LOD1)" if "lod1" in path else "")
     data = {
-        "title": title, "author": "Equipo LONDON BUS SIMULATOR", "source": "propio", "license": "LicenseRef-LBS-Original", "checkedOn": "2026-12-24",
-        "notes": "Geometría y texturas generadas por pipeline/blender/bus. Rótulos dibujados con la fuente Inter (SIL OFL 1.1) incluida en Blender; solo se guarda la imagen. Fotografías usadas como guía visual, sin copiarlas: docs/etapa-1/autobus.md.",
+        "title": title, "author": "Equipo LONDON BUS SIMULATOR", "source": "propio", "license": "LicenseRef-LBS-Original", "checkedOn": "2026-12-27" if name.startswith("interior") else "2026-12-24",
+        "notes": ("Tela, suelo y pantallas son dibujos propios: no reproducen la tapicería ni las marcas de TfL. " if name.startswith("interior") else "") + "Geometría y texturas generadas por pipeline/blender/bus. Rótulos dibujados con la fuente Inter (SIL OFL 1.1) incluida en Blender; solo se guarda la imagen. Fotografías usadas como guía visual, sin copiarlas: docs/etapa-1/autobus.md.",
     }
     with open(path + ".license.json", "w", encoding="utf8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)

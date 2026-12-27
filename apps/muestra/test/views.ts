@@ -1,4 +1,4 @@
-/** Vistas fijas para comparar siempre lo mismo; las diez primeras tienen tecla. X este, Z sur; `y` nulo = a pie. */
+/** Vistas fijas con las que las pruebas comparan siempre lo mismo; el juego no las lleva. X este, Z sur; `y` nulo = a pie. */
 export interface View {
   readonly name: string;
   readonly x: number;

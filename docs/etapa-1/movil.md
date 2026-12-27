@@ -7,9 +7,11 @@ El juego es para PC y móvil. Reglas tuyas del 25-12-2026: en el móvil **solo c
 - La interfaz se escribe primero para el móvil; el PC la adapta con la clase `raton`.
 - Un aparato es móvil si se maneja con el dedo y no admite ratón. Un portátil táctil sigue siendo un PC. `#movil=1` o `#movil=0` lo fuerza para probar.
 - La calidad queda fija en media aunque el enlace pida otra, y el motor es WebGL.
-- Entrada con «Jugar a pantalla completa». En vertical pide girar el móvil y deja de dibujar.
-- Palanca para andar, arrastrar para mirar, pellizco para acercar, y botones de correr, volar, subir, bajar, seguir al autobús, cambiar de vista y menú.
-- Se puede instalar desde el navegador («Añadir a pantalla de inicio»).
+- Recorrido: pantalla inicial, menú, carga y juego. Londres solo se descarga al pulsar «Jugar»; la barra marca lo descargado y lo preparado de verdad.
+- En vertical pide girar el móvil y deja de dibujar. En pausa también deja de dibujar, para no gastar batería.
+- A pie: palanca para andar, arrastrar para mirar, pellizco para acercar y botones de correr y autobús. A bordo: cámara (fuera, conductor, abajo y arriba) y bajar.
+- Se empieza siempre junto al Big Ben, de día. Sin vistas, vuelo ni selector de luz.
+- Se puede instalar: el menú explica los pasos en iPhone y lo ofrece directamente en Android. El icono es `public/icono.svg`; iPhone no admite SVG en la pantalla de inicio y usa `icono-180.png`, sacado del mismo dibujo.
 
 ## Rendimiento
 
@@ -25,7 +27,7 @@ Si el móvil baja de 52 FPS, reduce solo la **resolución** (hasta el 55 %) y la
 | Qué pasaba | Ahora |
 |---|---|
 | Los botones no respondían con la palanca pulsada: el iPhone no envía la pulsación de un segundo dedo | Responden al tocar, no al soltar |
-| Siguiendo al autobús, la palanca y la mirada se peleaban con la cámara | El dedo gira alrededor del autobús; mover la palanca deja de seguirlo y te baja a pie |
+| Siguiendo al autobús, la palanca y la mirada se peleaban con la cámara | El dedo gira alrededor del autobús; a bordo no hay palanca y se baja con «Bajar» |
 | Al dejar de volar podías caer dentro de un edificio y quedarte bloqueado | Caes en el punto libre más cercano |
 | Un dedo perdido dejaba la palanca o la mirada enganchadas | Se sueltan al no quedar dedos en la pantalla |
 | Gestos del navegador (zoom, desplazamiento) movían la página | Bloqueados durante el juego |
@@ -65,7 +67,7 @@ Qué ha cambiado, también en el PC:
 | Geometría en la gráfica | 351 MB | 193 MB |
 
 - La zona entera está siempre en su versión lejana. Las dos versiones detalladas se piden 70 m antes de hacer falta y se sueltan al alejarse; los edificios contiguos van juntos.
-- Si falla la conexión se sigue jugando con la versión lejana y se reintenta. Al saltar a una vista lejana, el detalle tarda lo que tarde la descarga: mientras, el nombre de la vista dice «Cargando detalle…».
+- Si falla la conexión se sigue jugando con la versión lejana y se reintenta. Al saltar a una vista lejana, el detalle tarda lo que tarde la descarga: mientras se ve la versión lejana.
 - Cada modelo se publica también en gzip, que ocupa la mitad, y las imágenes comunes viajan una sola vez.
 - El navegador guarda lo descargado: la segunda visita no lo vuelve a pedir, salvo que el teléfono haya limpiado su caché.
 

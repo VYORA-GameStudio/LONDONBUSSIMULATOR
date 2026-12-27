@@ -1,274 +1,237 @@
-import { Box3, DefaultLoadingManager, DirectionalLight, FogExp2, PerspectiveCamera, Raycaster, Scene, Vector3 } from 'three';
-import type { DataTexture } from 'three';
-import { QUALITY, ResolutionGovernor, allowedQuality, isMobile } from '#config';
-import { parseSector } from '#core';
-import raw from '../../../assets-src/sectors/parliament-street.json';
-import { BusModel } from './bus.ts';
-import { type EngineName, createEngine } from './engine.ts';
-import { MobileUi } from './mobile.ts';
-import type { Casts } from './scatter.ts';
-import { MOODS, type Mood, createSky } from './sky.ts';
-import { GuidedBus } from './vehicles.ts';
-import { VIEWS } from './views.ts';
-import { Walker } from './walker.ts';
-import { World } from './world.ts';
+import { isMobile } from '#config';
+import type { Game, GameUi, Place } from './game.ts';
+import nightUrl from './img/menu.webp';
+import dayUrl from './img/viaje.webp';
+import { fill, filled, canFill, standalone } from './screen.ts';
+import { type Settings, loadSettings, saveSettings } from './settings.ts';
+
+/** Pantallas: primera carga, menú, carga del viaje, juego y pausa. El juego (`game.ts`) llega aparte, y Londres, al pulsar Jugar. */
+type Screen = 'inicio' | 'menu' | 'carga' | 'juego' | 'pausa';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
+const body = document.body;
 const params = new URLSearchParams(location.hash.slice(1));
 const mobile = isMobile({ coarse: matchMedia('(pointer: coarse)').matches, hover: matchMedia('(hover: hover)').matches, forced: params.get('movil') });
-const quality = allowedQuality(mobile, params.get('calidad'));
-const preset = QUALITY[quality];
-/** Alrededor de la cámara; más lejos se usa la versión sin talla menuda. */
-const DETAIL = { low: 45, medium: 80, high: 140 }[quality];
-const SHADOW = { low: 45, medium: 60, high: 75 }[quality];
+const ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/** Las pruebas automáticas entran sin menú y sin que nada se mueva solo. */
+const still = params.has('quieto');
 
-/** Caja que envuelve a un autobús mire hacia donde mire. */
-const BUS_SIZE = new Vector3(11, 4.6, 11);
+const FACTS = [
+  'Big Ben es la campana. La torre se llama Elizabeth Tower desde 2012.',
+  'La torre del Big Ben mide 96 metros.',
+  'Este autobús tiene tres puertas y dos escaleras, y mide 11,2 metros.',
+  'La línea 24 cruza Westminster camino de Hampstead Heath.',
+  'La planta de los edificios sale de mapas reales, y su altura, de medidas con láser desde el aire.',
+  'En Londres se circula por la izquierda: mira a la derecha antes de cruzar.',
+];
 
-function setHash(key: string, value: string): void {
-  params.set(key, value);
-  history.replaceState(null, '', `#${params}`);
+let settings: Settings = loadSettings(mobile);
+if (params.has('calidad') && !mobile) settings = { ...settings, quality: params.get('calidad') as Settings['quality'] };
+let game: Game | null = null;
+let screen: Screen = 'inicio';
+let install: { prompt(): Promise<unknown> } | null = null;
+
+function show(next: Screen): void {
+  screen = next;
+  body.dataset['pantalla'] = next;
+  $('play').querySelector('span')!.textContent = next === 'pausa' ? 'Continuar' : 'Jugar';
+  $('salir').hidden = next !== 'pausa';
+  $('abrir-instalar').hidden = next !== 'menu' || !mobile || standalone() || !(ios || install);
+  if (next === 'juego') game?.resume();
+  else game?.pause();
 }
 
 function fail(reason: string): void {
-  $('gate').hidden = true;
-  $('load').hidden = false;
-  $('load').textContent = `No se puede continuar: ${reason}`;
+  body.dataset['fallo'] = reason;
+  $('motivo').textContent = reason;
+  $('fallo').hidden = false;
+  game?.pause();
 }
 
-/** Instalable en el móvil; solo por HTTP, porque un fichero suelto no puede leer su manifiesto. */
-function installable(): void {
-  if (!location.protocol.startsWith('http')) return;
-  for (const [rel, href] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icono-192.png']] as const) document.head.append(Object.assign(document.createElement('link'), { rel, href }));
+// ------------------------------------------------------------------ hojas
+
+const TITLES: Readonly<Record<string, string>> = { ajustes: 'Ajustes', controles: 'Controles', instalar: 'Añadir a pantalla de inicio', creditos: 'Créditos' };
+let opener: HTMLElement | null = null;
+
+function openSheet(name: string, from: HTMLElement): void {
+  opener = from;
+  $('hoja-titulo').textContent = TITLES[name]!;
+  document.querySelectorAll<HTMLElement>('[data-parte]').forEach((part) => (part.hidden = part.dataset['parte'] !== name));
+  $<HTMLInputElement>('completa').checked = filled();
+  $('hoja').hidden = false;
+  $('cerrar').focus({ preventScroll: true });
 }
 
-async function main(): Promise<void> {
-  document.body.classList.add(mobile ? 'tactil' : 'raton');
-  installable();
-  DefaultLoadingManager.onProgress = (_, done, total) => ($('load').textContent = `Cargando Londres… ${done} de ${total}`);
-  const engine = await createEngine((mobile ? 'WebGL' : (params.get('motor') ?? 'WebGL')) as EngineName);
-  engine.canvas.addEventListener('webglcontextlost', () => fail('el dispositivo se ha quedado sin memoria gráfica. Recarga la página.'));
-  document.body.prepend(engine.canvas);
-  const scene = new Scene();
-  const camera = new PerspectiveCamera(55, 1, 0.25, 1500);
-  const sector = parseSector(raw);
-  const world = await World.create(scene, sector);
-  const walker = new Walker(camera, engine.canvas, world.terrain, world.blocked, sector.bounds);
+function closeSheet(): void {
+  if ($('hoja').hidden) return;
+  $('hoja').hidden = true;
+  opener?.focus({ preventScroll: true });
+}
 
-  const sun = new DirectionalLight(0xffffff, 1);
-  sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(preset.shadowMapSize * (quality === 'high' ? 2 : 1));
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.035;
-  Object.assign(sun.shadow.camera, { left: -SHADOW, right: SHADOW, top: SHADOW, bottom: -SHADOW, near: 1, far: 320 });
-  scene.add(sun, sun.target);
+function change(next: Partial<Settings>): void {
+  const again = game && next.quality && next.quality !== settings.quality;
+  settings = { ...settings, ...next };
+  saveSettings(settings);
+  paint();
+  if (again) location.reload(); // la calidad se decide al montar la ciudad
+  game?.apply(settings);
+}
 
-  const skies = new Map<Mood, DataTexture>();
-  let mood: Mood = 'nublado';
-  const setMood = (next: Mood): void => {
-    mood = next;
-    const look = MOODS[mood];
-    if (!skies.has(mood)) skies.set(mood, createSky(mood));
-    scene.background = scene.environment = skies.get(mood)!;
-    scene.environmentIntensity = look.environment;
-    scene.fog = new FogExp2(look.fog, look.fogDensity);
-    sun.color.set(look.sunColor);
-    sun.intensity = look.sunIntensity;
-    engine.exposure(look.exposure);
-    world.setMood(mood);
-    for (const { model } of fleet) model.night(mood === 'noche');
-    document.querySelectorAll<HTMLButtonElement>('[data-mood]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset['mood'] === mood)));
-    setHash('luz', mood);
-  };
+function paint(): void {
+  document.querySelectorAll<HTMLElement>('#calidad button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset['valor'] === settings.quality)));
+  $('nota-calidad').textContent = game ? 'Al cambiarla, el juego se vuelve a cargar.' : 'Alta necesita una tarjeta gráfica potente.';
+  $<HTMLInputElement>('mirada').value = String(settings.look);
+  $<HTMLInputElement>('ver-fps').checked = settings.stats;
+  $('stats').hidden = !settings.stats;
+}
 
-  const stops = sector.props.filter((p) => p.kind === 'parada').map((p) => p.at);
-  const west = stops.find(([x, z]) => x < 160 && z < 250)!;
-  const east = stops.find(([x, z]) => x > 160 && z < 200)!;
-  const models = await BusModel.pair();
-  const fleet = ([['N0', west, 60, models.north], ['S0', east, 120, models.south]] as const).map(([lane, stop, start, model]) => {
-    scene.add(model.root);
-    return { model, guide: new GuidedBus(model.root, sector, world.terrain, lane, stop, start) };
-  });
-  const buses = fleet.map((b) => b.guide);
+// ------------------------------------------------------------------ viaje
 
-  let follow = false;
-  /** Vuelta que da el dedo alrededor del autobús mientras se le sigue. */
-  let orbit = 0;
-  const setFollow = (on: boolean): void => {
-    if (follow && !on) walker.land();
-    [follow, orbit] = [on, 0];
-    walker.steer = on ? (yaw) => (orbit += yaw) : null;
-  };
-  const setFlying = (on: boolean): void => {
-    setFollow(false);
-    if (on) walker.flying = true;
-    else walker.land();
-  };
-  let current = 0;
-  const goTo = (i: number): void => {
-    const v = VIEWS[i];
-    if (!v) return;
-    setFollow(false);
-    current = i;
-    const y = v.y ?? world.terrain.height(v.x, v.z) + 1.65;
-    const [dx, dy, dz] = [v.to[0] - v.x, v.to[1] - y, v.to[2] - v.z];
-    walker.place(v.x, v.y, v.z, Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz)), v.fov);
-    setHash('vista', String(i + 1));
-  };
+/** La barra solo avanza: si aparece trabajo nuevo, espera en vez de retroceder. */
+let reached = 0;
+function progress(part: number, phase: string): void {
+  reached = Math.max(reached, Math.min(1, part));
+  $('avance').style.transform = `scaleX(${reached})`;
+  $('coche').style.transform = `translateX(${reached * 100}%)`;
+  $('tanto').textContent = `${Math.round(reached * 100)} %`;
+  if ($('fase').textContent !== phase) $('fase').textContent = phase;
+  document.querySelectorAll('.linea li').forEach((stop, i) => stop.classList.toggle('hecho', reached >= [0, 0.36, 0.66, 1][i]!));
+}
 
-  VIEWS.forEach((v, i) => {
-    const button = document.createElement('button');
-    button.textContent = String(i + 1);
-    button.title = v.name;
-    button.onclick = () => goTo(i);
-    $('views').append(button);
-  });
-  document.querySelectorAll<HTMLButtonElement>('[data-mood]').forEach((b) => (b.onclick = () => setMood(b.dataset['mood'] as Mood)));
-  const volumes = $('volumes');
-  volumes.onclick = () => {
-    world.volumes.visible = !world.volumes.visible;
-    volumes.setAttribute('aria-pressed', String(world.volumes.visible));
+function facts(): () => void {
+  let i = Math.floor(Math.random() * FACTS.length);
+  const tell = (): void => {
+    $('dato').textContent = FACTS[i++ % FACTS.length]!;
+    $('dato').classList.remove('cambia');
   };
-  for (const [id, key, value] of [['quality', 'calidad', quality], ['engine', 'motor', engine.name]] as const) {
-    const select = $<HTMLSelectElement>(id);
-    select.value = value;
-    select.onchange = () => (setHash(key, select.value), location.reload());
+  tell();
+  const timer = setInterval(() => ($('dato').classList.add('cambia'), setTimeout(tell, 420)), 5200);
+  return () => clearInterval(timer);
+}
+
+let toast: ReturnType<typeof setTimeout> | undefined;
+function say(text: string, seconds = 5): void {
+  $('aviso').textContent = text;
+  $('aviso').classList.add('visible');
+  clearTimeout(toast);
+  toast = setTimeout(() => $('aviso').classList.remove('visible'), seconds * 1000);
+}
+
+const PLACES: Readonly<Record<Place, string>> = { calle: '', fuera: 'Fuera', conductor: 'Conductor', abajo: 'Abajo', arriba: 'Arriba' };
+
+const ui: GameUi = {
+  progress,
+  fail,
+  place: (place) => {
+    const aboard = place !== 'calle';
+    body.classList.toggle('abordo', aboard);
+    $('ride').setAttribute('aria-pressed', String(aboard));
+    $('ride').querySelector('span')!.textContent = aboard ? 'Bajar' : 'Autobús';
+    $('cam').querySelector('span')!.textContent = PLACES[place];
+  },
+  stats: (text) => ($('stats').textContent = text),
+};
+
+const code = (): Promise<typeof import('./game.ts')> => import('./game.ts');
+
+async function play(): Promise<void> {
+  if (screen === 'pausa') return show('juego');
+  if (game) return game.restart(), show('juego');
+  reached = 0;
+  progress(0, 'Preparando el viaje…');
+  show('carga');
+  const quiet = facts();
+  try {
+    await new Promise((done) => setTimeout(done, still ? 0 : 480)); // que la pantalla termine de aparecer antes de ocupar el procesador
+    const made = await (await code()).createGame({ mobile, still, settings, engine: params.get('motor') === 'WebGPU' && !mobile ? 'WebGPU' : 'WebGL', night: params.get('luz') }, $('lienzo'), ui);
+    progress(1, 'Próxima parada: Big Ben');
+    await new Promise((done) => setTimeout(done, still ? 0 : 650));
+    game = made;
+    game.apply(settings);
+    paint();
+    show('juego');
+    say(mobile ? 'Palanca para andar · arrastra para mirar' : 'W A S D para andar · arrastra para mirar · E sube al autobús · Esc, pausa', 8);
+  } catch (error) {
+    console.error(error);
+    fail(navigator.onLine ? (error instanceof Error ? error.message : String(error)) : 'No hay conexión a internet.');
+  } finally {
+    quiet();
   }
-  addEventListener('keydown', (e) => {
-    if (/^Digit\d$/.test(e.code)) goTo((Number(e.code.slice(5)) + 9) % 10);
-    if (mobile) return; // en el móvil mandan los botones
-    if (e.code === 'KeyV') setFlying(!walker.flying || follow);
-    if (e.code === 'KeyB') setFollow(!follow);
-    if (e.code === 'KeyH') document.body.classList.toggle('clean');
-  });
-  const p = Object.entries(sector.provenance).reduce((sum, [, c]) => sum + (c['real'] ?? 0), 0);
-  $('note').textContent = `Modelado: las Government Offices de Great George Street y el Foreign Office por todos sus lados, el frente de la Cabinet Office, el Ministerio de Defensa, Banqueting House, Horse Guards, el Old Admiralty Building, la Admiralty Citadel, Admiralty Arch, Admiralty House, el Ripley Building con la pantalla de Adam, Trafalgar Square con la Columna de Nelson, la National Gallery y St Martin-in-the-Fields, el Parlamento con Westminster Hall, la Abadía, St Margaret’s, diez monumentos y diecinueve estatuas (varias, figuras neutras), Elizabeth Tower, puente de Westminster, Downing Street 10, 11 y 12, London Eye, Old War Office, County Hall, hospital St Thomas’, Duck Island Cottage, Blue Bridge, St James’s Park, palacio de Buckingham, Victoria Memorial, río, árboles, autobús y calle. Las casas corrientes (${sector.buildings.filter((b) => !b.pending).length}) comparten un mismo modelo en cuatro acabados: planta real, aspecto no. Del palacio, el frente a The Mall sigue referencias; los demás lados van simplificados. La composición de varias casas de la acera este es estimada, y el letrero del pub, ficticio. ${p} elementos con posición real; semáforos, marcas y fases, estimados. Autobuses guiados por el carril, sin física; interior provisional.`;
-
-  const ui = mobile ? new MobileUi(walker, { view: (step) => goTo((current + step + VIEWS.length) % VIEWS.length), follow: () => setFollow(!follow), fly: () => setFlying(!walker.flying || follow) }) : null;
-  const governor = new ResolutionGovernor();
-  let stale = false;
-  const resize = (): void => {
-    stale = false;
-    const [width, height] = [engine.canvas.clientWidth || innerWidth, engine.canvas.clientHeight || innerHeight]; // lo que ocupa de verdad: en iPhone, innerHeight llega tarde al girar
-    engine.resize(width, height, Math.min(devicePixelRatio, 2) * preset.renderScale * governor.scale);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-  };
-  // cambiar el tamaño borra el lienzo: se hace justo antes de dibujar, o se vería un fotograma negro
-  new ResizeObserver(() => (stale = true)).observe(engine.canvas);
-  resize();
-  setMood(params.get('luz') && params.get('luz')! in MOODS ? (params.get('luz') as Mood) : 'sol');
-  goTo(Number(params.get('vista') ?? 1) - 1);
-
-  const focus = new Vector3();
-  const shade = new Vector3();
-  const busBox = new Box3();
-  /** La zona con sombras es una columna de base cuadrada a lo largo del sol; aquí, el cilindro que la envuelve. */
-  const casts: Casts = (centre, radius) => shade.subVectors(centre, sun.target.position).cross(MOODS[mood].sun).length() < SHADOW * Math.SQRT2 + radius;
-  const place = (time: number, dt: number): void => {
-    for (const bus of buses) bus.update(dt, time);
-    if (follow && walker.moving) setFollow(false); // andar es dejar de seguirlo
-    if (follow) {
-      const { position, rotation } = buses[0]!.object;
-      const [s, c] = [Math.sin(rotation.y + orbit), Math.cos(rotation.y + orbit)];
-      const [ahead, side] = [Math.sin(rotation.y) * 4, Math.cos(rotation.y) * 4];
-      camera.position.lerp(focus.set(position.x + s * 13 - c * 5, position.y + 4.2, position.z + c * 13 + s * 5), Math.min(1, dt * 3));
-      const [dx, dy, dz] = [position.x - ahead - camera.position.x, position.y + 2.4 - camera.position.y, position.z - side - camera.position.z];
-      [walker.yaw, walker.pitch, walker.flying] = [Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz)), true];
-    }
-    walker.update(dt);
-    // la sombra sigue a la cámara por pasos, para que no tiemble
-    camera.getWorldDirection(focus);
-    const ahead = SHADOW * 0.55;
-    const cell = 2;
-    const [x, z] = [camera.position.x + focus.x * ahead, camera.position.z + focus.z * ahead].map((v) => Math.round(v / cell) * cell) as [number, number];
-    sun.target.position.set(x, 5, z);
-    const before = shade.copy(sun.position);
-    sun.position.copy(sun.target.position).addScaledVector(MOODS[mood].sun, 150);
-    world.update(camera, time, DETAIL, casts, !before.equals(sun.position));
-    for (const { model, guide } of fleet) {
-      const { position } = model.root;
-      const distance = camera.position.distanceTo(position);
-      model.root.visible = distance < 60 || !world.hides(busBox.setFromCenterAndSize(shade.copy(position).setY(position.y + 2.2), BUS_SIZE));
-      model.apply(guide, distance);
-    }
-  };
-
-  let last = performance.now();
-  let clock = 0;
-  let frames = 0;
-  let since = last;
-  let drawn = 0;
-  const frame = (now: number): void => {
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    requestAnimationFrame(frame);
-    ui?.check();
-    if (ui && !ui.playing) return void ([frames, since] = [0, now]); // en vertical o en la entrada no gasta batería
-    clock += dt;
-    place(clock, dt);
-    if (ui) {
-      engine.shadows?.(drawn++ % 2 === 0);
-      ui.sync(world.pending ? 'Cargando detalle…' : follow ? 'Siguiendo al autobús' : VIEWS[current]!.name, follow);
-    }
-    if (stale) resize();
-    engine.render(scene, camera);
-    frames++;
-    if (ui && now - since > 1500) stale = governor.measure((frames * 1000) / (now - since)) || stale;
-    if (now - since > (ui ? 1500 : 500)) {
-      const { calls, triangles } = engine.counts();
-      $('stats').textContent = `${((frames * 1000) / (now - since)).toFixed(0)} FPS  ${engine.name}\n${calls} llamadas\n${(triangles / 1e6).toFixed(2)} M triángulos${world.pending ? '\ncargando detalle…' : ''}`;
-      [frames, since] = [0, now];
-    }
-  };
-  // lo de alrededor llega antes de quitar la espera; el resto, sobre la marcha
-  camera.updateMatrixWorld();
-  await world.settle(camera.position, DETAIL);
-  place(clock, 0.0001);
-  DefaultLoadingManager.onProgress = () => undefined;
-  engine.warm(scene, camera); // compila los materiales durante la carga, no al girarse por primera vez
-  for (const id of ['top', 'info', 'stats']) $(id).hidden = false;
-  $('load').hidden = true;
-  // gancho para capturas y pruebas automáticas
-  Object.assign(window, {
-    muestra: {
-      ready: true,
-      /** Coloca la vista y espera a tener todo el detalle, para que las capturas salgan siempre iguales. */
-      set: async (view: number, light: Mood, time = 0, draw = true) => {
-        if (light !== mood) setMood(light);
-        for (let t = clock; t < time; t += 0.05) for (const bus of buses) bus.update(0.05, t);
-        clock = Math.max(clock, time);
-        goTo(view);
-        place(clock, 0.0001);
-        await world.settle(camera.position, DETAIL, true);
-        if (draw) engine.render(scene, camera);
-        return engine.counts();
-      },
-      /** Coloca la cámara junto a un autobús, en sus ejes: acera −X, morro −Z. */
-      beside: (index: number, from: readonly [number, number, number], to: readonly [number, number, number]) => {
-        const { root } = fleet[index]!.model;
-        root.updateMatrixWorld(true);
-        camera.position.copy(root.localToWorld(focus.set(...from)));
-        root.localToWorld(focus.set(...to)).sub(camera.position);
-        [walker.yaw, walker.pitch, walker.flying] = [Math.atan2(-focus.x, -focus.z), Math.atan2(focus.y, Math.hypot(focus.x, focus.z)), true];
-        place(clock, 0.0001);
-        engine.render(scene, camera);
-        return engine.counts();
-      },
-      /** Separación en metros entre cada rueda y el asfalto dibujado. */
-      wheelGaps: () => fleet.map(({ model }) => model.wheels().map((w) => {
-        const [hit] = new Raycaster(w, new Vector3(0, -1, 0), 0, 3).intersectObjects(world.road);
-        return hit ? hit.distance - 0.475 : NaN;
-      })),
-      device: () => ({ mobile, quality, scale: governor.scale, playing: ui?.playing ?? true, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: walker.yaw, fov: camera.fov, follow, flying: walker.flying, running: walker.running, pending: world.pending, free: !world.blocked(camera.position.x, camera.position.z) }),
-      pixels: (w: number, h: number) => engine.pixels?.(scene, camera, w, h),
-      buses: () => buses.map((b) => [b.object.position.x, b.object.position.z, b.speed, b.doors]),
-    },
-  });
-  if (!params.has('quieto')) requestAnimationFrame(frame);
 }
 
-main().catch((error: unknown) => {
-  fail(error instanceof Error ? error.message : String(error));
+function wire(): void {
+  $('play').onclick = () => {
+    if (mobile) void fill(); // solo se puede pedir desde el propio toque
+    void play();
+  };
+  document.querySelectorAll<HTMLElement>('[data-hoja]').forEach((b) => (b.onclick = () => openSheet(b.dataset['hoja']!, b)));
+  $('cerrar').onclick = closeSheet;
+  $('hoja').onclick = (e) => e.target === $('hoja') && closeSheet();
+  $('salir').onclick = () => show('menu');
+  $('recargar').onclick = () => location.reload();
+  document.querySelectorAll<HTMLElement>('#calidad button').forEach((b) => (b.onclick = () => change({ quality: b.dataset['valor'] as Settings['quality'] })));
+  $('mirada').oninput = () => change({ look: Number($<HTMLInputElement>('mirada').value) });
+  $('ver-fps').onchange = () => change({ stats: $<HTMLInputElement>('ver-fps').checked });
+  $('completa').onchange = () => void ($<HTMLInputElement>('completa').checked ? fill() : document.exitFullscreen?.());
+  $('fila-calidad').hidden = mobile;
+  $('fila-completa').hidden = standalone() || !canFill();
+  // al posar el dedo, no al hacer clic: con la palanca pulsada, el móvil no envía el clic de un segundo dedo
+  const press = (id: string, act: () => void): void => {
+    $(id).onpointerdown = act;
+    $(id).onclick = (e) => e.detail === 0 && act(); // teclado y lectores de pantalla
+  };
+  $('pausa').onclick = () => show('pausa');
+  press('ride', () => game?.ride());
+  press('cam', () => game?.look());
+  press('run', () => $('run').setAttribute('aria-pressed', String(game?.run() ?? false)));
+  addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    if (e.code === 'Escape') {
+      if (!$('hoja').hidden) closeSheet();
+      else if (screen === 'juego') show('pausa');
+      else if (screen === 'pausa') show('juego');
+    }
+    if (screen !== 'juego') return;
+    if (e.code === 'KeyE') game?.ride();
+    if (e.code === 'KeyC') game?.look();
+  });
+  addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    install = e as unknown as { prompt(): Promise<unknown> };
+    if (screen === 'menu') show('menu');
+  });
+  $('instalar').onclick = () => void install?.prompt().then(() => closeSheet());
+  // que el móvil no amplíe ni seleccione; dentro de una hoja sí se puede desplazar
+  for (const event of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(event, (e) => e.preventDefault());
+  document.addEventListener('touchmove', (e) => !(e.target as Element).closest?.('.papel') && e.cancelable && e.preventDefault(), { passive: false });
+}
+
+/** Una imagen descodificada, para que no aparezca a trozos. */
+async function picture(id: string, url: string): Promise<void> {
+  const image = new Image();
+  image.src = url;
+  await image.decode().catch(() => undefined);
+  $(id).style.backgroundImage = `url("${url}")`;
+}
+
+async function begin(): Promise<void> {
+  body.classList.add(mobile ? 'tactil' : 'raton');
+  body.classList.toggle('ios', ios);
+  body.classList.toggle('quieto', still);
+  wire();
+  paint();
+  if (still) return play();
+  let done = 0;
+  const jobs = [picture('foto-menu', nightUrl), picture('foto-carga', dayUrl), code(), new Promise((r) => setTimeout(r, 900))];
+  await Promise.all(jobs.map(async (job) => {
+    await job;
+    $('avance-inicio').style.transform = `scaleX(${++done / jobs.length})`;
+  }));
+  await new Promise((r) => setTimeout(r, 250));
+  show('menu');
+}
+
+begin().catch((error: unknown) => {
   console.error(error);
+  fail(error instanceof Error ? error.message : String(error));
 });
