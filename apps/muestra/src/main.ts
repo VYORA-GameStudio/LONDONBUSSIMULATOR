@@ -1,9 +1,12 @@
 import { isMobile } from '#config';
-import type { Game, GameUi, Place } from './game.ts';
+import { wake } from './audio.ts';
+import type { Game, GameUi } from './game.ts';
+import { Hud } from './hud.ts';
 import nightUrl from './img/menu.webp';
 import dayUrl from './img/viaje.webp';
 import { fill, filled, canFill, standalone } from './screen.ts';
 import { type Settings, loadSettings, saveSettings } from './settings.ts';
+import { Terminal } from './terminal.ts';
 
 /** Pantallas: primera carga, menú, carga del viaje, juego y pausa. El juego (`game.ts`) llega aparte, y Londres, al pulsar Jugar. */
 type Screen = 'inicio' | 'menu' | 'carga' | 'juego' | 'pausa';
@@ -20,7 +23,7 @@ const FACTS = [
   'Big Ben es la campana. La torre se llama Elizabeth Tower desde 2012.',
   'La torre del Big Ben mide 96 metros.',
   'Este autobús tiene tres puertas y dos escaleras, y mide 11,2 metros.',
-  'La línea 24 cruza Westminster camino de Hampstead Heath.',
+  'La línea 24 cruza Westminster camino del Royal Free Hospital, en Hampstead.',
   'La planta de los edificios sale de mapas reales, y su altura, de medidas con láser desde el aire.',
   'En Londres se circula por la izquierda: mira a la derecha antes de cruzar.',
 ];
@@ -28,6 +31,8 @@ const FACTS = [
 let settings: Settings = loadSettings(mobile);
 if (params.has('calidad') && !mobile) settings = { ...settings, quality: params.get('calidad') as Settings['quality'] };
 let game: Game | null = null;
+let hud: Hud | null = null;
+let terminal: Terminal | null = null;
 let screen: Screen = 'inicio';
 let install: { prompt(): Promise<unknown> } | null = null;
 
@@ -35,10 +40,10 @@ function show(next: Screen): void {
   screen = next;
   body.dataset['pantalla'] = next;
   $('play').querySelector('span')!.textContent = next === 'pausa' ? 'Continuar' : 'Jugar';
-  $('salir').hidden = next !== 'pausa';
+  $('salir').hidden = $('recolocar').hidden = next !== 'pausa';
   $('abrir-instalar').hidden = next !== 'menu' || !mobile || standalone() || !(ios || install);
   if (next === 'juego') game?.resume();
-  else game?.pause();
+  else (terminal?.close(), game?.pause());
 }
 
 function fail(reason: string): void {
@@ -82,6 +87,8 @@ function paint(): void {
   $('nota-calidad').textContent = game ? 'Al cambiarla, el juego se vuelve a cargar.' : 'Alta necesita una tarjeta gráfica potente.';
   $<HTMLInputElement>('mirada').value = String(settings.look);
   $<HTMLInputElement>('ver-fps').checked = settings.stats;
+  $<HTMLInputElement>('sonido').value = String(settings.sound);
+  $<HTMLInputElement>('voz').value = String(settings.speech);
   $('stats').hidden = !settings.stats;
 }
 
@@ -117,18 +124,14 @@ function say(text: string, seconds = 5): void {
   toast = setTimeout(() => $('aviso').classList.remove('visible'), seconds * 1000);
 }
 
-const PLACES: Readonly<Record<Place, string>> = { calle: '', fuera: 'Fuera', conductor: 'Conductor', abajo: 'Abajo', arriba: 'Arriba' };
-
 const ui: GameUi = {
   progress,
   fail,
-  place: (place) => {
-    const aboard = place !== 'calle';
-    body.classList.toggle('abordo', aboard);
-    $('ride').setAttribute('aria-pressed', String(aboard));
-    $('ride').querySelector('span')!.textContent = aboard ? 'Bajar' : 'Autobús';
-    $('cam').querySelector('span')!.textContent = PLACES[place];
-  },
+  place: (place) => hud?.place(place),
+  offer: (offer, moving) => hud?.offer(offer, moving),
+  dash: (dash) => hud?.dash(dash),
+  say,
+  terminal: (from) => terminal?.show(from),
   stats: (text) => ($('stats').textContent = text),
 };
 
@@ -143,14 +146,28 @@ async function play(): Promise<void> {
   const quiet = facts();
   try {
     await new Promise((done) => setTimeout(done, still ? 0 : 480)); // que la pantalla termine de aparecer antes de ocupar el procesador
-    const made = await (await code()).createGame({ mobile, still, settings, engine: params.get('motor') === 'WebGPU' && !mobile ? 'WebGPU' : 'WebGL', night: params.get('luz') }, $('lienzo'), ui);
-    progress(1, 'Próxima parada: Big Ben');
+    const made = await (await code()).createGame({ mobile, still, settings, engine: params.get('motor') === 'WebGPU' && !mobile ? 'WebGPU' : 'WebGL', light: params.get('luz') }, $('lienzo'), ui);
+    progress(1, 'Bridge Street');
     await new Promise((done) => setTimeout(done, still ? 0 : 650));
     game = made;
+    hud = new Hud(made, mobile);
+    hud.place('calle');
+    terminal = new Terminal(made.shift);
+    made.shift.onsay = say;
+    made.input.onbutton = (action) => {
+      if (screen !== 'juego') return;
+      if (action === 'puertas') made.doors();
+      else if (action === 'marcha') made.gear();
+      else if (action === 'accion') made.act();
+      else if (action === 'camara') made.look();
+      else if (action === 'pausa') show('pausa');
+      else if (action === 'bocina') made.horn(true), setTimeout(() => made.horn(false), 400);
+      else made.signal(action);
+    };
     game.apply(settings);
     paint();
     show('juego');
-    say(mobile ? 'Palanca para andar · arrastra para mirar' : 'W A S D para andar · arrastra para mirar · E sube al autobús · Esc, pausa', 8);
+    say('Tu autobús está abierto junto a la acera. Acércate a la puerta delantera.', 8);
   } catch (error) {
     console.error(error);
     fail(navigator.onLine ? (error instanceof Error ? error.message : String(error)) : 'No hay conexión a internet.');
@@ -159,8 +176,14 @@ async function play(): Promise<void> {
   }
 }
 
+/** Teclas de conducción que se pulsan y se sueltan; el volante y los pedales los lee `controls.ts`. */
+const KEYS: Readonly<Record<string, (g: Game) => void>> = {
+  KeyE: (g) => g.act(), KeyC: (g) => g.look(), KeyF: (g) => g.doors(), KeyR: (g) => g.gear(), KeyZ: (g) => g.signal('izquierda'), KeyX: (g) => g.signal('derecha'),
+};
+
 function wire(): void {
   $('play').onclick = () => {
+    wake(); // el sonido solo se puede abrir desde el propio toque
     if (mobile) void fill(); // solo se puede pedir desde el propio toque
     void play();
   };
@@ -175,26 +198,25 @@ function wire(): void {
   $('completa').onchange = () => void ($<HTMLInputElement>('completa').checked ? fill() : document.exitFullscreen?.());
   $('fila-calidad').hidden = mobile;
   $('fila-completa').hidden = standalone() || !canFill();
-  // al posar el dedo, no al hacer clic: con la palanca pulsada, el móvil no envía el clic de un segundo dedo
-  const press = (id: string, act: () => void): void => {
-    $(id).onpointerdown = act;
-    $(id).onclick = (e) => e.detail === 0 && act(); // teclado y lectores de pantalla
-  };
+  $('sonido').oninput = () => change({ sound: Number($<HTMLInputElement>('sonido').value) });
+  $('voz').oninput = () => change({ speech: Number($<HTMLInputElement>('voz').value) });
   $('pausa').onclick = () => show('pausa');
-  press('ride', () => game?.ride());
-  press('cam', () => game?.look());
-  press('run', () => $('run').setAttribute('aria-pressed', String(game?.run() ?? false)));
+  $('recolocar').onclick = () => (show('juego'), game?.rescue());
   addEventListener('keydown', (e) => {
     if (e.repeat) return;
     if (e.code === 'Escape') {
       if (!$('hoja').hidden) closeSheet();
+      else if (terminal?.open) terminal.close();
       else if (screen === 'juego') show('pausa');
       else if (screen === 'pausa') show('juego');
     }
-    if (screen !== 'juego') return;
-    if (e.code === 'KeyE') game?.ride();
-    if (e.code === 'KeyC') game?.look();
+    if (screen !== 'juego' || !game || terminal?.open) return;
+    const driving = body.classList.contains('al-volante');
+    if (e.code === 'KeyH' && driving) game.horn(true);
+    if (driving || e.code === 'KeyE' || e.code === 'KeyC') KEYS[e.code]?.(game);
   });
+  addEventListener('keyup', (e) => e.code === 'KeyH' && game?.horn(false));
+  document.addEventListener('visibilitychange', () => document.hidden && screen === 'juego' && show('pausa'));
   addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     install = e as unknown as { prompt(): Promise<unknown> };
@@ -203,7 +225,7 @@ function wire(): void {
   $('instalar').onclick = () => void install?.prompt().then(() => closeSheet());
   // que el móvil no amplíe ni seleccione; dentro de una hoja sí se puede desplazar
   for (const event of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(event, (e) => e.preventDefault());
-  document.addEventListener('touchmove', (e) => !(e.target as Element).closest?.('.papel') && e.cancelable && e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', (e) => !(e.target as Element).closest?.('.papel, #pagina') && e.cancelable && e.preventDefault(), { passive: false });
 }
 
 /** Una imagen descodificada, para que no aparezca a trozos. */

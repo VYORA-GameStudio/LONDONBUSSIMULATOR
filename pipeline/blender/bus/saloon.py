@@ -19,6 +19,22 @@ def slab(m, a, b, mat, r=0.012):
     m.rbox(a, b, mat, r)
 
 
+def loose(m, part, name):
+    """Añade `part` como pieza aparte, para poder moverla: su material lleva detrás «@pieza»."""
+    m.add(part.v, part.f, [f"{q}@{name}" for q in part.m])
+
+
+# pivote y eje de lo que se mueve, y sitio de las pantallas que dibuja el juego
+TILT = np.radians(26)
+WHEEL = np.array([0.62, 7.650, 1.195])
+PIVOTS = {
+    "volante": (WHEEL, (0.0, -np.sin(TILT), np.cos(TILT))),
+    "acelerador": (np.array([0.70, 7.99, 0.60]), (1.0, 0.0, 0.0)), "freno": (np.array([0.56, 7.99, 0.60]), (1.0, 0.0, 0.0)),
+    "puerta_cabina": (np.array([0.132, 6.90, 1.2]), (0.0, 0.0, 1.0)),
+    "pantalla_reloj": None, "pantalla_equipo": None, "pantalla_siguiente": None,
+}
+
+
 def pad(m, w, d, h, r, mat, crown=0.012, hollow=0.0):
     """Almohadilla de canto redondo: ancho 2w en x, fondo d en y, grueso h en z."""
     ex = np.r_[-w, -w + r * .3, -w + r, -w * .35, 0, w * .35, w - r, w - r * .3, w]
@@ -256,7 +272,7 @@ def upper(m):
     for i in (3, 8, 13, 18):
         m.tube([bar[i] - [0, 0, 0.16], bar[i]], 0.011, "gold", 7)
     slab(m, (-0.26, 7.62, 4.035), (0.26, 7.70, 4.165), "trim")
-    m.add([(-0.20, 7.617, 4.058), (0.20, 7.617, 4.058), (0.20, 7.617, 4.142), (-0.20, 7.617, 4.142)], [(0, 1, 2, 3)], "screen_next")
+    m.add([(-0.20, 7.617, 4.058), (0.20, 7.617, 4.058), (0.20, 7.617, 4.142), (-0.20, 7.617, 4.142)], [(0, 1, 2, 3)], "screen_next@pantalla_siguiente")
     # hueco delantero: antepecho granate con pasamanos dorado, abierto por delante
     h = UP + 0.92
     slab(m, (0.385, F0 - 0.06, UP - SLAB), (0.425, F1 - 0.12, h), "wine")
@@ -345,7 +361,7 @@ def lower(m):
     m.tube(contour(1.06, 0.12, 8.06, n=20)[:10], 0.0125, "gold", 7)
     # pantalla de próxima parada, colgada en el pasillo
     slab(m, (-0.24, 4.74, 2.23), (0.24, 4.80, 2.385), "dark")
-    m.add([(-0.20, 4.737, 2.262), (0.20, 4.737, 2.262), (0.20, 4.737, 2.346), (-0.20, 4.737, 2.346)], [(0, 1, 2, 3)], "screen_next")
+    m.add([(-0.20, 4.737, 2.262), (0.20, 4.737, 2.262), (0.20, 4.737, 2.346), (-0.20, 4.737, 2.346)], [(0, 1, 2, 3)], "screen_next@pantalla_siguiente")
 
 
 def cab(m):
@@ -355,10 +371,13 @@ def cab(m):
     slab(m, (0.12, 6.86, LOW), (1.19, 6.90, 2.40), "wine")
     m.box((0.155, 6.899, fl), (1.18, 6.906, 2.39), "dark")
     # puerta del puesto: panel bajo y pantalla transparente con marco
-    slab(m, (0.115, 6.90, LOW), (0.15, 7.88, 1.28), "wine")
-    m.box((0.149, 6.92, fl), (0.153, 7.86, 1.26), "dark")
-    m.add([(0.132, y, z) for y, z in ((6.92, 1.28), (7.86, 1.28), (7.86, 2.20), (7.70, 2.34), (6.92, 2.34))], [(0, 1, 2, 3, 4)], "clear")
-    m.tube(bend([(0.132, 6.92, 1.28), (0.132, 7.87, 1.28), (0.132, 7.87, 2.22), (0.132, 7.70, 2.36), (0.132, 6.92, 2.36)], 0.06, 4), 0.011, "dark", 6)
+    door = Mesh()
+    slab(door, (0.115, 6.90, LOW), (0.15, 7.88, 1.28), "wine")
+    door.box((0.149, 6.92, fl), (0.153, 7.86, 1.26), "dark")
+    door.add([(0.132, y, z) for y, z in ((6.92, 1.28), (7.86, 1.28), (7.86, 2.20), (7.70, 2.34), (6.92, 2.34))], [(0, 1, 2, 3, 4)], "clear")
+    door.tube(bend([(0.132, 6.92, 1.28), (0.132, 7.87, 1.28), (0.132, 7.87, 2.22), (0.132, 7.70, 2.36), (0.132, 6.92, 2.36)], 0.06, 4), 0.011, "dark", 6)
+    door.box((0.150, 7.74, 1.12), (0.172, 7.84, 1.16), "metal", 0.004)
+    loose(m, door, "puerta_cabina")
     # salpicadero: perfil por secciones a lo ancho, pegado a la luna
     xs = np.r_[0.05, np.linspace(0.16, 1.12, 13)]
     front = [float(S.base(*S.front(np.array([x]), np.array([1.05]))[0])[1]) - 0.085 for x in xs]
@@ -379,7 +398,7 @@ def cab(m):
     mid = (c0 + c1) / 2 + nrm * 0.004
     quad = lambda o, u, v, a, b, mat: m.add([o - u * a - v * b, o + u * a - v * b, o + u * a + v * b, o - u * a + v * b], [(0, 1, 2, 3)], mat)  # noqa: E731
     X = np.array([1.0, 0, 0])
-    quad(mid, X, up, 0.165, 0.0825, "screen_dials")
+    quad(mid, X, up, 0.165, 0.0825, "screen_dials@pantalla_reloj")
     frame = [mid + X * a + up * b + nrm * 0.004 for a, b in ((-0.17, -0.086), (0.17, -0.086), (0.17, 0.086), (-0.17, 0.086), (-0.17, -0.086))]
     m.tube(frame, 0.005, "dark", 5)
     # teclas a los lados del cuadro y mandos de puertas en colores
@@ -392,38 +411,38 @@ def cab(m):
     for i, mat in enumerate(("green", "button", "green", "button", "yellow")):
         m.lathe([(0, 0.013), (0.012, 0.012), (0.014, 0.0)], 10, mat, (0.225 + 0.042 * i, 7.93, 1.032), 2, 1)
     # pantalla del equipo de a bordo y emisora
-    stand = np.array([0.255, 8.02, 1.045])
+    stand = np.array([0.205, 8.02, 1.045])
     m.tube([stand, stand + [0, 0, 0.06]], 0.012, "dark", 7)
     v = np.array([0.0, 0.30, 0.954])
     nn = np.array([0.0, -0.954, 0.30])
-    c = stand + [0, 0, 0.135]
+    c = stand + [0, 0, 0.165]
     q = Mesh()
-    q.rbox((-0.115, -0.080, -0.014), (0.115, 0.080, 0.014), "dark", 0.008)
+    q.rbox((-0.165, -0.114, -0.014), (0.165, 0.114, 0.014), "dark", 0.008)
     m.add([c + X * a + v * b + nn * d for a, b, d in q.v], q.f, q.m)
-    quad(c + nn * 0.0150, X, v, 0.100, 0.066, "screen_radio")
+    quad(c + nn * 0.0150, X, v, 0.150, 0.100, "screen_radio@pantalla_equipo")
     # volante, con dos radios anchos, y columna
-    tl = np.radians(26)
-    c = np.array([0.62, 7.655, 1.115])
+    tl, c, wheel = TILT, WHEEL, Mesh()
     e1, e2 = np.array([1.0, 0, 0]), np.array([0, np.cos(tl), np.sin(tl)])
     ax = np.cross(e1, e2)
     a = np.linspace(0, 2 * np.pi, 33)
-    m.tube([c + 0.222 * (np.cos(t) * e1 + np.sin(t) * e2) for t in a], 0.0155, "dark", 9, cap=False)
+    wheel.tube([c + 0.222 * (np.cos(t) * e1 + np.sin(t) * e2) for t in a], 0.0155, "dark", 9, cap=False)
     hub = Mesh()
     hub.rbox((-0.075, -0.060, -0.045), (0.075, 0.060, 0.006), "dash", 0.018)
-    m.add([c + e1 * p + e2 * q_ + ax * (r - 0.012) for p, q_, r in hub.v], hub.f, hub.m)
+    wheel.add([c + e1 * p + e2 * q_ + ax * (r - 0.012) for p, q_, r in hub.v], hub.f, hub.m)
     for sg, dy in ((-1, 0.0), (1, 0.0), (0, -1.0)):
         d = np.array([sg, dy])
         s = Mesh()
         s.rbox((0.05, -0.022, -0.008), (0.215, 0.022, 0.004), "grey", 0.005)
-        m.add([c + e1 * (p * d[0] - q_ * d[1]) + e2 * (p * d[1] + q_ * d[0]) + ax * (r - 0.010) for p, q_, r in s.v], s.f, s.m)
+        wheel.add([c + e1 * (p * d[0] - q_ * d[1]) + e2 * (p * d[1] + q_ * d[0]) + ax * (r - 0.010) for p, q_, r in s.v], s.f, s.m)
+    loose(m, wheel, "volante")
     m.tube([c - ax * 0.03, c + np.array([0, 0.16, -0.20]), (0.62, 7.98, fl)], 0.042, "dark", 10)
     for sg in (-1, 1):  # palancas de luces y limpiaparabrisas
         m.tube([c - ax * 0.075, c - ax * 0.070 + e1 * sg * 0.17 + e2 * 0.03], 0.008, "dark", 6)
         m.tube([c - ax * 0.070 + e1 * sg * 0.15 + e2 * 0.026, c - ax * 0.070 + e1 * sg * 0.195 + e2 * 0.034], 0.0115, "grey", 7)
     # pedales
-    for x, w in ((0.70, 0.035), (0.56, 0.045)):
+    for x, w, name in ((0.70, 0.035, "acelerador"), (0.56, 0.045, "freno")):
         q = Mesh()
-        q.rbox((-w, -0.06, -0.008), (w, 0.10, 0.008), "grey", 0.004)
+        q.rbox((-w, -0.06, -0.008), (w, 0.10, 0.008), f"grey@{name}", 0.004)
         m.add([np.array([x, 7.94, fl + 0.10]) + [p, r * 0.75 - t * 0.66, r * 0.66 + t * 0.75] for p, r, t in q.v], q.f, q.m)
     # consola derecha: selector de marcha y freno de estacionamiento
     slab(m, (0.98, 6.95, fl), (1.185, 7.62, 1.02), "dash", 0.025)

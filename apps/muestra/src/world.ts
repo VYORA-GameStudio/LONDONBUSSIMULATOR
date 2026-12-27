@@ -101,6 +101,8 @@ interface Flood {
 
 export class World {
   readonly terrain: Terrain;
+  /** Ha cambiado lo que da sombra: hay que rehacerlas. */
+  changed = true;
   /** Casas corrientes. */
   readonly volumes: Group;
   /** Piezas de asfalto. */
@@ -118,6 +120,9 @@ export class World {
   /** Lo que se mueve o no va en lotes: se apaga entero cuando queda tapado. */
   readonly #loose: { root: Object3D; box: Box3 }[];
   #covered = true;
+  readonly #last = new Vector3();
+  /** Lo que queda por hacer de la última mirada: con 2, árboles y farolas; con 1, casas. */
+  #left = 0;
   readonly #monuments: readonly Box3[];
   readonly #lenses: InstancedMesh;
   readonly #scatter: Scatter;
@@ -149,10 +154,11 @@ export class World {
     this.#stream = new Stream(this.#batches, async (url) => {
       const root = await load(url);
       const { prefix, matrix } = places.get(url)!;
-      root.traverse((o) => o instanceof Mesh && ((o.material = this.#shared(o)), this.#plain.adopt(o)));
-      this.#prepare(root);
       root.applyMatrix4(matrix);
       return new Map(root.children.map((o) => [prefix + (o.userData['name'] as string), o]));
+    }, (node) => {
+      node.traverse((o) => o instanceof Mesh && ((o.material = this.#shared(o)), this.#plain.adopt(o)));
+      this.#prepare(node);
     });
     const swaps = new Map<string, Source>();
     const groups = new Map<string, { level: 0 | 1; sources: Map<string, Source>; urls: string[] }>();
@@ -365,6 +371,11 @@ export class World {
     each(/^estor$/, (m) => (m.emissive.set(0xffb46a), (m.emissiveIntensity = this.#night ? 0.9 : 0)));
   }
 
+  /** Plantas de los monumentos, para las colisiones: [x0, z0, x1, z1]. */
+  get monuments(): [number, number, number, number][] {
+    return this.#monuments.filter((b) => b.min.y < this.terrain.height((b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2) + 2).map((b) => [b.min.x, b.min.z, b.max.x, b.max.z]);
+  }
+
   /** Si ese volumen queda detrás de los edificios. */
   hides = (box: Box3): boolean => this.#covered && this.#horizon.hides(box);
 
@@ -390,18 +401,25 @@ export class World {
   }
 
   /** Nivel de detalle, semáforos y farolas cercanas. */
-  update(camera: Camera, time: number, detailRadius: number, casts: Casts, sunMoved: boolean): void {
+  update(camera: Camera, time: number, detailRadius: number, casts: Casts, sunMoved: boolean, mirrors: readonly Camera[] = []): void {
     const eye = camera.position;
     const covered = this.volumes.visible; // sin las casas se ve lo que hay detrás
-    const looked = this.#horizon.look(eye.x, eye.y, eye.z) || covered !== this.#covered;
+    // mirar alrededor es lo que más procesador gasta: en marcha se hace cada metro escaso y repartido en tres fotogramas
+    const pace = this.#last.distanceTo(eye);
+    this.#last.copy(eye);
+    const moving = pace > 0.04 && pace < 1;
+    const looked = this.#horizon.look(eye.x, eye.y, eye.z, moving ? 0.9 : 0.2) || covered !== this.#covered;
     this.#covered = covered;
-    this.#scatter.update(camera, detailRadius, casts, looked, covered, sunMoved);
+    const [trees, homes] = looked && !moving ? [true, true] : [this.#left === 2, this.#left === 1];
+    this.#left = looked ? (moving ? 2 : 0) : Math.max(0, this.#left - 1);
+    this.#scatter.update(camera, detailRadius, casts, trees, covered, sunMoved, mirrors);
     // aunque no se mueva, se vuelve a mirar mientras falte algo: puede haber sitio para otra descarga
     const gone = looked || this.#stream.missing(true) ? this.#stream.look(eye, detailRadius) : [];
     const fresh = this.#stream.build(3);
     if (looked || fresh || gone.length) this.#levels.update(eye, detailRadius, covered);
+    this.changed ||= fresh || gone.length > 0;
     if (gone.length) this.#batches.remove(gone);
-    if (looked) {
+    if (homes) {
       this.#houseLevels.update(eye, detailRadius, covered);
       for (const { root, box } of this.#loose) root.visible = !(covered && box.distanceToPoint(eye) > 270 && this.#horizon.hides(box));
     }

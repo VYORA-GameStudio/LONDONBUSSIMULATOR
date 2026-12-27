@@ -26,15 +26,18 @@ const AT_ONCE = 3;
 export class Stream {
   readonly #batches: Batches;
   readonly #parts: Part[] = [];
-  /** Descarga un archivo y devuelve sus piezas en su sitio, listas para dibujar. */
+  /** Descarga un archivo y devuelve sus piezas en su sitio. */
   readonly #open: (url: string) => Promise<ReadonlyMap<string, Object3D>>;
+  /** Da a una pieza sus materiales. */
+  readonly #dress: (node: Object3D) => void;
   #detail = 80;
   #job: { part: Part; steps: Generator<void, void> } | null = null;
   readonly #arrived: Part[] = [];
 
-  constructor(batches: Batches, open: (url: string) => Promise<ReadonlyMap<string, Object3D>>) {
+  constructor(batches: Batches, open: (url: string) => Promise<ReadonlyMap<string, Object3D>>, dress: (node: Object3D) => void) {
     this.#batches = batches;
     this.#open = open;
+    this.#dress = dress;
   }
 
   add(urls: readonly string[], level: 0 | 1, sources: ReadonlyMap<string, Source>): void {
@@ -79,6 +82,14 @@ export class Stream {
     }
   }
 
+  *#mounting(nodes: readonly Object3D[]): Generator<void, void> {
+    for (const node of nodes) {
+      this.#dress(node);
+      yield;
+    }
+    yield* this.#batches.adding(nodes);
+  }
+
   /** Monta lo descargado durante unos milisegundos como mucho. Devuelve si hay piezas nuevas que dibujar. */
   build(budget: number): boolean {
     const end = performance.now() + budget;
@@ -90,7 +101,7 @@ export class Stream {
           Object.assign(part, { state: 'fuera', nodes: new Map() }); // ya se ha ido de aquí
           continue;
         }
-        this.#job = { part, steps: this.#batches.adding([...part.nodes.values()]) };
+        this.#job = { part, steps: this.#mounting([...part.nodes.values()]) };
       } else if (this.#job.steps.next().done) {
         const { part } = this.#job;
         for (const [name, node] of part.nodes) part.sources.get(name)!.versions[part.level] = node;

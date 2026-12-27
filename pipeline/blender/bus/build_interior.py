@@ -183,6 +183,7 @@ def make(m, first, normals):
     ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 2] != f[:, 0])
     ok &= np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1) > 1e-9
     f, tag, nr = f[ok], tag[ok], nr[ok]
+    pieces, names = [n.partition("@")[2] for n in names], [n.partition("@")[0] for n in names]
     own = [MATERIAL.get(n, "bus_pantalla" if n in SCREENS else "bus_liso") for n in names]
     v, f, tag, nr = refine(v, f, tag, np.array([1.2 if n == "dark" else LONGEST.get(o, 0.46) for n, o in zip(names, own)]), nr)
     mats = {}
@@ -242,6 +243,8 @@ def make(m, first, normals):
             for a, (i, j) in enumerate(((1, 2), (0, 2), (0, 1))):
                 g = s & (axis == a)
                 uv[g] = P[g][..., [i, j]] / SPEC[own[t]][3]
+    kinds = ["", *saloon.PIVOTS]
+    me.attributes.new("pieza", "INT", "FACE").data.foreach_set("value", [kinds.index(pieces[t]) for t in tag])
     me.uv_layers.new(name="UVMap").data.foreach_set("uv", uv.ravel())
     me.shade_smooth()
     me.set_sharp_from_angle(angle=np.radians(33))
@@ -340,6 +343,26 @@ def light(ob, regions, samples):
     bpy.data.objects.remove(box)
 
 
+def split(ob):
+    """Separa lo que se mueve o cambia: cada pieza sale con su nombre, su pivote y su eje."""
+    import bmesh
+
+    for k, (name, pivot) in enumerate([("interior", None), *saloon.PIVOTS.items()]):
+        me = ob.data.copy()
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        kind = bm.faces.layers.int["pieza"]
+        bmesh.ops.delete(bm, geom=[q for q in bm.faces if q[kind] != k], context="FACES")
+        bm.to_mesh(me)
+        bm.free()
+        me.attributes.remove(me.attributes["pieza"])
+        part = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(part)
+        if pivot:
+            part["pivote"], part["eje"] = [float(q) for q in pivot[0]], [float(q) for q in pivot[1]]
+    bpy.data.objects.remove(ob)
+
+
 def main():
     for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.materials):
         for x in list(coll):
@@ -350,11 +373,13 @@ def main():
     count = np.bincount([p.material_index for p in ob.data.polygons], minlength=len(SPEC))
     print("  " + ", ".join(f"{k} {c}" for k, c in zip(SPEC, count)))
     light(ob, regions, 24 if "--quick" in ARGS else 160)
+    ob.name = "todo"
+    split(ob)
     os.makedirs(OUT, exist_ok=True)
     raw = ARGS[ARGS.index("--glb") + 1]
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=raw, export_format="GLB", export_yup=True, export_tangents=False, export_animations=False, export_image_format="JPEG", export_image_quality=88,
-                              export_vertex_color="ACTIVE", export_all_vertex_colors=False)
+                              export_extras=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False)
     blend = os.path.join(OUT, "interior.blend")
     for im in images.values():
         im.pack()

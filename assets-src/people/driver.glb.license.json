@@ -1,0 +1,8 @@
+{
+  "title": "Conductor del autobús, con esqueleto",
+  "author": "Equipo LONDON BUS SIMULATOR; cuerpo de partida: Dan Ulrich (Blender Studio)",
+  "source": "https://download.blender.org/demo/asset-bundles/human-base-meshes/",
+  "license": "CC0-1.0",
+  "checkedOn": "2026-12-27",
+  "notes": "Cuerpo de «GEO-body_male_realistic», Human Base Meshes v1.4.1, CC0 según el propio archivo. Ropa, pelo, zapatos, colores y esqueleto, propios: pipeline/blender/people/driver.py. Uniforme inventado, sin marcas."
+}

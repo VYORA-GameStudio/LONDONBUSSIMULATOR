@@ -81,8 +81,8 @@ export class Batches {
         else groups.set(key, [item]);
         owner.set(o, node);
       });
+      yield;
     }
-    yield;
     for (const items of groups.values()) {
       const shapes = [...new Set(items.map((i) => i.mesh.geometry as BufferGeometry))];
       const count = (pick: (g: BufferGeometry) => number): number => shapes.reduce((sum, g) => sum + pick(g), 0);

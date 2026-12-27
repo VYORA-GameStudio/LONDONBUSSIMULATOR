@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#0d0e10">
 <meta name="description" content="Recorre el Londres de verdad, edificio a edificio, a bordo de un autobús de dos pisos.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,30 +17,48 @@
 
 <div id="hud">
   <div id="zone"></div><div id="stick"><div id="knob"></div></div>
-  <button id="pausa" class="redondo" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
-  <button id="run" class="redondo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg><span>Correr</span></button>
-  <button id="cam" class="redondo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Fuera</span></button>
-  <button id="ride" class="redondo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="16" rx="3"/><path d="M5 9h14M5 14h14M8 19v2M16 19v2"/></svg><span>Autobús</span></button>
+  <div class="arriba-izquierda">
+    <button id="pausa" class="tecla" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button id="cam" class="tecla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span id="cam-texto">Vista</span></button>
+  </div>
+  <canvas id="plano" class="cond" aria-hidden="true"></canvas>
+  <button id="run" class="tecla" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg><span>Correr</span></button>
+  <div class="cond tactiles" id="direccion">
+    <button id="izquierda" class="tecla" aria-label="Intermitente izquierdo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 5v4h9v6h-9v4l-8-7z"/></svg></button>
+    <button id="derecha" class="tecla" aria-label="Intermitente derecho" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 5v4H4v6h9v4l8-7z"/></svg></button>
+    <div id="volante" role="slider" aria-label="Volante" aria-valuenow="0"><svg id="aro" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="69" fill="none" stroke="#0d0e10" stroke-width="19"/><circle cx="80" cy="80" r="69" fill="none" stroke="#f4f0e6" stroke-width="13"/><path d="M14 74h34v14H15zM112 74h34l-1 14h-33zM73 112h14v36H73z" fill="#f4f0e6" stroke="#0d0e10" stroke-width="3"/><path d="M80 5v13" stroke="#d3202c" stroke-width="6"/><rect x="44" y="56" width="72" height="54" rx="15" fill="#0d0e10" stroke="#f4f0e6" stroke-width="4"/></svg><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l6 4V6l-6 4zM17 9c1.4 1.6 1.4 4.4 0 6"/></svg></i></div>
+  </div>
+  <div class="cond" id="cuadro"><b id="velocidad">0</b><span>mph</span><b id="marcha-letra">N</b></div>
+  <div class="cond tactiles" id="pies">
+    <button id="puertas" class="tecla" aria-pressed="false"><small>Puertas</small><span id="puertas-texto">Abrir</span></button>
+    <button id="marcha" class="tecla"><small>Marcha</small><span>D / R</span></button>
+    <button id="freno" class="pedal"><span>Freno</span></button>
+    <button id="acelerador" class="pedal"><span>Gas</span></button>
+  </div>
+  <button id="accion" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M15 12v1"/></svg><span id="accion-texto"></span><kbd class="solo-raton">E</kbd></button>
   <p id="aviso" role="status"></p>
   <pre id="stats" hidden></pre>
+  <div id="velo"></div>
+  <div id="terminal" role="dialog" aria-label="Equipo de a bordo"><header><span id="terminal-estado"></span><time id="terminal-hora"></time><button id="terminal-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="pagina"></div></div>
 </div>
 
 <section id="inicio" aria-label="Cargando">
   <div class="emblema"><!--icono--></div>
-  <svg class="logo" viewBox="0 0 626 118" role="img" aria-label="London Bus Simulator"><path d="M3.9 74H55.6V56.8H24.2V1.2H3.9ZM92.4 75.2C112.2 75.2 127.8 61.9 127.8 37.7C127.8 13.4 112.2 0.1 92.4 0.1C72.6 0.1 57.1 13.4 57.1 37.7C57.1 61.8 72.6 75.2 92.4 75.2ZM92.4 57.6C82.9 57.6 77.6 50.2 77.6 37.7C77.6 25.1 82.9 17.7 92.4 17.7C102 17.7 107.3 25.1 107.3 37.7C107.3 50.2 102 57.6 92.4 57.6ZM131.2 74H151.5V47.4C151.5 44.5 151.5 38.8 151.3 32.3C154.7 38.6 157.9 44.2 160 47.4L176.5 74H197.3V1.2H176.9V27.9C176.9 31.4 177 37.3 177.2 43.2C174.4 38 171.4 32.5 169.7 29.8L151.9 1.2H131.2ZM231.1 74C253.5 74 267.9 59.7 267.9 37.7C267.9 15.6 253.2 1.2 230.8 1.2H202.7V74ZM223 57.2V18H229.5C241.8 18 247.4 24.3 247.4 37.7C247.4 50.9 242 57.2 230.1 57.2ZM304.8 75.2C324.5 75.2 340.1 61.9 340.1 37.7C340.1 13.4 324.5 0.1 304.8 0.1C284.9 0.1 269.4 13.4 269.4 37.7C269.4 61.8 284.9 75.2 304.8 75.2ZM304.8 57.6C295.2 57.6 289.9 50.2 289.9 37.7C289.9 25.1 295.2 17.7 304.8 17.7C314.3 17.7 319.6 25.1 319.6 37.7C319.6 50.2 314.3 57.6 304.8 57.6ZM343.6 74H363.9V47.4C363.9 44.5 363.9 38.8 363.6 32.3C367.1 38.6 370.3 44.2 372.3 47.4L388.9 74H409.6V1.2H389.3V27.9C389.3 31.4 389.3 37.3 389.5 43.2C386.7 38 383.7 32.5 382 29.8L364.3 1.2H343.6ZM431 74H465.2C481 74 490.3 65.3 490.3 53.4C490.3 43.1 483.2 36.1 473.8 35.8V35.7C482.3 34.1 487.9 27.9 487.9 19.4C487.9 8.8 479.1 1.2 462.5 1.2H431ZM450.7 58.8V44.4H461.4C466.4 44.4 469.5 47.2 469.5 51.6C469.5 55.9 466.4 58.8 461.4 58.8ZM450.7 30.1V16.5H460.2C464.7 16.5 467.6 19.2 467.6 23.3C467.6 27.4 464.7 30.1 460.2 30.1ZM524.9 75.2C543.9 75.2 556.2 64.5 556.2 48.1V1.2H536.5V46.5C536.5 53.2 531.7 58.1 524.9 58.1C518.2 58.1 513.3 53.2 513.3 46.5V1.2H493.5V48.1C493.5 64.6 505.8 75.2 524.9 75.2ZM592.1 75.2C611.8 75.2 623.1 66.5 623.1 51.2C623.1 39.6 616 33.2 599.3 30.1L593.5 29C585.9 27.7 582.6 25.8 582.6 22.3C582.6 18.7 586.7 16.1 592.4 16.1C598.4 16.1 602.5 19.2 603 24.3H621.6C621.1 9.1 610.1 0.1 592 0.1C574.3 0.1 562.2 9.5 562.2 23.3C562.2 34.1 569.9 41.6 583.9 44.3L591.1 45.6C599.3 47.2 603.1 49.2 603.1 52.8C603.1 56.6 598.8 59.2 592.4 59.2C585 59.2 580.4 55.7 580.1 49.8H560.9C560.9 66.1 572 75.2 592.1 75.2Z"/><path d="M12.8 116.4C18.4 116.4 22.1 113.5 22.1 109C22.1 105.5 19.8 103.3 14.8 102.2L12.1 101.5C8.7 100.7 7.4 99.7 7.4 97.9C7.4 95.7 9.5 94.1 12.5 94.1C15.6 94.1 17.7 95.8 17.8 98.7H21.4C21.3 93.8 17.9 90.9 12.6 90.9C7.2 90.9 3.7 93.7 3.7 98.1C3.7 101.5 5.9 103.6 10.9 104.8L13.6 105.4C17.1 106.2 18.4 107.3 18.4 109.2C18.4 111.6 16.2 113.2 12.8 113.2C9.1 113.2 6.9 111.3 6.9 108H3.2C3.2 113.2 6.9 116.4 12.8 116.4ZM83 91.3H79.3V116H83ZM141.2 116H144.8V102.5C144.8 100.8 144.8 98.5 144.7 96.2C145.6 98.8 146.5 101.2 147 102.5L152.2 116H155.3L160.5 102.5C161 101.1 161.8 98.6 162.8 95.9C162.7 98.2 162.6 100.8 162.6 102.5V116H166.3V91.3H161L155.6 105.8C155.2 107 154.3 109.4 153.8 111.1C153.2 109.4 152.4 107 151.9 105.8L146.4 91.3H141.2ZM234.2 116.4C240.1 116.4 244 112.7 244 107.5V91.3H240.3V107.2C240.3 110.6 238 113.1 234.2 113.1C230.4 113.1 228 110.6 228 107.2V91.3H224.4V107.5C224.4 112.7 228.2 116.4 234.2 116.4ZM302.1 116H317.5V112.8H305.8V91.3H302.1ZM372.3 116H376.2L378.5 109.6H388.4L390.6 116H394.6L385.7 91.3H381.3ZM379.6 106.4 381.1 102.1C381.8 100 382.5 97.8 383.5 94.6C384.5 97.8 385.2 100 385.9 102.1L387.4 106.4ZM449.4 94.5H457.3V116H461V94.5H468.9V91.3H449.4ZM536.1 116.4C542.7 116.4 547.5 111.2 547.5 103.6C547.5 96 542.7 90.9 536.1 90.9C529.5 90.9 524.7 96 524.7 103.6C524.7 111.2 529.5 116.4 536.1 116.4ZM536.1 113C531.8 113 528.4 109.7 528.4 103.6C528.4 97.6 531.8 94.2 536.1 94.2C540.4 94.2 543.8 97.6 543.8 103.6C543.8 109.7 540.4 113 536.1 113ZM604.8 116H608.5V106.6H614C614 106.6 614.1 106.6 614.1 106.6L619.1 116H623.2L617.9 106C621 104.9 622.8 102.4 622.8 99C622.8 94.2 619.5 91.3 614.2 91.3H604.8ZM608.5 103.5V94.5H614.1C617.2 94.5 619.2 96.2 619.2 99C619.2 101.8 617.3 103.5 614.1 103.5Z" class="fina"/></svg>
+  <h1 class="marca">London Bus<br>Simulator</h1>
   <div class="barra"><i id="avance-inicio"></i></div>
 </section>
 
 <section id="menu" aria-label="Menú">
   <div class="foto" id="foto-menu"></div>
   <div class="caja">
-    <svg class="logo" viewBox="0 0 626 118" role="img" aria-label="London Bus Simulator"><path d="M3.9 74H55.6V56.8H24.2V1.2H3.9ZM92.4 75.2C112.2 75.2 127.8 61.9 127.8 37.7C127.8 13.4 112.2 0.1 92.4 0.1C72.6 0.1 57.1 13.4 57.1 37.7C57.1 61.8 72.6 75.2 92.4 75.2ZM92.4 57.6C82.9 57.6 77.6 50.2 77.6 37.7C77.6 25.1 82.9 17.7 92.4 17.7C102 17.7 107.3 25.1 107.3 37.7C107.3 50.2 102 57.6 92.4 57.6ZM131.2 74H151.5V47.4C151.5 44.5 151.5 38.8 151.3 32.3C154.7 38.6 157.9 44.2 160 47.4L176.5 74H197.3V1.2H176.9V27.9C176.9 31.4 177 37.3 177.2 43.2C174.4 38 171.4 32.5 169.7 29.8L151.9 1.2H131.2ZM231.1 74C253.5 74 267.9 59.7 267.9 37.7C267.9 15.6 253.2 1.2 230.8 1.2H202.7V74ZM223 57.2V18H229.5C241.8 18 247.4 24.3 247.4 37.7C247.4 50.9 242 57.2 230.1 57.2ZM304.8 75.2C324.5 75.2 340.1 61.9 340.1 37.7C340.1 13.4 324.5 0.1 304.8 0.1C284.9 0.1 269.4 13.4 269.4 37.7C269.4 61.8 284.9 75.2 304.8 75.2ZM304.8 57.6C295.2 57.6 289.9 50.2 289.9 37.7C289.9 25.1 295.2 17.7 304.8 17.7C314.3 17.7 319.6 25.1 319.6 37.7C319.6 50.2 314.3 57.6 304.8 57.6ZM343.6 74H363.9V47.4C363.9 44.5 363.9 38.8 363.6 32.3C367.1 38.6 370.3 44.2 372.3 47.4L388.9 74H409.6V1.2H389.3V27.9C389.3 31.4 389.3 37.3 389.5 43.2C386.7 38 383.7 32.5 382 29.8L364.3 1.2H343.6ZM431 74H465.2C481 74 490.3 65.3 490.3 53.4C490.3 43.1 483.2 36.1 473.8 35.8V35.7C482.3 34.1 487.9 27.9 487.9 19.4C487.9 8.8 479.1 1.2 462.5 1.2H431ZM450.7 58.8V44.4H461.4C466.4 44.4 469.5 47.2 469.5 51.6C469.5 55.9 466.4 58.8 461.4 58.8ZM450.7 30.1V16.5H460.2C464.7 16.5 467.6 19.2 467.6 23.3C467.6 27.4 464.7 30.1 460.2 30.1ZM524.9 75.2C543.9 75.2 556.2 64.5 556.2 48.1V1.2H536.5V46.5C536.5 53.2 531.7 58.1 524.9 58.1C518.2 58.1 513.3 53.2 513.3 46.5V1.2H493.5V48.1C493.5 64.6 505.8 75.2 524.9 75.2ZM592.1 75.2C611.8 75.2 623.1 66.5 623.1 51.2C623.1 39.6 616 33.2 599.3 30.1L593.5 29C585.9 27.7 582.6 25.8 582.6 22.3C582.6 18.7 586.7 16.1 592.4 16.1C598.4 16.1 602.5 19.2 603 24.3H621.6C621.1 9.1 610.1 0.1 592 0.1C574.3 0.1 562.2 9.5 562.2 23.3C562.2 34.1 569.9 41.6 583.9 44.3L591.1 45.6C599.3 47.2 603.1 49.2 603.1 52.8C603.1 56.6 598.8 59.2 592.4 59.2C585 59.2 580.4 55.7 580.1 49.8H560.9C560.9 66.1 572 75.2 592.1 75.2Z"/><path d="M12.8 116.4C18.4 116.4 22.1 113.5 22.1 109C22.1 105.5 19.8 103.3 14.8 102.2L12.1 101.5C8.7 100.7 7.4 99.7 7.4 97.9C7.4 95.7 9.5 94.1 12.5 94.1C15.6 94.1 17.7 95.8 17.8 98.7H21.4C21.3 93.8 17.9 90.9 12.6 90.9C7.2 90.9 3.7 93.7 3.7 98.1C3.7 101.5 5.9 103.6 10.9 104.8L13.6 105.4C17.1 106.2 18.4 107.3 18.4 109.2C18.4 111.6 16.2 113.2 12.8 113.2C9.1 113.2 6.9 111.3 6.9 108H3.2C3.2 113.2 6.9 116.4 12.8 116.4ZM83 91.3H79.3V116H83ZM141.2 116H144.8V102.5C144.8 100.8 144.8 98.5 144.7 96.2C145.6 98.8 146.5 101.2 147 102.5L152.2 116H155.3L160.5 102.5C161 101.1 161.8 98.6 162.8 95.9C162.7 98.2 162.6 100.8 162.6 102.5V116H166.3V91.3H161L155.6 105.8C155.2 107 154.3 109.4 153.8 111.1C153.2 109.4 152.4 107 151.9 105.8L146.4 91.3H141.2ZM234.2 116.4C240.1 116.4 244 112.7 244 107.5V91.3H240.3V107.2C240.3 110.6 238 113.1 234.2 113.1C230.4 113.1 228 110.6 228 107.2V91.3H224.4V107.5C224.4 112.7 228.2 116.4 234.2 116.4ZM302.1 116H317.5V112.8H305.8V91.3H302.1ZM372.3 116H376.2L378.5 109.6H388.4L390.6 116H394.6L385.7 91.3H381.3ZM379.6 106.4 381.1 102.1C381.8 100 382.5 97.8 383.5 94.6C384.5 97.8 385.2 100 385.9 102.1L387.4 106.4ZM449.4 94.5H457.3V116H461V94.5H468.9V91.3H449.4ZM536.1 116.4C542.7 116.4 547.5 111.2 547.5 103.6C547.5 96 542.7 90.9 536.1 90.9C529.5 90.9 524.7 96 524.7 103.6C524.7 111.2 529.5 116.4 536.1 116.4ZM536.1 113C531.8 113 528.4 109.7 528.4 103.6C528.4 97.6 531.8 94.2 536.1 94.2C540.4 94.2 543.8 97.6 543.8 103.6C543.8 109.7 540.4 113 536.1 113ZM604.8 116H608.5V106.6H614C614 106.6 614.1 106.6 614.1 106.6L619.1 116H623.2L617.9 106C621 104.9 622.8 102.4 622.8 99C622.8 94.2 619.5 91.3 614.2 91.3H604.8ZM608.5 103.5V94.5H614.1C617.2 94.5 619.2 96.2 619.2 99C619.2 101.8 617.3 103.5 614.1 103.5Z" class="fina"/></svg>
+    <h1 class="marca">London Bus<br>Simulator</h1>
     <nav>
-      <button id="play" class="principal"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg><span>Jugar</span></button>
+      <button id="play" class="principal"><span>Jugar</span></button>
       <button data-hoja="ajustes">Ajustes</button>
       <button data-hoja="controles">Controles</button>
       <button data-hoja="instalar" id="abrir-instalar" hidden>Añadir a inicio</button>
       <button data-hoja="creditos">Créditos</button>
+      <button id="recolocar" hidden>Recolocar el autobús</button>
       <button id="salir" hidden>Salir al menú</button>
     </nav>
   </div>
@@ -50,25 +68,27 @@
 <section id="carga" aria-label="Cargando Londres">
   <div class="foto" id="foto-carga"></div>
   <div class="viaje">
-    <p id="dato"></p>
-    <div class="linea"><i id="avance"></i><b id="coche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="16" rx="3"/><path d="M5 9h14M5 14h14M8 19v2M16 19v2"/></svg></b><ol><li><span>Calles</span></li><li><span>Edificios</span></li><li><span>Autobús</span></li><li><span>Big Ben</span></li></ol></div>
-    <p class="estado"><span id="fase" role="status">Preparando el viaje…</span><span id="tanto">0 %</span></p>
+    <h2 id="fase" role="status">Preparando el viaje…</h2>
+    <div class="linea"><i id="avance"></i><b id="coche"></b><ol><li><span>Calles</span></li><li><span>Edificios</span></li><li><span>Autobús</span></li><li><span>Big Ben</span></li></ol></div>
+    <p class="estado"><span id="dato"></span><span id="tanto">0 %</span></p>
   </div>
 </section>
 
 <section id="hoja" role="dialog" aria-modal="true" aria-labelledby="hoja-titulo" hidden>
   <div class="papel">
-    <header><h2 id="hoja-titulo"></h2><button id="cerrar" class="redondo" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <header><h2 id="hoja-titulo"></h2><button id="cerrar" class="tecla" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div data-parte="ajustes">
       <div class="fila" id="fila-calidad"><div><b>Calidad gráfica</b><small id="nota-calidad">Alta necesita una tarjeta gráfica potente.</small></div><div class="trio" id="calidad"><button data-valor="low">Baja</button><button data-valor="medium">Media</button><button data-valor="high">Alta</button></div></div>
       <label class="fila"><div><b>Sensibilidad de la cámara</b><small>Cuánto gira al arrastrar.</small></div><input id="mirada" type="range" min="0.4" max="2" step="0.1"></label>
+      <label class="fila"><div><b>Sonido</b><small>Autobús, calle y campanas.</small></div><input id="sonido" type="range" min="0" max="1" step="0.05"></label>
+      <label class="fila"><div><b>Avisos hablados</b><small>Próxima parada y destino.</small></div><input id="voz" type="range" min="0" max="1" step="0.05"></label>
       <label class="fila" id="fila-completa"><div><b>Pantalla completa</b></div><input id="completa" type="checkbox" role="switch"></label>
       <label class="fila"><div><b>Mostrar rendimiento</b><small>Fotogramas por segundo, arriba a la derecha.</small></div><input id="ver-fps" type="checkbox" role="switch"></label>
     </div>
     <div data-parte="controles">
-      <dl class="solo-tactil"><dt>Palanca izquierda</dt><dd>Andar</dd><dt>Arrastrar por la pantalla</dt><dd>Mirar alrededor</dd><dt>Dos dedos</dt><dd>Acercar y alejar</dd><dt>Autobús</dt><dd>Subir y bajar</dd><dt>Cámara</dt><dd>Fuera, conductor, abajo y arriba</dd></dl>
-      <dl class="solo-raton"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Andar</dd><dt>Arrastrar con el ratón</dt><dd>Mirar alrededor</dd><dt><kbd>Mayús</kbd></dt><dd>Correr</dd><dt><kbd>E</kbd></dt><dd>Subir al autobús y bajar</dd><dt><kbd>C</kbd></dt><dd>Cambiar de cámara: fuera, conductor, abajo y arriba</dd><dt><kbd>Esc</kbd></dt><dd>Pausa</dd></dl>
-      <p>El autobús hace su recorrido solo: conducirlo llegará más adelante.</p>
+      <dl class="solo-tactil"><dt>A pie</dt><dd>Palanca izquierda para andar; arrastra para mirar</dd><dt>Subir</dt><dd>Acércate a la puerta delantera</dd><dt>Volante</dt><dd>Gíralo con el pulgar; vuelve solo. En el centro, el claxon</dd><dt>Freno y gas</dt><dd>Cuanto más arriba pises, más fuerte</dd><dt>Pantalla del autobús</dt><dd>Tócala para iniciar sesión y elegir línea</dd><dt>Salir</dt><dd>Parado, mira a la izquierda, hacia la puerta del puesto</dd></dl>
+      <dl class="solo-raton"><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>Acelerar y frenar; a pie, andar</dd><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>Volante</dd><dt><kbd>Espacio</kbd></dt><dd>Frenar a fondo</dd><dt><kbd>E</kbd></dt><dd>Subir; y salir, mirando a la puerta del puesto</dd><dt>Clic en la pantallita</dt><dd>Iniciar sesión y elegir línea</dd><dt><kbd>F</kbd> <kbd>R</kbd></dt><dd>Puertas y marcha atrás</dd><dt><kbd>Z</kbd> <kbd>X</kbd> <kbd>H</kbd></dt><dd>Intermitentes y claxon</dd><dt><kbd>C</kbd></dt><dd>Cambiar de vista</dd><dt><kbd>Mayús</kbd></dt><dd>Correr</dd></dl>
+      <p>También funciona con un mando: gatillos para los pedales y palanca izquierda para el volante.</p>
     </div>
     <div data-parte="instalar">
       <div class="emblema"><!--icono--></div>
@@ -79,7 +99,9 @@
       <p>Autobús, edificios, monumentos, imágenes e icono: modelos y dibujos propios de VYORA. Los edificios importantes se han hecho a partir de medidas y fotografías; las casas corrientes tienen planta real y aspecto genérico. Semáforos, marcas viales, luces e interiores incluyen partes estimadas.</p>
       <p>Mapa: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores de OpenStreetMap</a> (ODbL) y <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>.</p>
       <p>Contiene información del sector público con licencia <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>: LiDAR © Environment Agency; inventario de árboles de Londres.</p>
-      <p>Motor 3D: <a href="https://threejs.org" target="_blank" rel="noopener">Three.js</a> (MIT). Rótulo dibujado con la letra <a href="https://rsms.me/inter/" target="_blank" rel="noopener">Inter</a> (SIL OFL).</p>
+      <p>Líneas, paradas y recorridos: Powered by TfL Open Data. Contiene datos de Ordnance Survey © Crown copyright y derechos de base de datos 2016, y de Geomni UK Map © y derechos de base de datos 2019.</p>
+      <p>Conductor: hecho a partir de <a href="https://www.blender.org/download/demo-files/" target="_blank" rel="noopener">Human Base Meshes</a>, de Blender Studio (CC0). Avisos: voz sintética hecha con <a href="https://github.com/hexgrad/kokoro" target="_blank" rel="noopener">Kokoro</a> (Apache 2.0); no son grabaciones de TfL. El resto de sonidos se calculan en el momento.</p>
+      <p>Motor 3D: <a href="https://threejs.org" target="_blank" rel="noopener">Three.js</a> (MIT). Letra: <a href="https://github.com/jpt/barlow" target="_blank" rel="noopener">Barlow</a> (SIL OFL).</p>
       <p>Proyecto independiente, sin relación con Transport for London.</p>
     </div>
   </div>

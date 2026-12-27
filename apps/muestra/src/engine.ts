@@ -1,5 +1,5 @@
 import { ACESFilmicToneMapping, PCFSoftShadowMap, WebGLRenderer } from 'three';
-import type { Camera, Scene } from 'three';
+import type { Camera, RenderTarget, Scene, WebGLRenderTarget } from 'three';
 
 export type EngineName = 'WebGL' | 'WebGPU';
 
@@ -7,6 +7,8 @@ export interface Engine {
   readonly name: EngineName;
   readonly canvas: HTMLCanvasElement;
   render(scene: Scene, camera: Camera): void;
+  /** Dibuja en una imagen: los retrovisores. No rehace las sombras. */
+  into(target: WebGLRenderTarget, scene: Scene, camera: Camera): void;
   resize(width: number, height: number, ratio: number): void;
   exposure(value: number): void;
   /** Prepara los materiales de toda la escena. */
@@ -31,6 +33,11 @@ export async function createEngine(name: EngineName): Promise<Engine> {
       name: 'WebGPU',
       canvas: renderer.domElement,
       render: (s, c) => void renderer.render(s, c),
+      into: (target, s, c) => {
+        renderer.setRenderTarget(target as unknown as RenderTarget);
+        renderer.render(s, c);
+        renderer.setRenderTarget(null);
+      },
       resize: (w, h, r) => (renderer.setPixelRatio(r), renderer.setSize(w, h, false)),
       exposure: (v) => (renderer.toneMappingExposure = v),
       warm: () => undefined,
@@ -53,6 +60,14 @@ export async function createEngine(name: EngineName): Promise<Engine> {
     name: 'WebGL',
     canvas: renderer.domElement,
     render: (s, c) => renderer.render(s, c),
+    into: (target, s, c) => {
+      const { autoUpdate, needsUpdate } = renderer.shadowMap;
+      Object.assign(renderer.shadowMap, { autoUpdate: false, needsUpdate: false });
+      renderer.setRenderTarget(target);
+      renderer.render(s, c);
+      renderer.setRenderTarget(null);
+      Object.assign(renderer.shadowMap, { autoUpdate, needsUpdate });
+    },
     resize: (w, h, r) => (renderer.setPixelRatio(r), renderer.setSize(w, h, false)),
     exposure: (v) => (renderer.toneMappingExposure = v),
     warm: (s, c) => void renderer.compile(s, c),

@@ -37,7 +37,8 @@ export class Scatter {
   readonly #meshes = new Map<string, { mesh: InstancedMesh; local: Matrix4 }[]>();
   readonly #horizon: Horizon;
   readonly #matrix = new Matrix4();
-  readonly #frustum = new Frustum();
+  /** Lo que ve la cámara y, si están a la vista, lo que ven los retrovisores. */
+  readonly #frustums = [new Frustum(), new Frustum(), new Frustum()];
   readonly #view = new Matrix4();
   readonly #last = new Matrix4();
   readonly #sphere = new Sphere();
@@ -72,12 +73,14 @@ export class Scatter {
   }
 
   /** `looked` indica que hay que volver a preguntar qué queda tapado; `fresh`, que ha cambiado el sol. */
-  update(camera: Camera, detail: number, casts: Casts, looked: boolean, covered: boolean, fresh: boolean): void {
+  update(camera: Camera, detail: number, casts: Casts, looked: boolean, covered: boolean, fresh: boolean, mirrors: readonly Camera[]): void {
     camera.updateMatrixWorld();
     this.#view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     if (!looked && !fresh && this.#view.equals(this.#last)) return;
     this.#last.copy(this.#view);
-    this.#frustum.setFromProjectionMatrix(this.#view, camera.coordinateSystem);
+    const frustums = this.#frustums.slice(0, 1 + mirrors.length);
+    frustums[0]!.setFromProjectionMatrix(this.#view, camera.coordinateSystem);
+    mirrors.forEach((m, i) => frustums[i + 1]!.setFromProjectionMatrix(this.#view.multiplyMatrices(m.projectionMatrix, m.matrixWorldInverse), m.coordinateSystem));
     const used = new Map<string, number>();
     for (const item of this.#items) {
       const { kind, variant, matrix, centre } = item;
@@ -86,7 +89,7 @@ export class Scatter {
       if (distance > limit) continue;
       if (looked) item.hidden = covered && this.#horizon.hides(BOX.setFromCenterAndSize(centre, SIZE.setScalar(radius * 1.6)));
       const shadow = casts(centre, radius);
-      if (!shadow && (item.hidden || !this.#frustum.intersectsSphere(this.#sphere.set(centre, radius)))) continue;
+      if (!shadow && (item.hidden || !frustums.some((f) => f.intersectsSphere(this.#sphere.set(centre, radius))))) continue;
       const far = kind === 'arbol' && FAR.findLast(([reach]) => distance > (reach * detail) / 80)?.[1];
       const name = `${variant}_${distance < detail * near ? 'cerca' : far || 'lejos'}|${shadow}`;
       const index = used.get(name) ?? 0;

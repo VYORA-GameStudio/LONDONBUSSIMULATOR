@@ -1,0 +1,8 @@
+{
+  "title": "Avisos hablados, línea 139",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-27",
+  "notes": "Varios MP3 seguidos; dónde empieza cada uno, en voz.json. Voz sintética generada por pipeline/audio/voice.mjs con Kokoro-82M (Apache 2.0, hexgrad), voz bf_emma. No son grabaciones de TfL ni imitan a una persona concreta. Nombres de parada: Powered by TfL Open Data."
+}

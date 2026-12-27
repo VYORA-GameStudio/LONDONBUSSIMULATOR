@@ -39,6 +39,8 @@
   },
   "imports": {
     "#core": "./packages/core/src/index.ts",
-    "#config": "./packages/config/src/index.ts"
+    "#config": "./packages/config/src/index.ts",
+    "#physics": "./packages/physics/src/index.ts",
+    "#service": "./packages/service/src/index.ts"
   }
 }
