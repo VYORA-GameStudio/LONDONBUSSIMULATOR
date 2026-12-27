@@ -277,8 +277,8 @@ def roofs():
     m.face([(25.5, 4.2, 28.0), (25.5, 16, 28.0), (25.5, 16, 31.25), (25.5, 4.2, ROOF + .05)], brick)
     for x0, x1, y0, y1, z0, z1 in ((13, 25.5, 4.2, 16.0, ROOF, 31.25), (1.0, 13, 6.2, 16.0, ROOF - .1, 34.15)):
         m.box(x0, x1, y0, y1, z0, z1, brick, "dt")
-        m.face([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], LEAD)
-        m.box(x0 - .06, x1 + .06, y0 - .06, y1 + .06, z1 - .02, z1 + .12, STONE, "d")
+        m.face([(x0 - .06, y0 - .06, z1 + .12), (x1 + .06, y0 - .06, z1 + .12), (x1 + .06, y1 + .06, z1 + .12), (x0 - .06, y1 + .06, z1 + .12)], LEAD)
+        m.box(x0 - .06, x1 + .06, y0 - .06, y1 + .06, z1 - .02, z1 + .12, STONE, "dt")
     m.face([(0, 4.2, ROOF), (13, 4.2, ROOF), (13, 6.2, ROOF), (0, 6.2, ROOF)], LEAD)
     m.face([(0, .8, ATTIC), (0, 4.2, ATTIC), (0, 4.2, ROOF)], brick)
     # trasera de ladrillo, contra la estación, y testero que cierra la curva

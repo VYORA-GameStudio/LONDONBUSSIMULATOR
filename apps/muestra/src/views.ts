@@ -250,7 +250,7 @@ export const VIEWS: readonly View[] = [
   { name: 'Eleanor Cross', x: 187, y: null, z: -514, to: [198.5, 24.5, -498], fov: 74 },
   { name: 'Charing Cross Hotel y Villiers Street', x: 222, y: null, z: -529, to: [238, 21, -491], fov: 80 },
   { name: 'Villiers Street hacia el río', x: 237.5, y: null, z: -519, to: [262, 17, -491], fov: 80 },
-  { name: 'Proa de Embankment Place', x: 398, y: null, z: -372, to: [358, 22, -390], fov: 76 },
+  { name: 'Proa de Embankment Place', x: 388, y: null, z: -379, to: [361, 21, -391], fov: 84 },
   { name: 'Embankment Place desde la pasarela', x: 505.7, y: 13.7, z: -307.8, to: [322, 32, -368], fov: 34 },
   { name: 'Embankment Place desde Westminster Bridge', x: 573.2, y: 10.7, z: 326.9, to: [327, 32, -362], fov: 9 },
   { name: 'Estación de Charing Cross a vista de pájaro, río', x: 446, y: 82, z: -292, to: [290, 30, -415], fov: 46 },
