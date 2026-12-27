@@ -165,6 +165,18 @@ def inside(poly, p):
     return hit
 
 
+def turf(sector):
+    """Contornos del césped, el exterior a la izquierda y los caminos interiores al revés: [[línea, …], …]."""
+    out = []
+    for q in sector.data["greens"]:
+        lines = []
+        for k, source in enumerate([q["outline"], *q.get("holes", [])]):
+            line = resample([(x, NORTH - z) for x, z in source + source[:1]], 1.5 if len(source) < 40 else 3)[:-1]
+            lines.append(line if (signed(line) > 0) == (k == 0) else line[::-1])  # el césped queda siempre a la izquierda
+        out.append(lines)
+    return out
+
+
 def surfaces(sector, m):
     """Malla única triangulada con los bordillos como aristas; cada triángulo va a calzada, bordillo o acera."""
     border = [(x, NORTH - z) for x, z in sector.data["outline"]]
@@ -194,6 +206,10 @@ def surfaces(sector, m):
     for outline, holes in sector.red:
         for r in (outline, *holes):
             ring(r, True)
+    lawns = turf(sector)  # bajo el césped no va pavimento: donde la malla es tosca asomaría
+    for lines in lawns:
+        for r in lines:
+            ring(r, True)
     courts = [[(x, NORTH - z) for x, z in q["outline"]] for q in sector.data.get("courts", [])]  # recintos con pavimento propio
     for q in courts:
         ring(q, True)
@@ -214,6 +230,8 @@ def surfaces(sector, m):
     keep = (block | ~wet | inside(sector.deck, c)) & inside(border, c)
     for q in courts:
         keep &= ~inside(q, c)
+    for outline, *holes in lawns:
+        keep &= ~within((outline, holes), c)
     block &= keep
     core &= keep
     gravel &= keep

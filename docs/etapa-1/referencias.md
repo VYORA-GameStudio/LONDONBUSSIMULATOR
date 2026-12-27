@@ -380,6 +380,15 @@ Fichas de Historic England, leídas en extracto; fotografías de Wikipedia, solo
 - **Estimado:** frentes a la calle y a Horse Guards Avenue, plantas que tapan los árboles, sitio y dibujo de las puertas y marquesinas, chimeneas interiores y muros de las terrazas.
 - **Calle:** Whitehall Court desemboca en Horse Guards Avenue según su eje y sus dos bordillos de Overture; el ancho del empalme es estimado.
 
+## Puente de Hungerford y pasarelas Golden Jubilee
+
+- **Documentado:** puente de John Hawkshaw (1864) sobre los dos pilares de ladrillo del puente colgante de Brunel (1845), separados 676 pies; seis vanos de 154 pies sobre el río y tres de 100 pies que se abren hacia la estación; vigas de 14 pies de canto ([Grace's Guide](https://www.gracesguide.co.uk/Hungerford_Bridge), en extracto; [Wikipedia](https://en.wikipedia.org/wiki/Hungerford_Bridge_and_Golden_Jubilee_Bridges)). Pasarelas de Lifschutz Davidson y WSP (2002): unos 300 m de largo y 4,7 de ancho, siete mástiles por tablero, inclinados hacia fuera, y 180 tirantes; diámetro de 813 mm en el centro y 450 en las puntas ([Structurae](https://structurae.net/structures/golden-jubilee-bridges), en extracto).
+- **Medido con LiDAR:** eje y ancho de las dos pasarelas, tablero a 12 m sobre el nivel del mar, vía a 12,6, cerchas, tambores, pilares y bordes del abanico hacia la estación. Los 676 pies documentados (206,0 m) salen 205,0 m entre los ejes de las torres.
+- **Medido sobre dos fotografías:** las vistas 15 y 18 del London View Management Framework ([15](https://www.london.gov.uk/media/48508/download) y [18](https://www.london.gov.uk/media/14464/download)), de la Alcaldía de Londres, solo como referencia y con la posición publicada de la cámara. De ahí salen mástiles, anclajes de los tirantes, paso de la celosía, torres y tambores. Las vistas 232, 233 y 234 repiten esas cámaras.
+- **Tirantes:** el modelo lleva 176 por tablero entre los que bajan al tablero y las retenidas; los 180 publicados no se han podido repartir uno a uno.
+- **Estimado:** sitio de los mástiles en A del Embankment (±5 m), collares y puntales, dibujo del testero de los pilares, apoyos bajo la calle, frente del viaducto de la estación, viaducto de Lambeth, escaleras (arranque del norte según Overture) y soportes de los extremos. No están los ascensores, la catenaria ni los trenes: esta línea va por tercer carril, que tampoco está dibujado.
+- **Alrededor:** Embankment, orillas y árboles de Overture; bordes pintados, sumideros y parte de las farolas, estimados.
+
 ## Distancias
 
 La escena está en metros y conserva la cuadrícula británica (EPSG:27700), sin reducir distancias. Comprobación con coordenadas geodésicas (WGS84) de los mismos puntos:

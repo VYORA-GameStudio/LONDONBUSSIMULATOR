@@ -1,6 +1,6 @@
 import { Box3, CircleGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Path, PointLight, Shape, ShapeGeometry, Vector3 } from 'three';
 import type { Camera, Scene, Texture } from 'three';
-import { type Horizon, type Point2, type SectorData, Terrain, contains } from '#core';
+import { type Horizon, type Point2, CLIMB, type SectorData, Terrain, contains } from '#core';
 import streetUrl from '../../../assets-src/street/street.glb?url';
 import parkUrl from '../../../assets-src/street/park.glb?url';
 import piecesUrl from '../../../assets-src/street/piezas.glb?url';
@@ -43,6 +43,7 @@ const DISTRICTS: readonly (readonly string[])[] = [
   [...QUARTERS[5]!, 'admiralty_arch', 'whitehall_north', 'hotel_metropole', 'hotel_victoria', 'hotel_scotland_yard', 'liberal_club', 'whitehall_court'],
   ['trafalgar_square', 'nelsons_column', 'national_gallery', 'st_martin', 'canada_house', 'south_africa_house', 'charing_cross'],
   QUARTERS[6]!,
+  ['hungerford'],
 ];
 
 
@@ -422,11 +423,15 @@ export class World {
     });
   }
 
-  /** Dentro de un edificio, de una fachada terminada o de un monumento, en el agua o fuera de la zona. */
-  blocked = (x: number, z: number): boolean => {
+  /** Dentro de un edificio, de una fachada terminada o de un monumento, en el agua o fuera de la zona. Desde `feet` tampoco se salta de una pasarela ni se atraviesa una escalera. */
+  blocked = (x: number, z: number, feet?: number): boolean => {
     const inside = (outline: readonly Point2[]): boolean => near(outline, x, z) && contains(outline, x, z);
     const [x0, z0, x1, z1] = this.#sector.bounds;
-    if (x < x0 + 1 || z < z0 + 1 || x > x1 - 1 || z > z1 - 1 || !contains(this.#sector.outline, x, z) || this.terrain.onWater(x, z)) return true;
+    if (x < x0 + 1 || z < z0 + 1 || x > x1 - 1 || z > z1 - 1 || !contains(this.#sector.outline, x, z) || this.terrain.onWater(x, z, feet)) return true;
+    if (feet !== undefined) {
+      if (this.terrain.low(x, z, feet) || this.terrain.height(x, z, feet) < feet - CLIMB) return true;
+      if (this.terrain.aloft(x, z, feet)) return false; // lo que haya debajo no estorba
+    }
     if (this.#sector.solids.some(inside) || this.#monuments.some((b) => x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z)) return true;
     return this.volumes.visible && this.#sector.buildings.some((b) => inside(b.outline));
   };

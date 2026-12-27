@@ -90,3 +90,7 @@ Si se cambia un edificio hay que regenerar los materiales comunes, las versiones
 | Máximo en 240 puntos al azar | 488 | 379 |
 
 Cada edificio usaba un material por color liso: plomo, hierro, marcos, cristales. Ahora todos comparten uno que lee el color y el brillo de una paleta, sin sombreadores propios. En las 210 vistas anteriores cambian como mucho 25 píxeles de cada 230.400. El límite sigue en 500. Menos órdenes alivian al procesador del teléfono, pero **el efecto en la fluidez está sin medir**.
+
+## Con el puente de Hungerford (27-12-2026)
+
+La versión lejana de los edificios (`lod2.glb`), que se descarga siempre, pasa de 8,9 a 9,2 MB; su tope sube de 9 a 10. Los mástiles, los tirantes y la celosía conservan de lejos más detalle que el resto, porque con la tolerancia general desaparecían. Órdenes y triángulos: RELLENAR.

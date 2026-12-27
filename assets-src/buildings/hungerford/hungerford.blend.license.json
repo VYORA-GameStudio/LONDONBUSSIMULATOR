@@ -1,0 +1,8 @@
+{
+  "title": "Puente de Hungerford y pasarelas Golden Jubilee",
+  "author": "Equipo LONDON BUS SIMULATOR",
+  "source": "propio",
+  "license": "LicenseRef-LBS-Original",
+  "checkedOn": "2026-12-27",
+  "notes": "Modelo propio hecho por script con pipeline/blender/city/hungerford.py. Puente ferroviario de John Hawkshaw (1864) sobre pilares de I. K. Brunel (1845), sin derechos vigentes; pasarelas Golden Jubilee de Lifschutz Davidson y WSP (2002), modeladas a partir de medidas publicadas, LiDAR de la Environment Agency (OGL v3), Overture/OpenStreetMap (ODbL) y la consulta de fotografías del London View Management Framework. No se ha copiado ninguna imagen ni plano (docs/etapa-1/referencias.md)."
+}

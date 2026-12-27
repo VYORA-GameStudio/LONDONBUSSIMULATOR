@@ -11,6 +11,9 @@ import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer
 
 const ASSETS = fileURLToPath(new URL('../../assets-src/', import.meta.url));
 const LEVELS = [{ name: 'lod2', error: 0.15 }, { name: 'lod3', error: 0.6 }] as const;
+/** Mástiles, tirantes y celosía son finos y largos: con la tolerancia general desaparecerían, y son lo que se reconoce de lejos. */
+const FINE: Readonly<Record<string, readonly [number, number]>> = { blanco: [0.02, 0.02], verde_puente: [0.1, 0.12] };
+const SLENDER = 'buildings/hungerford';
 const PIECES = 'street/piezas.glb';
 
 interface Mark { asset: string; at: [number, number]; toward: [number, number]; base: number }
@@ -167,7 +170,7 @@ async function build(level: (typeof LEVELS)[number]): Promise<void> {
     pieces.push([`${block}/${node.getName()}`, m.map((q) => snap(q, 1e5)), parts]);
   };
   for (const asset of blocks()) {
-    for (const node of await open(`${asset}/lod1.glb`)) add(asset.replace('buildings/', ''), node, (p, scale) => [simplify(p, scale, level.error)]);
+    for (const node of await open(`${asset}/lod1.glb`)) add(asset.replace('buildings/', ''), node, (p, scale) => [simplify(p, scale, (asset === SLENDER && FINE[p.getMaterial()!.getName()]?.[LEVELS.indexOf(level)]) || level.error)]);
   }
   for (const node of (await open(PIECES)).filter((n) => /^arbol\d_lejos/.test(n.getName()))) {
     add('piezas', node, (p, scale) => {

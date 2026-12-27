@@ -110,6 +110,9 @@ const KERB = 0.125;
 const TILE = 12;
 const REACH = 9;
 const DECK_HALF = 12.4;
+/** Lo más que se sube o se baja de un paso, y el gálibo para pasar por debajo de un tablero. */
+export const CLIMB = 1.2;
+const HEADROOM = 2.8;
 
 /** Suelo pisable de un sector: calzada con bombeo o acera, igual que la malla de `pipeline/blender/city`. */
 export class Terrain {
@@ -157,9 +160,9 @@ export class Terrain {
     return this.#pavements.some((b) => within(b, x, z));
   }
 
-  /** Sobre el río o el lago, y no sobre el puente. */
-  onWater(x: number, z: number): boolean {
-    if (this.#deck(x, z) !== undefined) return false;
+  /** Sobre el río o el lago, y no sobre un puente. Con `feet`, la altura desde la que se mira, los tableros que quedan por encima no cuentan. */
+  onWater(x: number, z: number, feet?: number): boolean {
+    if (this.#deck(x, z, feet) !== undefined) return false;
     const [[ax, az], [bx, bz]] = this.#sector.bridge;
     const length = Math.hypot(bx - ax, bz - az);
     const [ux, uz] = [(bx - ax) / length, (bz - az) / length];
@@ -167,19 +170,33 @@ export class Terrain {
     return this.#water.some((b) => within(b, x, z));
   }
 
-  /** Altura del paso peatonal que cubre el punto, si lo hay. */
-  #deck(x: number, z: number): number | undefined {
+  /** Sobre un tablero tan alto que por debajo se pasa andando. */
+  aloft(x: number, z: number, feet: number): boolean {
+    const deck = this.#deck(x, z, feet);
+    return deck !== undefined && deck - groundHeight(this.#sector.ground, x, z) > HEADROOM;
+  }
+
+  /** Un tablero o una escalera a la altura del cuerpo de quien pisa en `feet`: por ahí no se pasa. */
+  low(x: number, z: number, feet: number): boolean {
+    const deck = this.#deck(x, z);
+    return deck !== undefined && deck > feet + CLIMB && deck < feet + HEADROOM;
+  }
+
+  /** Altura del paso peatonal que cubre el punto, si lo hay y, dado `feet`, se alcanza desde ahí. */
+  #deck(x: number, z: number, feet = Infinity): number | undefined {
     const found = this.#decks.find((d) => within(d, x, z))?.deck;
     if (!found) return undefined;
     const { axis: [[ax, az], [bx, bz]], levels } = found;
     const [dx, dz] = [bx - ax, bz - az];
     const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))) * (levels.length - 1);
     const i = Math.min(Math.floor(t), Math.max(0, levels.length - 2));
-    return levels[i]! + (t - i) * ((levels[i + 1] ?? levels[i]!) - levels[i]!);
+    const level = levels[i]! + (t - i) * ((levels[i + 1] ?? levels[i]!) - levels[i]!);
+    return level > feet + CLIMB ? undefined : level;
   }
 
-  height(x: number, z: number): number {
-    const deck = this.#deck(x, z);
+  /** Con `feet`, bajo un tablero alto se sigue pisando la calle. */
+  height(x: number, z: number, feet?: number): number {
+    const deck = this.#deck(x, z, feet);
     if (deck !== undefined) return deck;
     const d = this.kerbDistance(x, z);
     return groundHeight(this.#sector.ground, x, z) + (this.onPavement(x, z) ? KERB + 0.012 * d : 0.018 * d);
