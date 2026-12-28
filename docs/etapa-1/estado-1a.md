@@ -92,10 +92,12 @@
 | Estación de metro de Embankment | Las dos entradas, al río y a Villiers Street, con lunetos, marquesinas y cuerpos de ladrillo, y la linterna de la cubierta. Planta y alturas reales; **el dibujo de las fachadas es estimado**, porque no se ha podido consultar ninguna foto. No se entra. **Aprobado por ti el 27-12-2026** |
 | Bloque de John Nash en el Strand (Coutts) | Las tres calles completas: los cuatro torreones con su cúpula, los arquillos entre los dos del Strand, el balcón corrido de fundición, el centro de Adelaide Street con arcos y columnas dóricas, la entrada de vidrio de los años setenta y el patio acristalado. Adelaide Street y William IV Street tienen ya calzada, aceras y árboles. Estimados: el centro de William IV Street, los expositores de las tiendas y el vidrio de la entrada y del patio. **Aprobado por ti el 27-12-2026** |
 | Versión lejana de los edificios | La que se descarga siempre baja de 10,0 a 5,3 MB, y la del horizonte, de 2,9 a 1,6. No cambia lo que se ve. **Aprobado por ti el 27-12-2026** |
-| Autobús New Routemaster | Exterior propio en dos niveles de detalle, **aprobado por ti el 25-12-2026**. Circula guiado, para en su parada y abre puertas. Detalle en [autobus.md](autobus.md) |
-| Interior del autobús y puesto de conducción | Dos pisos con 62 asientos, barras, dos escaleras, techos con focos y puesto de conducción, con tres cámaras a bordo. Hecho con fotos de Wikimedia; la cabina es estimada. **Pendiente de tu aprobación** |
-| Entrada, menú, carga y pausa | Pantalla inicial, menú con ajustes, controles, instalación y créditos, pantalla de carga con avance real y pausa. Siempre se empieza a pie junto al Big Ben, de día. Fuera el selector de luz, las vistas, el vuelo y los mandos de prueba. **Pendiente de tu aprobación** |
-| Icono | Dibujo propio en SVG, con las versiones PNG que piden iPhone y Android. **Pendiente de tu aprobación** |
+| Autobús New Routemaster | Exterior propio en dos niveles de detalle, **aprobado por ti el 25-12-2026**. Ya no circula solo: lo conduces tú. Detalle en [autobus.md](autobus.md) |
+| Interior del autobús y puesto de conducción | Dos pisos con 62 asientos, barras, dos escaleras, techos con focos y puesto de conducción, con tres cámaras a bordo. Hecho con fotos de Wikimedia; la cabina es estimada. **Aprobado por ti el 27-12-2026** |
+| Entrada, menú, carga, pausa y mandos | Interfaz rehecha: rótulo de autobús, sin letreros en los mandos y con lo mínimo en pantalla. Siempre se empieza en el puente, con el Big Ben de frente y nublado. **Pendiente de tu aprobación** |
+| Icono | Dibujo propio en SVG, con las versiones PNG que piden iPhone y Android. **Aprobado por ti el 27-12-2026** |
+| Conducción y personaje | Se empieza a pie, se sube por la puerta delantera y se conduce con volante, freno y acelerador. Física propia, choques, retrovisores y brazos que giran el volante. Detalle en [autobus.md](autobus.md). **Pendiente de tu aprobación** |
+| Líneas, avisos y sonido | Sesión en la pantalla del autobús, líneas 24, 29, 139 y 17, próxima parada hablada con voz sintética y ambiente según la hora de Londres. Aún sin personas ni coches. **Pendiente de tu aprobación** |
 
 ## Qué es real y qué no
 
@@ -113,13 +115,13 @@ En la zona ampliada son reales plantas, orillas, césped, caminos, verjas, ejes 
 | 3 | Cumplido en los frentes de Parliament Street; la composición de cinco piezas es estimada por falta de fotos |
 | 4 | **Sin medir.** El servidor no tiene GPU y no permite afirmar nada sobre FPS |
 | 5 | Cumplido: error máximo de 1,7 mm en las cotas oficiales comprobadas |
-| 6 | La prueba simula diez minutos por sentido: por la izquierda, sin pisar aceras y respetando semáforos. En la muestra, cada rueda queda a menos de 1 cm del asfalto en los instantes probados. Falta el vídeo |
+| 6 | Ya no hay autobús guiado. La prueba conduce: acelera, gira y frena, y comprueba que las ruedas quedan a menos de 3 cm del asfalto en la calle y de 6 en el tablero del puente. Falta el vídeo |
 | 7, 9 | Automáticos y en verde |
 | 8 | En verde |
 
 ## Probado sin GPU
 
-Las 257 vistas se dibujan en WebGL sin errores, con un máximo de 1,74 millones de triángulos y 312 llamadas en calidad media; la prueba falla si una vista pasa de 2 millones o de 500 llamadas. **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (0, 26, 27, 48, 87, 102, 107, 108, 112, 114, 115, 117, 118, 124, 125, 126, 128, 133, 134, 143, 147, 149, 161, 163, 168, 173, 174, 179, 180, 187, 188, 191, 193, 194, 196, 198, 201, 203, 206, 211, 212, 215, 219, 223, 224, 228, 229, 231, 234, 236, 237, 238, 239, 240, 241, 242, 244, 246, 247, 249, 250, 252, 253 y 254), en nublado (102, 108, 130, 148, 171, 179, 187, 191, 196, 204, 212, 215, 225, 228, 235, 238, 243, 248 y 252) y en WebGPU (107, 148, 173, 180, 191, 194, 196, 206, 212, 215, 223, 229, 231, 235, 237, 242, 246, 249 y 253), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
+Las 257 vistas se dibujan en WebGL sin errores y en nublado, la luz con la que se juega, con un máximo de 1,55 millones de triángulos y 288 llamadas en calidad media; la prueba falla si una vista pasa de 2 millones o de 500 llamadas. **Falta medirlo en tu PC y en tu iPhone.** También se han probado de noche (0, 26, 27, 48, 87, 102, 107, 108, 112, 114, 115, 117, 118, 124, 125, 126, 128, 133, 134, 143, 147, 149, 161, 163, 168, 173, 174, 179, 180, 187, 188, 191, 193, 194, 196, 198, 201, 203, 206, 211, 212, 215, 219, 223, 224, 228, 229, 231, 234, 236, 237, 238, 239, 240, 241, 242, 244, 246, 247, 249, 250, 252, 253 y 254), en nublado (102, 108, 130, 148, 171, 179, 187, 191, 196, 204, 212, 215, 225, 228, 235, 238, 243, 248 y 252) y en WebGPU (107, 148, 173, 180, 191, 194, 196, 206, 212, 215, 223, 229, 231, 235, 237, 242, 246, 249 y 253), y la versión móvil en un Pixel 7 y un iPhone SE emulados.
 
 ## Antes de publicar
 

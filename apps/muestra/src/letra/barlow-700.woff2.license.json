@@ -1,0 +1,8 @@
+{
+  "title": "Barlow Semi Condensed 700, letras latinas",
+  "author": "The Barlow Project Authors (Jeremy Tribby)",
+  "source": "https://github.com/jpt/barlow",
+  "license": "OFL-1.1",
+  "checkedOn": "2026-12-27",
+  "notes": "Sin cambios, del paquete @fontsource/barlow-semi-condensed 6.0.1. Se usa en la interfaz, los rótulos y las pantallas del autobús."
+}

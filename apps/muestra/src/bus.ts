@@ -1,12 +1,10 @@
-import { Color, DataTexture, Group, LinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, SpotLight, TextureLoader, Vector3 } from 'three';
-import type { BufferGeometry, Object3D, Texture } from 'three';
+import { Color, DataTexture, Group, LinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SpotLight, Vector3 } from 'three';
+import type { BufferGeometry, Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import farUrl from '../../../assets-src/buses/lod1/exterior.glb?url';
 import nearUrl from '../../../assets-src/buses/player/exterior.glb?url';
 import cabinUrl from '../../../assets-src/buses/player/interior.glb?url';
-import northFront from '../../../assets-src/buses/player/norte/blind_front.jpg?url';
-import northSide from '../../../assets-src/buses/player/norte/blind_side.jpg?url';
-import type { GuidedBus } from './vehicles.ts';
+import type { Blinds } from './blinds.ts';
 import { load } from './load.ts';
 
 const MOVING = /^(door_(front|middle|rear)_[ab]|(wheel|steer)_[FR][LR])$/;
@@ -23,21 +21,33 @@ const LIGHTS: Record<string, number> = {
 const SWING: Record<string, number> = { door_front_a: Math.PI / 2, door_front_b: -Math.PI / 2, door_rear_a: Math.PI / 2, door_rear_b: (-70 * Math.PI) / 180 };
 const SLIDE: Record<string, number> = { door_middle_a: -0.6, door_middle_b: 0.6 };
 
-/** Oclusión bajo la carrocería: oscurece el asfalto al que no llega el cielo. */
-function groundShade(): Mesh {
+/** Lo que el modelo necesita saber del autobús para moverse. */
+export interface BusLook {
+  readonly spin: number;
+  readonly steer: number;
+  readonly doors: number;
+  readonly braking: boolean;
+  readonly reverse: boolean;
+  /** Intermitentes encendidos en este instante. */
+  readonly left: boolean;
+  readonly right: boolean;
+}
+
+/** Oclusión bajo un cuerpo: oscurece el suelo al que no llega el cielo. `half`: media planta; `soft`: cuánto se difumina. */
+export function groundShade(half: readonly [number, number], soft: number, dark: number): Mesh {
   const [w, h] = [64, 160];
-  const [width, length] = [4.4, 13.2];
+  const [width, length] = half.map((q) => 2 * (q + soft)) as [number, number];
   const data = new Uint8Array(w * h * 4);
   for (let j = 0; j < h; j++) {
     for (let i = 0; i < w; i++) {
-      const outside = Math.hypot(Math.max(0, Math.abs((i + 0.5) / w - 0.5) * width - 1.0), Math.max(0, Math.abs((j + 0.5) / h - 0.5) * length - 5.35));
-      data[(j * w + i) * 4 + 3] = 255 * 0.86 * Math.max(0, 1 - outside / 1.15) ** 2.2;
+      const outside = Math.hypot(Math.max(0, Math.abs((i + 0.5) / w - 0.5) * width - half[0]), Math.max(0, Math.abs((j + 0.5) / h - 0.5) * length - half[1]));
+      data[(j * w + i) * 4 + 3] = 255 * dark * Math.max(0, 1 - outside / soft) ** 2.2;
     }
   }
   const map = Object.assign(new DataTexture(data, w, h), { magFilter: LinearFilter, minFilter: LinearFilter, needsUpdate: true });
   const mesh = new Mesh(new PlaneGeometry(width, length), new MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -12 }));
   mesh.rotation.x = -Math.PI / 2;
-  mesh.position.set(0, 0.02, -2.995);
+  mesh.position.y = 0.02;
   mesh.renderOrder = 1;
   return mesh;
 }
@@ -45,6 +55,8 @@ function groundShade(): Mesh {
 /** Aspecto del autobús: agrupa lo fijo por material y mueve ruedas, puertas y luces. */
 export class BusModel {
   readonly root = new Group();
+  /** Caja y salón: se inclinan sobre las ruedas. Lo que va a bordo cuelga de aquí. */
+  readonly body = new Group();
   readonly #near: Group;
   readonly #far: Group;
   readonly #parts = new Map<string, Object3D[]>();
@@ -53,30 +65,51 @@ export class BusModel {
   readonly #beam = new SpotLight(0xfff0d8, 420, 48, 0.62, 0.7, 1.6);
   #night = false;
   readonly #plain: Object3D[];
+  readonly #wheelsNear = new Group();
+  readonly #wheelsFar = new Group();
+  #cast = true;
   #cabin: Group | null = null;
   static #source: Promise<Group> | null = null;
 
-  private constructor(near: Group, far: Group, blinds: Record<string, Texture> | null) {
-    this.#near = this.#assemble(near, blinds);
-    this.#far = this.#assemble(far, blinds);
+  private constructor(near: Group, far: Group) {
+    this.#near = this.#assemble(near);
+    this.#far = this.#assemble(far);
     this.#plain = this.#near.children.filter((o) => PLAIN.test(o.name));
     this.#beam.position.set(0, 0.8, -8.75);
     this.#beam.target.position.set(0, 0, -24);
-    this.root.add(groundShade(), this.#near, this.#far, this.#beam, this.#beam.target);
+    const shade = groundShade([1, 5.35], 1.15, 0.86);
+    shade.position.z = -2.995;
+    this.body.add(this.#near, this.#far, this.#beam, this.#beam.target);
+    this.root.add(shade, this.body);
+    // las ruedas no se inclinan con la caja
+    for (const root of [this.#near, this.#far]) for (const o of [...root.children]) if (/^(wheel|steer)_/.test(o.name)) {
+      const holder = root === this.#near ? this.#wheelsNear : this.#wheelsFar;
+      holder.add(o);
+    }
+    this.root.add(this.#wheelsNear, this.#wheelsFar);
     this.night(false);
   }
 
-  /** Un modelo por sentido: hacia el norte y hacia el sur. */
-  static async pair(): Promise<{ north: BusModel; south: BusModel }> {
-    const texture = async (url: string): Promise<Texture> => {
-      const t = await new TextureLoader().loadAsync(url);
-      return Object.assign(t, { flipY: false, colorSpace: SRGBColorSpace, anisotropy: 8 });
-    };
-    const [near, far, front, side] = await Promise.all([load(nearUrl), load(farUrl), texture(northFront), texture(northSide)]);
-    return { north: new BusModel(near, far, { blind_front: front, blind_side: side }), south: new BusModel(near, far, null) };
+  static async create(): Promise<BusModel> {
+    const [near, far] = await Promise.all([load(nearUrl), load(farUrl)]);
+    return new BusModel(near, far);
   }
 
-  #assemble(source: Group, blinds: Record<string, Texture> | null): Group {
+  /** Rótulos de destino: las mismas imágenes en las dos versiones. */
+  show(blinds: Blinds): void {
+    for (const [name, map] of Object.entries(blinds)) for (const m of this.#materials.get(name) ?? []) {
+      m.map = m.emissiveMap = map;
+      m.needsUpdate = true;
+    }
+  }
+
+  /** Con el cielo cubierto basta la sombra difusa de debajo: así no hay que rehacer las sombras en cada fotograma. */
+  castShadows(on: boolean): void {
+    for (const root of [this.#near, this.#far, this.#wheelsNear, this.#wheelsFar]) root.traverse((o) => (o.castShadow &&= on));
+    this.#cast = on;
+  }
+
+  #assemble(source: Group): Group {
     const root = source.clone();
     const out = new Group();
     const own = new Map<string, MeshStandardMaterial>();
@@ -86,8 +119,6 @@ export class BusModel {
       const copy = m.clone();
       const light = LIGHTS[m.name];
       if (light !== undefined) copy.emissive = new Color(light);
-      const blind = blinds?.[m.name];
-      if (blind) copy.map = copy.emissiveMap = blind;
       if (m.name === 'interior') Object.assign(copy, { emissive: new Color(0xffd9a8), emissiveMap: copy.map });
       if (copy.transparent) copy.depthWrite = false;
       own.set(m.name, copy);
@@ -153,7 +184,12 @@ export class BusModel {
     for (const name of ['light_fog', 'light_reverse', 'light_ind_L', 'light_ind_R']) this.#glow(name, 0);
   }
 
-  /** Trae el interior detallado, que comparten los dos autobuses. */
+  /** Interior detallado, si ya ha llegado. */
+  get cabin(): Group | null {
+    return this.#cabin;
+  }
+
+  /** Trae el interior detallado. */
   async furnish(): Promise<void> {
     if (this.#cabin) return;
     const source = await (BusModel.#source ??= load(cabinUrl));
@@ -162,9 +198,9 @@ export class BusModel {
     cabin.traverse((o) => {
       if (!(o instanceof Mesh)) return;
       const m = (o.material = (o.material as MeshStandardMaterial).clone()) as MeshStandardMaterial;
-      this.#materials.set(m.name, [m]);
+      this.#materials.set(m.name, [...(this.#materials.get(m.name) ?? []), m]);
       o.receiveShadow = true;
-      o.castShadow = /^bus_(liso|tela)$/.test(m.name);
+      o.castShadow = this.#cast && /^bus_(liso|tela)$/.test(m.name);
       m.envMapIntensity = 0.7; // dentro no se refleja el cielo entero
       if (m.map) m.map.anisotropy = 8;
       if (/^bus_(liso|tela|suelo|dorado)$/.test(m.name)) Object.assign(m, { emissive: new Color(0xffe2ba), emissiveMap: m.map });
@@ -182,9 +218,9 @@ export class BusModel {
   }
 
   /** Lleva al modelo el estado del autobús y elige versión según la distancia a la cámara. */
-  apply(bus: GuidedBus, distance: number, inside = false): void {
-    this.#near.visible = distance < FAR;
-    this.#far.visible = !this.#near.visible;
+  apply(bus: BusLook, distance: number, inside = false): void {
+    this.#near.visible = this.#wheelsNear.visible = distance < FAR;
+    this.#far.visible = this.#wheelsFar.visible = !this.#near.visible;
     if (distance < FURNISHED * 2) void this.furnish();
     const furnished = !!this.#cabin && (inside || distance < FURNISHED);
     if (this.#cabin) this.#cabin.visible = furnished;
@@ -203,5 +239,8 @@ export class BusModel {
     }
     this.#glow('light_tail', bus.braking ? 5 : this.#night ? 1.1 : 0.1);
     this.#glow('light_brake', bus.braking ? 5 : 0);
+    this.#glow('light_reverse', bus.reverse ? 3 : 0);
+    this.#glow('light_ind_L', bus.left ? 6 : 0);
+    this.#glow('light_ind_R', bus.right ? 6 : 0);
   }
 }

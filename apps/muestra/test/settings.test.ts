@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import { parseSettings } from '../src/settings.ts';
 
 test('ajustes: sin nada guardado, los normales', () => {
-  assert.deepEqual(parseSettings(null, false), { quality: parseSettings('{}', false).quality, look: 1, stats: false });
+  assert.deepEqual(parseSettings(null, false), { quality: parseSettings('{}', false).quality, look: 1, stats: false, sound: 0.8, speech: 1 });
+  assert.equal(parseSettings('{"sound":0,"speech":3}', false).sound, 0);
+  assert.equal(parseSettings('{"sound":0,"speech":3}', false).speech, 1);
 });
 
 test('ajustes: en el móvil la calidad es siempre media', () => {

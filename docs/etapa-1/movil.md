@@ -9,8 +9,11 @@ El juego es para PC y móvil. Reglas tuyas del 25-12-2026: en el móvil **solo c
 - La calidad queda fija en media aunque el enlace pida otra, y el motor es WebGL.
 - Recorrido: pantalla inicial, menú, carga y juego. Londres solo se descarga al pulsar «Jugar»; la barra marca lo descargado y lo preparado de verdad.
 - En vertical pide girar el móvil y deja de dibujar. En pausa también deja de dibujar, para no gastar batería.
-- A pie: palanca para andar, arrastrar para mirar, pellizco para acercar y botones de correr y autobús. A bordo: cámara (fuera, conductor, abajo y arriba) y bajar.
-- Se empieza siempre junto al Big Ben, de día. Sin vistas, vuelo ni selector de luz.
+- **A pie** solo hay joystick, correr, cambio de vista y pausa. Se arrastra para mirar y se pellizca para acercar. Junto a la puerta delantera aparece «Subir a conducir».
+- **Al volante** solo hay volante, dos pedales, puertas, marcha, intermitentes y mapa, con iconos y sin letreros. Cuanto más arriba se pisa el pedal, más fuerte. El centro del volante es el claxon. No hay velocímetro en pantalla dentro del puesto: lo lleva el salpicadero.
+- **La sesión** se inicia tocando la pantalla del salpicadero: se abre a tamaño grande, con número de conductor, línea y sentido.
+- **Para salir** hay que parar y mirar a la izquierda, hacia la puerta del puesto: entonces aparece «Salir del autobús».
+- Se empieza siempre en el puente de Westminster, con el Big Ben de frente y el cielo nublado.
 - Se puede instalar: el menú explica los pasos en iPhone y lo ofrece directamente en Android. El icono es `public/icono.svg`; iPhone no admite SVG en la pantalla de inicio y usa `icono-180.png`, sacado del mismo dibujo.
 
 ## Rendimiento
@@ -78,7 +81,7 @@ Si se cambia un edificio hay que regenerar los materiales comunes, las versiones
 ## Límites conocidos
 
 - En iPhone, según la versión, el navegador puede no permitir la pantalla completa ni el bloqueo del giro. La alternativa es instalarlo en la pantalla de inicio.
-- Aún no se conduce: ni en PC ni en móvil. Los mandos táctiles de conducción llegarán con la física del autobús.
+- El sonido solo se puede abrir tras un toque, así que empieza al pulsar «Jugar». El interruptor de silencio del iPhone puede callarlo.
 
 ## Pruebas
 
@@ -118,3 +121,12 @@ En doce vistas comparadas antes y después cambia como mucho el 0,3 % de los pun
 ## Con el menú y el interior del autobús (27-12-2026)
 
 El menú aparece tras descargar 1,9 MB. «Jugar» descarga unos 40 MB más, con la barra a la vista. A bordo, la vista más cargada llega a 380 órdenes y 1,86 millones de triángulos en calidad media, dentro de los topes de 500 y 2 millones. **Falta probarlo en tu teléfono.**
+
+## Con la conducción (27-12-2026)
+
+Avisaste de que a veces se traba. Dos causas encontradas y corregidas:
+
+- **Mirar qué tapa cada edificio** se llevaba casi dos tercios del procesador. En marcha se hace ahora cada 90 cm y repartido en tres fotogramas. El tiempo medio por fotograma, a 43 km/h por Whitehall, baja de 3,6 a 1,9 ms y el peor montaje de un edificio, de unos 50 a 26 ms.
+- **Los materiales se preparaban dos veces.** Se pedía un tipo de sombra retirado de Three.js; el motor lo cambiaba al empezar y los volvía a compilar jugando.
+
+Son tiempos de procesador medidos en el servidor, que no tiene GPU. **La fluidez en tu teléfono sigue sin medir.** Los retrovisores se dibujan de uno en uno y solo cuando están a la vista.

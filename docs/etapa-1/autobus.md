@@ -94,9 +94,31 @@ Se carga aparte, cuando estás a menos de 32 m de un autobús, y lo comparten lo
 | Puesto de conducción | — | **Todo.** Commons limitó las consultas y no he podido ver ninguna foto de la cabina: volante, relojes, pantallas, teclas, butaca y mampara son una composición verosímil, no una copia |
 
 - **La tela es un dibujo propio** (abanicos rojos y grises). La del autobús real tiene derechos de autor, así que se parecen en el color, no en el dibujo.
-- Las pantallas y los relojes son dibujos fijos, sin marcas. Se moverán cuando se pueda conducir.
+- El volante, los pedales, el cuadro y la pantalla del equipo de a bordo funcionan. Sin marcas.
 - La luz del día que entra por los cristales se calcula en Blender y se guarda en los vértices.
-- Las pantallas de próxima parada dicen solo «24».
+- Los rótulos y las pantallas de próxima parada cambian con la línea elegida.
+
+## Conducción
+
+La física está en `packages/physics`, sin Three.js y con pasos fijos: el resultado no depende de los fotogramas por segundo.
+
+| Parte | De dónde sale |
+|---|---|
+| Medidas, batalla, círculo de giro de 21,8 m, masa y potencia | Datos oficiales de la tabla de cotas |
+| Aceleración, frenada, suspensión, agarre y vueltas del volante | **Estimados.** No hay fuente pública |
+| Choques | Muros, edificios, monumentos, verjas, árboles, farolas, semáforos y bancos. No se entra en el río |
+
+Se ha comprobado con el radio de giro real que las líneas 24, 29 y 139 caben de punta a punta en los dos sentidos.
+
+El conductor parte de un cuerpo CC0 de Blender Studio, con ropa, pelo y esqueleto propios (`pipeline/blender/people/driver.py`). Las manos cambian de agarre al girar mucho. Los retrovisores dibujan de verdad lo que hay detrás.
+
+**Defecto conocido:** Bridge Street tiene hasta 11° de peralte entre el Big Ben y el puente, porque la rejilla de alturas de 10 m mezcla la calle con el patio del Parlamento, que está más bajo. El autobús se inclina ahí más de lo real. Corregirlo exige rehacer el suelo.
+
+## Líneas, avisos y sonido
+
+- Paradas, orden y recorrido de la 24, 29, 139 y 17 salen de la API abierta de TfL (`pipeline/service/lines.py`), con la mención obligatoria en los créditos. La 17 no cruza la zona modelada: solo cambia los rótulos. La 29 y la 139 empiezan en Trafalgar; «Recolocar el autobús», en la pausa, lo lleva allí.
+- **Los avisos no son las grabaciones de TfL**, que tienen derechos. Es una voz sintética británica generada una vez con Kokoro-82M (Apache 2.0) y guardada en el repositorio.
+- El ambiente se sintetiza al jugar: ciudad, viento, río, fuentes, pájaros y motor. Sigue la hora real de Londres: menos ciudad y pájaros de noche, y el Big Ben da los cuartos y las horas. El cielo siempre está nublado y de día. Volúmenes y mezcla son estimados.
 
 ## Fotografías usadas
 

@@ -39,6 +39,7 @@ test('metido en un edificio, ese no tapa la calle', () => assert.ok(!from(46, 1.
 test('quieto no vuelve a mirar; al moverse, sí', () => {
   const horizon = from(0, 1.7, 0);
   assert.ok(!horizon.look(0.1, 1.7, 0));
+  assert.ok(!horizon.look(0.7, 1.7, 0, 0.8), 'en marcha basta con mirar cada menos');
   assert.ok(horizon.look(1, 1.7, 0));
 });
 

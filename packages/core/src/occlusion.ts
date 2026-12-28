@@ -45,9 +45,9 @@ export class Horizon {
     if (at !== this.#heights.length) throw new Error('alturas de los edificios incompletas');
   }
 
-  /** Vuelve a mirar alrededor si la cámara se ha movido; dice si lo ha hecho. */
-  look(x: number, y: number, z: number): boolean {
-    if (Math.hypot(x - this.#x, y - this.#y, z - this.#z) < 0.2) return false;
+  /** Vuelve a mirar alrededor si la cámara se ha movido más de `reach` metros; dice si lo ha hecho. */
+  look(x: number, y: number, z: number, reach = 0.2): boolean {
+    if (Math.hypot(x - this.#x, y - this.#y, z - this.#z) < reach) return false;
     [this.#x, this.#y, this.#z] = [x, y, z];
     const { x: left, z: top, cell, columns, rows } = this.#data;
     for (let c = 0, k = 0; c < COLUMNS; c++) {

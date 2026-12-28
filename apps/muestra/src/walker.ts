@@ -39,6 +39,8 @@ export class Walker {
   readonly #fingers = new Map<number, [number, number]>();
   readonly #keys = new Set<string>();
   readonly #camera: PerspectiveCamera;
+  /** Ojos del jugador; la cámara puede ir detrás. */
+  readonly eyes = new Vector3();
   readonly #terrain: Terrain;
   readonly #step = new Vector3();
   /** Velocidad suavizada: derecha y adelante, en metros por segundo. */
@@ -99,6 +101,20 @@ export class Walker {
     this.#camera.updateProjectionMatrix();
   }
 
+  /** Altura del suelo que pisa y velocidad, en metros por segundo. */
+  get feet(): number {
+    return this.#feet;
+  }
+
+  get pace(): number {
+    return this.#pace.length();
+  }
+
+  /** Rumbo en el que anda, en el mundo. */
+  get course(): number {
+    return this.yaw + Math.atan2(-this.#pace.x, -this.#pace.z);
+  }
+
   get moving(): boolean {
     return this.stick[0] !== 0 || this.stick[1] !== 0 || ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].some((k) => this.#keys.has(k));
   }
@@ -106,7 +122,7 @@ export class Walker {
   place(x: number, y: number | null, z: number, yaw: number, pitch: number, fov: number): void {
     this.flying = y !== null;
     this.#feet = y === null ? this.#terrain.height(x, z) : y - EYE;
-    this.#camera.position.set(x, this.#feet + EYE, z);
+    this.#camera.position.copy(this.eyes.set(x, this.#feet + EYE, z));
     this.#camera.fov = fov;
     this.#camera.updateProjectionMatrix();
     [this.yaw, this.pitch] = [yaw, pitch];
@@ -116,7 +132,7 @@ export class Walker {
   /** Deja de volar en el punto pisable más cercano: dentro de un edificio o en el río no se podría dar un paso. */
   land(): void {
     this.flying = false;
-    const p = this.#camera.position;
+    const p = this.eyes;
     const from = p.y - EYE; // se baja a lo que haya debajo: una pasarela o la calle
     const below = (x: number, z: number): number => this.#terrain.height(x, z, from);
     const [x0, z0, x1, z1] = this.#bounds;
@@ -130,7 +146,7 @@ export class Walker {
     this.#camera.rotation.set(this.pitch, this.yaw, 0);
     const forward = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') + this.stick[1];
     const side = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + this.stick[0];
-    const p = this.#camera.position;
+    const p = this.eyes;
     this.#pace.lerp(this.#step.set(side, 0, -forward).clampLength(0, 1).multiplyScalar(speed), 1 - Math.exp(-dt * 16));
     if (!forward && !side && this.#pace.lengthSq() < 0.003) this.#pace.set(0, 0, 0);
     if (this.#pace.lengthSq() > 0) {
@@ -149,6 +165,7 @@ export class Walker {
       p.set(MathUtils.clamp(p.x, x0 - 60, x1 + 60), Math.min(p.y, CEILING), MathUtils.clamp(p.z, z0 - 60, z1 + 60));
     }
     if (!this.flying) p.y += (ground - p.y) * Math.min(1, dt * 14);
+    this.#camera.position.copy(p);
   }
 }
 

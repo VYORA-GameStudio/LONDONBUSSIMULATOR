@@ -5,6 +5,9 @@ export interface Settings {
   /** Cuánto gira la vista al arrastrar: 1 es lo normal. */
   readonly look: number;
   readonly stats: boolean;
+  /** Volumen de todo y, aparte, el de los avisos hablados: de 0 a 1. */
+  readonly sound: number;
+  readonly speech: number;
 }
 
 const KEY = 'lbs-ajustes';
@@ -18,11 +21,14 @@ export function parseSettings(text: string | null, mobile: boolean): Settings {
   } catch {
     // ajustes estropeados: se empieza de cero
   }
+  const level = (key: string, usual: number): number => (typeof saved[key] === 'number' && saved[key] >= 0 && saved[key] <= 1 ? saved[key] : usual);
   const look = Number(saved['look']);
   return {
     quality: allowedQuality(mobile, typeof saved['quality'] === 'string' ? saved['quality'] : null),
     look: look >= 0.4 && look <= 2 ? look : 1,
     stats: saved['stats'] === true,
+    sound: level('sound', 0.8),
+    speech: level('speech', 1),
   };
 }
 
